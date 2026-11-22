@@ -1,0 +1,58 @@
+import QtQuick
+import QtQuick.Controls.Basic
+import RiserBot
+
+// Android-style settings: category list -> detail page (push / back).
+Item {
+    id: root
+
+    // Overlays living in Main.qml's stage
+    required property var dialog
+    required property var picker
+    property int startSection: -1
+
+    readonly property var details: [settingsWeather, settingsCalendar, settingsPomodoro,
+                                    settingsPc, settingsAppearance, settingsSystem, settingsAbout]
+
+    function openSection(i) {
+        stack.push(details[i], { picker: root.picker, dialog: root.dialog,
+                                 goBack: function () { stack.pop() } })
+    }
+
+    Component { id: settingsWeather;  SettingsWeather {} }
+    Component { id: settingsCalendar; SettingsCalendar {} }
+    Component { id: settingsPomodoro; SettingsPomodoro {} }
+    Component { id: settingsPc;       SettingsPc {} }
+    Component { id: settingsAppearance; SettingsAppearance {} }
+    Component { id: settingsSystem;   SettingsSystem {} }
+    Component { id: settingsAbout;    SettingsAbout {} }
+
+    // Back to the list whenever the user leaves this tab
+    function reset() { stack.pop(null) }
+
+    StackView {
+        id: stack
+        anchors.fill: parent
+        anchors.margins: Theme.gap
+        clip: true
+
+        initialItem: SettingsList { onOpen: (i) => root.openSection(i) }
+
+        pushEnter: Transition {
+            ParallelAnimation {
+                NumberAnimation { property: "x"; from: 70; to: 0; duration: 170; easing.type: Easing.OutCubic }
+                NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 170 }
+            }
+        }
+        pushExit: Transition { NumberAnimation { property: "opacity"; to: 0; duration: 100 } }
+        popEnter: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 150 } }
+        popExit: Transition {
+            ParallelAnimation {
+                NumberAnimation { property: "x"; from: 0; to: 70; duration: 150; easing.type: Easing.InCubic }
+                NumberAnimation { property: "opacity"; to: 0; duration: 150 }
+            }
+        }
+    }
+
+    Component.onCompleted: if (startSection >= 0) openSection(startSection)
+}

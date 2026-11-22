@@ -1,0 +1,44 @@
+#pragma once
+#include <QObject>
+#include <QString>
+#include <QVariantMap>
+#include <QtQml/qqmlregistration.h>
+#include "Singleton.h"
+
+// Device configuration mirror of riserbotd's config.json. Keys are dotted
+// ("pomodoro.focus"); QML reads Settings.values["pomodoro.focus"] and writes
+// Settings.set(key, value). Language lives in LocaleManager.
+class SettingsViewModel : public QObject
+{
+    Q_OBJECT
+    QML_NAMED_ELEMENT(Settings)
+    QML_SINGLETON
+    Q_PROPERTY(QVariantMap values READ values NOTIFY changed FINAL)
+    Q_PROPERTY(QVariantMap about READ about CONSTANT FINAL)
+
+public:
+    explicit SettingsViewModel(QObject *parent);
+    RB_SINGLETON(SettingsViewModel)
+
+    QVariantMap values() const { return m_values; }
+    QVariantMap about() const;
+
+    int intValue(const char *key) const { return m_values.value(QString::fromLatin1(key)).toInt(); }
+    bool boolValue(const char *key) const { return m_values.value(QString::fromLatin1(key)).toBool(); }
+
+    // Backend -> UI (config pushed by riserbotd)
+    void apply(const QVariantMap &values);
+
+    Q_INVOKABLE void set(const QString &key, const QVariant &value);
+    Q_INVOKABLE void resetDefaults();
+    // 27.4 -> "27°C" or "81°F" depending on weather.units (bind together with `Settings.values`)
+    Q_INVOKABLE QString tempText(double celsius) const;
+
+signals:
+    void changed();
+    void commandRequested(const QString &type, const QVariantMap &args);
+
+private:
+    static QVariantMap defaults();
+    QVariantMap m_values;
+};

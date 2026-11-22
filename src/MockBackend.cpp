@@ -1,0 +1,347 @@
+#include "MockBackend.h"
+#include "CalendarViewModel.h"
+#include "LauncherViewModel.h"
+#include "LocaleManager.h"
+#include "ModuleListModel.h"
+#include "NetworkViewModel.h"
+#include "PcViewModel.h"
+#include "SettingsViewModel.h"
+#include "WeatherViewModel.h"
+
+#include <QDateTime>
+#include <QRandomGenerator>
+#include <algorithm>
+
+namespace {
+constexpr int kHistory = 60;
+
+double clampd(double v, double lo, double hi) { return std::max(lo, std::min(hi, v)); }
+double rnd(double lo, double hi) { return lo + QRandomGenerator::global()->generateDouble() * (hi - lo); }
+
+QVariantList toVariant(const QList<double> &l)
+{
+    QVariantList out;
+    out.reserve(l.size());
+    for (double v : l)
+        out.append(v);
+    return out;
+}
+
+void push(QList<double> &l, double v)
+{
+    l.append(v);
+    while (l.size() > kHistory)
+        l.removeFirst();
+}
+} // namespace
+
+MockBackend::MockBackend(QObject *parent) : QObject(parent)
+{
+    connect(PomodoroViewModel::instance(), &PomodoroViewModel::commandRequested, this, &MockBackend::onCommand);
+    connect(PcViewModel::instance(), &PcViewModel::commandRequested, this, &MockBackend::onCommand);
+    connect(LauncherViewModel::instance(), &LauncherViewModel::commandRequested, this, &MockBackend::onCommand);
+    connect(WeatherViewModel::instance(), &WeatherViewModel::commandRequested, this, &MockBackend::onCommand);
+    connect(ModuleListModel::instance(), &ModuleListModel::commandRequested, this, &MockBackend::onCommand);
+    connect(SettingsViewModel::instance(), &SettingsViewModel::commandRequested, this, &MockBackend::onCommand);
+    connect(LocaleManager::instance(), &LocaleManager::commandRequested, this, &MockBackend::onCommand);
+    // Weather description follows the UI language (as OpenWeather would with lang=...)
+    connect(LocaleManager::instance(), &LocaleManager::localeChanged, this, &MockBackend::publishWeather);
+
+    m_weatherAt = QDateTime::currentMSecsSinceEpoch();
+    for (int i = 0; i < kHistory; ++i) {
+        m_cpu = clampd(m_cpu + rnd(-8, 8), 5, 90);
+        m_gpu = clampd(m_gpu + rnd(-5, 5), 2, 70);
+        push(m_cpuHist, m_cpu);
+        push(m_gpuHist, m_gpu);
+    }
+
+    auto *pc = PcViewModel::instance();
+    pc->setMacros({
+        QVariantMap{{"id", "mute"}, {"name", "Mute"}},
+        QVariantMap{{"id", "screenshot"}, {"name", "Screenshot"}},
+        QVariantMap{{"id", "lock"}, {"name", "Lock"}},
+    });
+    // Catalog as the desktop agent would publish it (display data only)
+    LauncherViewModel::instance()->setApps({
+        // icon = name of a monochrome SVG in icons/
+        QVariantMap{{"id", "calc"},    {"name", "Calculator"}, {"icon", "calc"}},
+        QVariantMap{{"id", "steam"},   {"name", "Steam"},      {"icon", "gamepad"}},
+        QVariantMap{{"id", "discord"}, {"name", "Discord"},    {"icon", "chat"}},
+        QVariantMap{{"id", "browser"}, {"name", "Browser"},    {"icon", "globe"}},
+        QVariantMap{{"id", "notepad"}, {"name", "Notepad"},    {"icon", "note"}},
+        QVariantMap{{"id", "spotify"}, {"name", "Spotify"},    {"icon", "music"}},
+    });
+    pc->setLevels(45, 70);
+    pc->setHistory(toVariant(m_cpuHist), toVariant(m_gpuHist));
+    pc->setConnection(m_online, false);
+    tickPc();
+
+    ModuleListModel::instance()->attach(QStringLiteral("Sensor hub"), QStringLiteral("1.0.3"));
+    seedCalendar();
+    publishWeather();
+    publishPomodoro();
+    tickWifi();
+
+    m_timer.setInterval(1000);
+    connect(&m_timer, &QTimer::timeout, this, &MockBackend::tick);
+    m_timer.start();
+
+    m_fwTimer.setInterval(250);
+    connect(&m_fwTimer, &QTimer::timeout, this, &MockBackend::firmwareStep);
+}
+
+int MockBackend::minutes(const char *key) const
+{
+    auto *s = SettingsViewModel::instance();
+    const QByteArray k(key);
+    if (k == "focus") return s->intValue("pomodoro.focus");
+    if (k == "short") return s->intValue("pomodoro.short");
+    return s->intValue("pomodoro.long");
+}
+
+// ---- commands ---------------------------------------------------------------
+
+void MockBackend::onCommand(const QString &type, const QVariantMap &args)
+{
+    auto *pc = PcViewModel::instance();
+
+    if (type == QLatin1String("pomodoro.start") && m_state == PomodoroViewModel::Idle) {
+        m_state = PomodoroViewModel::Focus;
+        m_total = m_remaining = minutes("focus") * 60;
+        publishPomodoro();
+    } else if (type == QLatin1String("pomodoro.pause") && m_state == PomodoroViewModel::Focus) {
+        m_state = PomodoroViewModel::Paused;
+        publishPomodoro();
+    } else if (type == QLatin1String("pomodoro.resume") && m_state == PomodoroViewModel::Paused) {
+        m_state = PomodoroViewModel::Focus;
+        publishPomodoro();
+    } else if (type == QLatin1String("pomodoro.stop")) {
+        m_state = PomodoroViewModel::Idle;
+        m_remaining = m_total = 0;
+        m_round = 1;
+        publishPomodoro();
+    } else if (type == QLatin1String("pc.wake")) {
+        if (!m_online && !m_waking) {
+            m_waking = true;
+            pc->setConnection(false, true);
+            QTimer::singleShot(3000, this, [this] {
+                m_waking = false;
+                m_online = true;
+                PcViewModel::instance()->setConnection(true, false);
+            });
+        }
+    } else if (type == QLatin1String("pc.shutdown") || type == QLatin1String("pc.sleep")) {
+        m_online = false;
+        pc->setConnection(false, false);
+        tickPc();
+    } else if (type == QLatin1String("pc.reboot")) {
+        m_online = false;
+        pc->setConnection(false, false);
+        tickPc();
+        QTimer::singleShot(4000, this, [this] {
+            m_online = true;
+            PcViewModel::instance()->setConnection(true, false);
+        });
+    } else if (type == QLatin1String("weather.refresh")) {
+        if (m_networkUp)
+            m_weatherAt = QDateTime::currentMSecsSinceEpoch();
+        publishWeather();
+    } else if (type == QLatin1String("module.update")) {
+        if (m_fwRow < 0) {
+            m_fwRow = args.value("row").toInt();
+            m_fwProgress = 0;
+            m_fwTimer.start();
+            ModuleListModel::instance()->setUpdating(m_fwRow, 0);
+        }
+    } else {
+        qInfo().noquote() << "[mock] command" << type << args;
+    }
+}
+
+// ---- simulation ---------------------------------------------------------------
+
+void MockBackend::tick()
+{
+    tickWifi();
+    tickPc();
+    tickPomodoro();
+}
+
+void MockBackend::tickWifi()
+{
+    auto *net = NetworkViewModel::instance();
+    if (m_wired) {                       // cable plugged in: LAN takes over
+        net->setStatus(true, true, QString(), 100);
+        return;
+    }
+    if (!m_networkUp) {
+        net->setStatus(false, false, QString(), 0);
+        return;
+    }
+    m_wifi = clampd(m_wifi + rnd(-5, 5), 30, 95);
+    net->setStatus(true, false, QStringLiteral("Home-5G"), int(m_wifi));
+}
+
+void MockBackend::tickPc()
+{
+    auto *pc = PcViewModel::instance();
+    if (!m_online) {
+        pc->setStats(0, 0, 0, 0, 0, 0, 0, 0);
+        return;
+    }
+    m_cpu = clampd(m_cpu + rnd(-9, 9), 4, 96);
+    m_gpu = clampd(m_gpu + rnd(-6, 6), 2, 90);
+    m_ram = clampd(m_ram + rnd(-1, 1), 40, 85);
+    push(m_cpuHist, m_cpu);
+    push(m_gpuHist, m_gpu);
+    pc->setStats(m_cpu, m_gpu, m_ram, 71,
+                 int(38 + m_cpu * 0.45), int(34 + m_gpu * 0.5),
+                 rnd(0.2, 14), rnd(0.02, 1.6));
+    pc->setHistory(toVariant(m_cpuHist), toVariant(m_gpuHist));
+}
+
+void MockBackend::tickPomodoro()
+{
+    using S = PomodoroViewModel;
+    if (m_state != S::Focus && m_state != S::ShortBreak && m_state != S::LongBreak)
+        return;
+    if (--m_remaining > 0) {
+        publishPomodoro();
+        return;
+    }
+    switch (m_state) {
+    case S::Focus:
+        ++m_today;
+        if (m_round < SettingsViewModel::instance()->intValue("pomodoro.rounds"))
+            { m_state = S::ShortBreak; m_total = minutes("short") * 60; }
+        else
+            { m_state = S::LongBreak;  m_total = minutes("long") * 60; }
+        m_remaining = m_total;
+        break;
+    case S::ShortBreak:
+        ++m_round;
+        if (SettingsViewModel::instance()->boolValue("pomodoro.autoNext")) {
+            m_state = S::Focus;
+            m_total = m_remaining = minutes("focus") * 60;
+        } else {
+            m_state = S::Idle;
+            m_total = m_remaining = 0;
+        }
+        break;
+    default: // LongBreak
+        m_state = S::Idle;
+        m_round = 1;
+        m_total = m_remaining = 0;
+        break;
+    }
+    publishPomodoro();
+}
+
+void MockBackend::publishPomodoro()
+{
+    PomodoroViewModel::instance()->setSnapshot(m_state, m_remaining, m_total, m_round, m_today);
+}
+
+void MockBackend::firmwareStep()
+{
+    m_fwProgress += 8;
+    auto *mods = ModuleListModel::instance();
+    if (m_fwProgress >= 100) {
+        m_fwTimer.stop();
+        mods->finishUpdate(m_fwRow, QStringLiteral("1.1.0"));
+        m_fwRow = -1;
+    } else {
+        mods->setUpdating(m_fwRow, m_fwProgress);
+    }
+}
+
+// ---- developer shortcuts -----------------------------------------------------
+
+void MockBackend::toggleOnline()
+{
+    onCommand(m_online ? QStringLiteral("pc.shutdown") : QStringLiteral("pc.wake"), {});
+}
+
+void MockBackend::toggleNetwork()
+{
+    m_networkUp = !m_networkUp;
+    if (m_networkUp)
+        m_weatherAt = QDateTime::currentMSecsSinceEpoch();
+    else
+        m_weatherAt = QDateTime::currentMSecsSinceEpoch() - 17 * 60 * 1000;
+    publishWeather();
+    tickWifi();
+}
+
+void MockBackend::toggleWired()
+{
+    m_wired = !m_wired;
+    tickWifi();
+}
+
+void MockBackend::toggleModule()
+{
+    auto *mods = ModuleListModel::instance();
+    if (mods->rowCount() > 0)
+        mods->detachLast();
+    else
+        mods->attach(QStringLiteral("Sensor hub"), QStringLiteral("1.0.3"));
+}
+
+// ---- weather / calendar -------------------------------------------------------
+
+void MockBackend::publishWeather()
+{
+    struct Desc { const char *code; const char *zh; const char *en; };
+    static const Desc descs[] = {
+        {"clear", "晴朗", "Clear sky"},
+        {"partly", "多雲時晴", "Partly cloudy"},
+        {"cloudy", "多雲", "Cloudy"},
+        {"rain", "陣雨", "Light rain"},
+        {"storm", "雷陣雨", "Thunderstorm"},
+    };
+    const bool zh = LocaleManager::instance()->locale() != QLatin1String("en");
+    auto describe = [&](const char *code) {
+        for (const Desc &d : descs)
+            if (qstrcmp(d.code, code) == 0)
+                return QString::fromUtf8(zh ? d.zh : d.en);
+        return QString();
+    };
+
+    auto *w = WeatherViewModel::instance();
+    w->setCurrent(27.4, 30.1, 72, QStringLiteral("partly"), describe("partly"));
+
+    static const struct { const char *code; int hi, lo; } days[] = {
+        {"partly", 29, 24}, {"rain", 26, 23}, {"storm", 25, 22}, {"cloudy", 27, 23}, {"clear", 30, 24}, {"partly", 29, 25},
+    };
+    QVariantList f;
+    QDateTime day = QDateTime::currentDateTime();
+    day.setTime(QTime(12, 0));
+    for (const auto &d : days) {
+        f.append(QVariantMap{{"dayMs", day.toMSecsSinceEpoch()}, {"code", d.code},
+                             {"hi", d.hi}, {"lo", d.lo}});
+        day = day.addDays(1);
+    }
+    w->setForecast(f);
+    w->setUpdated(m_weatherAt, !m_networkUp);
+}
+
+void MockBackend::seedCalendar()
+{
+    using E = CalendarViewModel::Event;
+    const QDateTime now = QDateTime::currentDateTime();
+    const QDate today = now.date();
+    auto at = [](const QDate &d, int h, int m) { return QDateTime(d, QTime(h, m)).toMSecsSinceEpoch(); };
+    const qint64 min = 60 * 1000;
+    const qint64 t0 = now.toMSecsSinceEpoch();
+
+    QList<E> ev;
+    ev.append({QStringLiteral("Sprint planning"), t0 + 40 * min, t0 + 100 * min, QStringLiteral("google"), false});
+    ev.append({QStringLiteral("1:1 with Alex"), t0 + 190 * min, t0 + 220 * min, QStringLiteral("outlook"), false});
+    ev.append({QStringLiteral("Prototype demo"), at(today.addDays(1), 9, 30), at(today.addDays(1), 10, 30), QStringLiteral("google"), false});
+    ev.append({QStringLiteral("Supplier call"), at(today.addDays(1), 14, 0), at(today.addDays(1), 15, 30), QStringLiteral("outlook"), false});
+    ev.append({QStringLiteral("Maker Faire Taipei"), at(today.addDays(2), 0, 0), at(today.addDays(3), 0, 0), QStringLiteral("google"), true});
+    ev.append({QStringLiteral("Dentist"), at(today.addDays(4), 10, 0), at(today.addDays(4), 11, 0), QStringLiteral("outlook"), false});
+    std::sort(ev.begin(), ev.end(), [](const E &a, const E &b) { return a.startMs < b.startMs; });
+    CalendarViewModel::instance()->setEvents(ev);
+}

@@ -1,0 +1,112 @@
+#include "SettingsViewModel.h"
+
+#include <QDate>
+#include <QSettings>
+#include <QSysInfo>
+#include <QtGlobal>
+#include <cmath>
+
+SettingsViewModel::SettingsViewModel(QObject *parent) : QObject(parent), m_values(defaults())
+{
+    // PC dev build: keep user changes between runs (the Pi gets them from riserbotd).
+    QSettings qs;
+    for (auto it = m_values.begin(); it != m_values.end(); ++it) {
+        if (!qs.contains(it.key()))
+            continue;
+        QVariant v = qs.value(it.key());
+        if (v.convert(it.value().metaType()))
+            it.value() = v;
+    }
+}
+
+QVariantMap SettingsViewModel::defaults()
+{
+    return {
+        {"weather.units", "metric"},          // metric | imperial
+        {"weather.interval", 15},             // minutes
+        {"weather.city", "Taipei"},
+        {"weather.lat", 25.033},
+        {"weather.lon", 121.565},
+        {"weather.apiKeySet", true},
+
+        {"calendar.google", true},
+        {"calendar.outlook", false},
+        {"calendar.remind", 10},              // minutes before; 0 = off
+        {"calendar.sound", true},
+        {"calendar.sync", 5},                 // minutes
+
+        {"pomodoro.focus", 25},
+        {"pomodoro.short", 5},
+        {"pomodoro.long", 15},
+        {"pomodoro.rounds", 4},
+        {"pomodoro.autoNext", true},
+        {"pomodoro.sound", true},
+
+        {"pc.mac", "AA:BB:CC:DD:EE:FF"},
+        {"pc.confirmPower", true},
+        {"pc.wakeRetries", 3},
+        {"pc.wakeTimeout", 90},               // seconds
+
+        {"appearance.mode", "light"},         // dark | light | auto (auto follows the night hours)
+        {"appearance.accent", "blue"},        // red orange yellow green blue indigo violet white black
+
+        {"system.brightness", 80},
+        {"system.nightDim", true},
+        {"system.nightFrom", 22},             // hour of day
+        {"system.nightTo", 7},
+        {"system.backend", "ws://localhost:8000/ws/ui"},
+    };
+}
+
+QVariantMap SettingsViewModel::about() const
+{
+    return {
+        {"version", "0.2.0"},
+        {"device", "RiserBot (CM4)"},
+        {"host", QSysInfo::machineHostName()},
+        {"os", QSysInfo::prettyProductName()},
+        {"qt", QString::fromLatin1(qVersion())},
+        {"build", QString::fromLatin1(__DATE__)},
+        {"backend", "Mock"},
+    };
+}
+
+void SettingsViewModel::apply(const QVariantMap &values)
+{
+    for (auto it = values.cbegin(); it != values.cend(); ++it)
+        m_values.insert(it.key(), it.value());
+    emit changed();
+}
+
+void SettingsViewModel::set(const QString &key, const QVariant &value)
+{
+    if (m_values.contains(key) && m_values.value(key) == value)
+        return;
+    m_values.insert(key, value);
+    QSettings().setValue(key, value);
+    emit changed();
+    emit commandRequested(QStringLiteral("config.set"), {{key, value}});
+}
+
+void SettingsViewModel::resetDefaults()
+{
+    const QVariantMap d = defaults();
+    // Read-only facts stay as the backend reported them
+    for (auto it = d.cbegin(); it != d.cend(); ++it) {
+        if (it.key().startsWith(QLatin1String("system.backend")) || it.key() == QLatin1String("pc.mac")
+            || it.key().startsWith(QLatin1String("weather.lat")) || it.key().startsWith(QLatin1String("weather.lon"))
+            || it.key() == QLatin1String("weather.city") || it.key() == QLatin1String("weather.apiKeySet"))
+            continue;
+        m_values.insert(it.key(), it.value());
+        QSettings().remove(it.key());
+    }
+    emit changed();
+    emit commandRequested(QStringLiteral("config.reset"), {});
+}
+
+QString SettingsViewModel::tempText(double celsius) const
+{
+    if (m_values.value("weather.units").toString() == QLatin1String("imperial"))
+        return QString::number(int(std::lround(celsius * 9.0 / 5.0 + 32.0))) + QStringLiteral("°F");
+    return QString::number(int(std::lround(celsius))) + QStringLiteral("°C");
+}

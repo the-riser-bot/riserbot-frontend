@@ -1,0 +1,63 @@
+#pragma once
+#include <QList>
+#include <QObject>
+#include <QTimer>
+#include <QVariantMap>
+#include <QtQml/qqmlregistration.h>
+#include "PomodoroViewModel.h"
+#include "Singleton.h"
+
+// Stand-in for riserbotd on a PC: feeds the ViewModels with simulated data and
+// answers their commands. The Pi build replaces this with RiserbotClient
+// (QWebSocket) that calls the same ViewModel setters.
+class MockBackend : public QObject
+{
+    Q_OBJECT
+    QML_NAMED_ELEMENT(Dev)
+    QML_SINGLETON
+
+public:
+    explicit MockBackend(QObject *parent);
+    RB_SINGLETON(MockBackend)
+
+    // Developer shortcuts (bound in Main.qml)
+    Q_INVOKABLE void toggleOnline();
+    Q_INVOKABLE void toggleNetwork();
+    Q_INVOKABLE void toggleModule();
+    Q_INVOKABLE void toggleWired();
+
+private slots:
+    void onCommand(const QString &type, const QVariantMap &args);
+    void tick();
+    void firmwareStep();
+
+private:
+    void seedCalendar();
+    void publishWeather();
+    void publishPomodoro();
+    void tickPomodoro();
+    void tickPc();
+    void tickWifi();
+    int minutes(const char *key) const;
+
+    QTimer m_timer;
+    QTimer m_fwTimer;
+
+    // pc
+    bool m_online = true, m_waking = false;
+    double m_cpu = 28, m_gpu = 12, m_ram = 58;
+    QList<double> m_cpuHist, m_gpuHist;
+
+    // pomodoro
+    PomodoroViewModel::State m_state = PomodoroViewModel::Idle;
+    int m_remaining = 0, m_total = 0, m_round = 1, m_today = 3;
+
+    // weather
+    bool m_networkUp = true;
+    double m_wifi = 72;
+    bool m_wired = false;
+    qint64 m_weatherAt = 0;
+
+    // modules
+    int m_fwRow = -1, m_fwProgress = 0;
+};
