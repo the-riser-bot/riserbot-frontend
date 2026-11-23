@@ -115,6 +115,6 @@ QtObject {
     readonly property int statusBarH: 32
     readonly property int insetTop: statusBarH + 6      // page content starts below the status bar
     readonly property int insetBottom: gap              // ...and keeps a margin at the bottom
-    readonly property int railW: 56                     // left nav rail
+    readonly property int dotsW: 20                     // page-indicator strip on the right edge
     readonly property int touchMin: 46
 }

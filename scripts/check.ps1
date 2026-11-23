@@ -41,7 +41,7 @@ function Invoke-Shot([string]$Name, [string[]]$AppArgs) {
 }
 
 $langs = if ($Quick) { @('zh_TW') } else { @('zh_TW', 'en') }
-$pages = if ($Quick) { @(3, 6) } else { 0..7 }
+$pages = if ($Quick) { @(0, 4) } else { 0..4 }
 foreach ($mode in 'dark', 'light') {
     foreach ($lang in $langs) {
         foreach ($pg in $pages) {
@@ -67,13 +67,13 @@ if (-not $Quick) {
     }
     foreach ($mode in 'dark', 'light') {
         foreach ($accent in 'red', 'orange', 'yellow', 'green', 'blue', 'indigo', 'violet', 'white', 'black') {
-            Invoke-Shot "accent-$accent-$mode" @('--page', '3', '--theme', $mode, '--accent', $accent, '--lang', 'en')
+            Invoke-Shot "accent-$accent-$mode" @('--page', '0', '--theme', $mode, '--accent', $accent, '--lang', 'en')
         }
         foreach ($d in 1..4) {
-            Invoke-Shot "dialog$d-$mode" @('--page', '3', '--dialog', "$d", '--theme', $mode)
-            Invoke-Shot "dialog$d-$mode-1280x720" @('--page', '3', '--dialog', "$d", '--theme', $mode, '--size', '1280x720')
+            Invoke-Shot "dialog$d-$mode" @('--page', '0', '--dialog', "$d", '--theme', $mode)
+            Invoke-Shot "dialog$d-$mode-1280x720" @('--page', '0', '--dialog', "$d", '--theme', $mode, '--size', '1280x720')
         }
-        Invoke-Shot "home-$mode-1280x720" @('--page', '3', '--theme', $mode, '--size', '1280x720')
+        Invoke-Shot "home-$mode-1280x720" @('--page', '0', '--theme', $mode, '--size', '1280x720')
     }
 }
 
@@ -83,6 +83,13 @@ if ($Lint) {
         $n = 0
         foreach ($line in (Get-Content $_.FullName)) {
             $n++
+            if ($line -match '//\s*allow-lint') { continue }
+            if ($line -match 'goTo\(\s*\d' -or $line -match 'navigate\(\s*\d') {
+                $script:failures += "lint $($_.Name):${n}: numeric page index: $($line.Trim())"
+            }
+            if ($line -match 'railW|NavRail') {
+                $script:failures += "lint $($_.Name):${n}: leftover nav rail: $($line.Trim())"
+            }
             if ($line -match '//\s*allow-color') { continue }
             if ($line -match '#[0-9A-Fa-f]{6,8}\b|Qt\.rgba\(') {
                 $script:failures += "lint $($_.Name):${n}: hard-coded colour: $($line.Trim())"

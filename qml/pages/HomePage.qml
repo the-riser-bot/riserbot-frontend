@@ -6,7 +6,8 @@ import RiserBot
 Item {
     id: root
 
-    signal navigate(int page, int section)
+    signal openPc()
+    signal openApps()
     signal openQuickMenu()
     signal openScreen(string name)
 
@@ -27,13 +28,13 @@ Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.preferredWidth: 2
-                onClicked: root.navigate(1, -1)          // Weather page
+                onClicked: root.openScreen("weather")
             }
             PcCard {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.preferredWidth: 3
-                onClicked: root.navigate(4, -1)         // PC
+                onClicked: root.openPc()
             }
         }
         RowLayout {
@@ -52,7 +53,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.preferredWidth: 3
-                onClicked: root.navigate(2, -1)         // Apps
+                onClicked: root.openApps()
                 onMenuRequested: root.openQuickMenu()
             }
         }

@@ -11,9 +11,8 @@ Item {
     required property var picker
     property int startSection: -1
 
-    // App-screen contract (see ScreenStack); inside the carousel the defaults apply
-    property int topInset: Theme.insetTop
-    property bool hosted: false          // true inside an App screen: no per-page title bar
+    // App-screen contract (see ScreenStack)
+    property int topInset: Theme.gap
     readonly property string screenTitle: stack.depth > 1 && stack.currentItem ? stack.currentItem.title : qsTr("Settings")
     readonly property string screenIcon: stack.depth > 1 && stack.currentItem ? stack.currentItem.icon : "gear"
     function back() {
@@ -29,9 +28,7 @@ Item {
                                     settingsPc, settingsAppearance, settingsSystem, settingsAbout]
 
     function openSection(i) {
-        stack.push(details[i], { picker: root.picker, dialog: root.dialog,
-                                 showHeader: !root.hosted,
-                                 goBack: function () { stack.pop() } })
+        stack.push(details[i], { picker: root.picker, dialog: root.dialog })
     }
 
     Component { id: settingsWeather;  SettingsWeather {} }

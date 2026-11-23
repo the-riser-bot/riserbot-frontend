@@ -55,8 +55,8 @@ struct DevOptions
     QCommandLineOption fullscreen{QStringLiteral("fullscreen"), QStringLiteral("Start fullscreen.")};
     QCommandLineOption lang{QStringLiteral("lang"), QStringLiteral("UI language: zh_TW (default) or en."),
                             QStringLiteral("locale"), QStringLiteral("zh_TW")};
-    QCommandLineOption page{QStringLiteral("page"), QStringLiteral("Start page index 0-6 (0 calendar, 1 weather, 2 apps, 3 home, 4 PC, 5 modules, 6 settings)."),
-                            QStringLiteral("n"), QStringLiteral("3")};
+    QCommandLineOption page{QStringLiteral("page"), QStringLiteral("Start page index 0-4 (0 home, 1 PC, 2 apps, 3 modules, 4 others)."),
+                            QStringLiteral("n"), QStringLiteral("0")};
     QCommandLineOption screen{QStringLiteral("screen"), QStringLiteral("Open an App screen on start: weather, calendar, settings or pomodoro."),
                               QStringLiteral("name")};
     QCommandLineOption section{QStringLiteral("section"), QStringLiteral("Open settings category 0-6 on start."),

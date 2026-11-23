@@ -6,8 +6,8 @@ import RiserBot
 Item {
     id: root
 
-    // App-screen contract (see ScreenStack); inside the carousel the defaults apply
-    property int topInset: Theme.insetTop
+    // App-screen contract (see ScreenStack)
+    property int topInset: Theme.gap
     readonly property string screenTitle: qsTr("Weather")
     readonly property string screenIcon: "partly"
 

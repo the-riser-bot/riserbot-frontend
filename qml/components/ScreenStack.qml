@@ -55,8 +55,8 @@ Item {
 
     Component { id: weatherC;  WeatherPage {} }
     Component { id: calendarC; CalendarPage {} }
-    Component { id: settingsC;  SettingsPage { picker: root.picker; dialog: root.dialog; hosted: true } }
-    Component { id: pomodoroC;  SettingsPomodoro { picker: root.picker; dialog: root.dialog; showHeader: false } }
+    Component { id: settingsC;  SettingsPage { picker: root.picker; dialog: root.dialog } }
+    Component { id: pomodoroC;  SettingsPomodoro { picker: root.picker; dialog: root.dialog } }
 
     // True when the press point lies on an item that wants its own horizontal drags.
     function blockedAt(x, y) {

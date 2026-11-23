@@ -8,7 +8,7 @@ Window {
     id: win
 
     // Set from the command line (see main.cpp)
-    property int startPage: 3                 // home
+    property int startPage: pageHome
     property int startSection: -1
     property string startScreen: ""           // dev: --screen weather|calendar|settings|pomodoro
     property int startDialog: 0           // dev: 1 = picker, 2 = confirm, 3 = quick menu
@@ -18,16 +18,16 @@ Window {
 
     readonly property real designW: 800
     readonly property real designH: 480
-    readonly property int settingsIndex: 6
 
-    // Open a page; for Settings optionally jump straight into a category.
-    function goTo(page, section) {
-        pages.go(page)
-        if (page === settingsIndex && section >= 0) {
-            settingsPage.reset()
-            settingsPage.openSection(section)
-        }
-    }
+    // Carousel pages (top to bottom) and the settings category opened by the Wi-Fi icon
+    readonly property int pageHome: 0
+    readonly property int pagePc: 1
+    readonly property int pageApps: 2
+    readonly property int pageModules: 3
+    readonly property int pageOthers: 4
+    readonly property int settingsSectionSystem: 4
+
+    function goTo(page) { pages.go(page) }
 
     // Real panel size 800x480; the 800x480 stage inside maps 1:1 (other sizes scale to fit)
     width: startWidth
@@ -60,33 +60,35 @@ Window {
             color: Theme.surface
         }
 
-        // ---- pages (right of the nav rail; each page insets itself below the status bar) ----
-        // Swipe up/down to change page (loops); the rail on the left jumps straight to a page.
+        // ---- pages (each page insets itself below the status bar) ----
+        // Swipe up/down to change page (loops); the dots on the right edge show and jump.
         LoopPages {
             id: pages
             currentIndex: win.startPage
             anchors.fill: parent
-            anchors.leftMargin: Theme.railW
+            anchors.rightMargin: Theme.dotsW
 
-            onCurrentIndexChanged: if (currentIndex !== win.settingsIndex) settingsPage.reset()
-
-            CalendarPage {}
-            WeatherPage {}
-            AppsPage { onOpenQuickMenu: quickMenu.open() }
             HomePage {
-                onNavigate: (page, section) => win.goTo(page, section)
+                onOpenPc: win.goTo(win.pagePc)
+                onOpenApps: win.goTo(win.pageApps)
                 onOpenQuickMenu: quickMenu.open()
                 onOpenScreen: name => screens.open(name, {})
             }
             PcPage { dialog: confirm }
+            AppsPage { onOpenQuickMenu: quickMenu.open() }
             ModulesPage { dialog: moduleDialog }
-            SettingsPage {
-                id: settingsPage
-                dialog: confirm
-                picker: picker
-                startSection: win.startSection
-            }
-            OthersPage { onOpenScreen: name => screens.open(name, {}) }   // temporary 8th page (Task 4 moves it)
+            OthersPage { onOpenScreen: name => screens.open(name, {}) }
+        }
+
+        PageDots {
+            anchors.right: parent.right
+            anchors.top: topBar.bottom
+            anchors.bottom: parent.bottom
+            width: Theme.dotsW
+            z: 10
+            count: pages.count
+            currentIndex: pages.currentIndex
+            onActivated: index => pages.go(index)
         }
 
         // ---- status bar (Android style): clock + date on the left, Wi-Fi + PC on the right ----
@@ -137,7 +139,7 @@ Window {
                         color: Network.level === 1 && !Network.wired ? Theme.orange : Theme.inkSurface
                         opacity: Network.level === 0 && !Network.wired ? 0.4 : 1
                     }
-                    MouseArea { anchors.fill: parent; onClicked: screens.open("settings", { section: 4 }) }
+                    MouseArea { anchors.fill: parent; onClicked: screens.open("settings", { section: win.settingsSectionSystem }) }
                 }
                 // PC state: bright = online, blinking = waking, dim = off -> PC page
                 Item {
@@ -159,29 +161,9 @@ Window {
                             NumberAnimation { to: 1; duration: 450 }
                         }
                     }
-                    MouseArea { anchors.fill: parent; onClicked: win.goTo(4, -1) }
+                    MouseArea { anchors.fill: parent; onClicked: win.goTo(win.pagePc) }
                 }
             }
-        }
-
-        // ---- nav rail (left edge, below the status bar) ----
-        NavRail {
-            id: rail
-            anchors.left: parent.left
-            anchors.top: topBar.bottom
-            anchors.bottom: parent.bottom
-            width: Theme.railW
-            currentIndex: pages.currentIndex
-            model: [
-                { icon: "calendar", label: qsTr("Calendar") },
-                { icon: "partly",   label: qsTr("Weather") },
-                { icon: "apps",     label: qsTr("Apps") },
-                { icon: "home",     label: qsTr("Home") },
-                { icon: "monitor",  label: qsTr("PC") },
-                { icon: "module",   label: qsTr("Modules") },
-                { icon: "gear",     label: qsTr("Settings") }
-            ]
-            onActivated: index => pages.go(index)
         }
 
         // ---- App screens (slide in over the pages, below the status bar) ----
@@ -200,7 +182,7 @@ Window {
         ReminderPopup {
             anchors.fill: parent
             z: 90
-            onOpenCalendar: win.goTo(0, -1)
+            onOpenCalendar: screens.open("calendar", {})
         }
         QuickMenu {
             id: quickMenu

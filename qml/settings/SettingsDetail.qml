@@ -1,7 +1,7 @@
 import QtQuick
 import RiserBot
 
-// Base for a settings category page: back button + title, then scrolling rows.
+// Base for a settings category page: scrolling rows (the App screen provides the title bar).
 Item {
     id: root
 
@@ -10,9 +10,6 @@ Item {
     // Overlays handed in by SettingsPage
     property var picker: null
     property var dialog: null
-    property var goBack: null
-    // false when hosted by an App screen (its title bar replaces this one)
-    property bool showHeader: true
 
     // App-screen contract (see ScreenStack)
     readonly property string screenTitle: title
@@ -40,61 +37,11 @@ Item {
         return "" + value
     }
 
-    Item {
-        id: header
-        visible: root.showHeader
-        height: root.showHeader ? 52 : 0
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.top: parent.top
-
-        Item {
-            id: backBtn
-            width: 40
-            height: 40
-            x: 8
-            anchors.verticalCenter: parent.verticalCenter
-
-            Rectangle {   // state layer
-                anchors.fill: parent
-                radius: width / 2
-                color: Theme.inkSurface
-                opacity: backMa.pressed ? Theme.statePressed : 0
-            }
-            Icon {
-                anchors.centerIn: parent
-                name: "chevron-left"
-                size: 24
-                color: Theme.inkSurface
-            }
-            MouseArea {
-                id: backMa
-                anchors.fill: parent
-                onClicked: if (root.goBack) root.goBack()
-            }
-        }
-
-        Row {
-            anchors.left: backBtn.right
-            anchors.leftMargin: 12
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: 10
-            Icon { anchors.verticalCenter: parent.verticalCenter; name: root.icon; size: 24; color: Theme.primary }
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: root.title
-                color: Theme.inkSurface
-                font.pixelSize: Theme.titleL
-            }
-        }
-    }
-
     Flickable {
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.top: header.bottom
+        anchors.top: parent.top
         anchors.bottom: parent.bottom
-        anchors.topMargin: 2
         clip: true
         contentWidth: width
         contentHeight: col.implicitHeight + 8

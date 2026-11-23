@@ -39,7 +39,7 @@ qt_add_qml_module(riserbot-ui
         qml/components/RbSwitch.qml
         qml/components/RingTimer.qml
         qml/components/SpeedGauge.qml
-        qml/components/NavRail.qml
+        qml/components/PageDots.qml
         qml/components/LoopPages.qml
         qml/components/WeatherIcon.qml
         qml/components/DialogSurface.qml
