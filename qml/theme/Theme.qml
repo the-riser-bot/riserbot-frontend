@@ -1,10 +1,12 @@
 pragma Singleton
 import QtQuick
 import RiserBot
+import "Palette.js" as Palette
 
-// Design tokens. 800x480 (5:3) design space; sizes are design pixels.
-// Dark / light mode and one of nine accent colours (rainbow + white + black)
-// come from Settings ("appearance.mode", "appearance.accent").
+// Design tokens (Material 3). 800x480 (5:3) design space; sizes are design pixels.
+// Dark / light mode and one of nine accents (rainbow + white + black) come from Settings
+// ("appearance.mode", "appearance.accent"). Colour roles come from the generated Palette.js
+// (scripts/gen_palette.py); the legacy names (accent, panel, text ...) are aliases of M3 roles.
 QtObject {
     id: root
 
@@ -19,34 +21,23 @@ QtObject {
     readonly property bool dark: modeSetting === "light" ? false : modeSetting === "auto" ? isNight : true
 
     // ---- accent ----
-    // Swatch order = rainbow, then white, black. `preview` is the pure colour shown
-    // in the picker. White / black adapt to the mode so they never vanish into the
-    // background (white -> grey on light, black -> grey on dark).
+    // `preview` is the pure colour shown in the picker; the real roles come from Palette.js.
     readonly property var swatches: [
-        { name: "red",    preview: "#FF4D4D", dark: "#FF4D4D", light: "#D32F2F" },
-        { name: "orange", preview: "#FF8A1F", dark: "#FF8A1F", light: "#D95A00" },
-        { name: "yellow", preview: "#E4FF1A", dark: "#E4FF1A", light: "#A68F00" },
-        { name: "green",  preview: "#3DDC84", dark: "#3DDC84", light: "#1E8E4E" },
-        { name: "blue",   preview: "#2F9BFF", dark: "#2F9BFF", light: "#1565C0" },
-        { name: "indigo", preview: "#7B6CFF", dark: "#7B6CFF", light: "#4338CA" },
-        { name: "violet", preview: "#C264FF", dark: "#C264FF", light: "#8E24AA" },
-        { name: "white",  preview: "#F2F2F2", dark: "#F2F2F2", light: "#9A9A9A" },
-        { name: "black",  preview: "#111111", dark: "#8C8C8C", light: "#111111" }
+        { name: "red",    preview: "#FF4D4D" },
+        { name: "orange", preview: "#FF8A1F" },
+        { name: "yellow", preview: "#E4FF1A" },
+        { name: "green",  preview: "#3DDC84" },
+        { name: "blue",   preview: "#2F9BFF" },
+        { name: "indigo", preview: "#7B6CFF" },
+        { name: "violet", preview: "#C264FF" },
+        { name: "white",  preview: "#F2F2F2" },
+        { name: "black",  preview: "#111111" }
     ]
     readonly property string accentName: Settings.values["appearance.accent"]
-    readonly property var swatch: {
-        for (let i = 0; i < swatches.length; ++i)
-            if (swatches[i].name === accentName) return swatches[i]
-        return swatches[2]
+    readonly property var roles: {
+        const set = Palette.palettes[accentName] || Palette.palettes["yellow"]
+        return dark ? set.dark : set.light
     }
-
-    readonly property color accent: dark ? swatch.dark : swatch.light
-    // readable text/icon colour on top of an accent fill
-    readonly property color accentInk: (0.299 * accent.r + 0.587 * accent.g + 0.114 * accent.b) > 0.58
-                                       ? "#0A0A0A" : "#FFFFFF"
-    // second colour for charts / info; flips away when the accent is blue-ish
-    readonly property bool coolAccent: accentName === "blue" || accentName === "indigo" || accentName === "green"
-    readonly property color cyan: coolAccent ? orange : (dark ? "#27D3FF" : "#0A7EA4")
 
     function accentLabel(name) {
         switch (name) {
@@ -62,16 +53,70 @@ QtObject {
         }
     }
 
-    // ---- surfaces ----
-    readonly property color bg: dark ? "#070707" : "#E9E9E9"
-    readonly property color panel: dark ? "#141414" : "#FFFFFF"
-    readonly property color panelHi: dark ? "#202020" : "#E2E2E2"
-    readonly property color line: dark ? "#323232" : "#BEBEBE"
-    readonly property color text: dark ? "#F4F4F4" : "#111111"
-    readonly property color textDim: dark ? "#8F8F8F" : "#5A5A5A"
+    // ---- M3 colour roles ----
+    // "on-X" roles are named inkX: QML reserves property names of the form onX (signal handlers).
+    readonly property color primary: roles.primary
+    readonly property color inkPrimary: roles.onPrimary
+    readonly property color primaryContainer: roles.primaryContainer
+    readonly property color inkPrimaryContainer: roles.onPrimaryContainer
+    readonly property color secondary: roles.secondary
+    readonly property color secondaryContainer: roles.secondaryContainer
+    readonly property color inkSecondaryContainer: roles.onSecondaryContainer
+    readonly property color tertiary: roles.tertiary
+    readonly property color error: roles.error
+    readonly property color inkError: roles.onError
+    readonly property color errorContainer: roles.errorContainer
+    readonly property color inkErrorContainer: roles.onErrorContainer
+    readonly property color surface: roles.surface
+    readonly property color surfaceContainerLow: roles.surfaceContainerLow
+    readonly property color surfaceContainer: roles.surfaceContainer
+    readonly property color surfaceContainerHigh: roles.surfaceContainerHigh
+    readonly property color surfaceContainerHighest: roles.surfaceContainerHighest
+    readonly property color inkSurface: roles.onSurface
+    readonly property color inkSurfaceVariant: roles.onSurfaceVariant
+    readonly property color outline: roles.outline
+    readonly property color outlineVariant: roles.outlineVariant
+    readonly property color scrim: Qt.rgba(0, 0, 0, 0.32)
 
+    // warning colour (not an M3 role)
     readonly property color orange: dark ? "#FF7A1A" : "#D95A00"
-    readonly property color red: dark ? "#FF3B3B" : "#D32F2F"
+
+    // ---- legacy names (aliases of the roles above) ----
+    readonly property color accent: primary
+    readonly property color accentInk: inkPrimary
+    readonly property color bg: surface
+    readonly property color panel: surfaceContainer
+    readonly property color panelHi: surfaceContainerHigh
+    readonly property color line: outlineVariant
+    readonly property color text: inkSurface
+    readonly property color textDim: inkSurfaceVariant
+    readonly property color red: error
+    readonly property color cyan: tertiary          // second colour for charts / info
+
+    // ---- shape ----
+    readonly property int shapeXs: 4
+    readonly property int shapeSm: 8
+    readonly property int shapeMd: 12
+    readonly property int shapeLg: 16
+    readonly property int shapeXl: 28
+    readonly property int shapeFull: 999
+
+    // ---- type scale (px, tuned for 800x480) ----
+    readonly property int labelS: 11
+    readonly property int labelM: 12
+    readonly property int labelL: 14
+    readonly property int bodyM: 14
+    readonly property int bodyL: 16
+    readonly property int titleM: 16
+    readonly property int titleL: 22
+    readonly property int headlineS: 24
+
+    // ---- state layers / motion ----
+    readonly property real statePressed: 0.10
+    readonly property real stateDisabled: 0.38
+    readonly property int durShort: 100
+    readonly property int durMedium: 250
+    readonly property var easeStandard: [0.2, 0, 0, 1, 1, 1]   // easing.bezierCurve
 
     // ---- metrics ----
     readonly property int gap: 10

@@ -1,7 +1,7 @@
 import QtQuick
-import QtQuick.Controls.Basic
+import QtQuick.Controls
+import QtQuick.Controls.Material
 import QtQuick.Layouts
-import QtQuick.Effects
 import RiserBot
 
 Window {
@@ -35,7 +35,7 @@ Window {
     minimumHeight: 240
     visible: true
     visibility: fullscreen ? Window.FullScreen : Window.Windowed
-    color: Theme.bg
+    color: Theme.surface
     title: "RiserBot"
 
     // Everything lives on an 800x480 stage that is scaled to fit and centred.
@@ -46,6 +46,13 @@ Window {
         anchors.centerIn: parent
         scale: Math.min(win.width / win.designW, win.height / win.designH)
         clip: true
+
+        // Qt Quick Controls Material style: every control below inherits these
+        Material.theme: Theme.dark ? Material.Dark : Material.Light
+        Material.accent: Theme.primary
+        Material.primary: Theme.primary
+        Material.background: Theme.surface
+        Material.foreground: Theme.inkSurface
 
         Rectangle {
             anchors.fill: parent

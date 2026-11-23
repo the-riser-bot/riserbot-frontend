@@ -1,5 +1,5 @@
 import QtQuick
-import QtQuick.Controls.Basic
+import QtQuick.Controls
 import RiserBot
 
 // Android-style settings: category list -> detail page (push / back).

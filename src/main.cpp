@@ -137,7 +137,7 @@ int main(int argc, char *argv[])
     opt.addTo(parser);
     parser.process(app);
 
-    QQuickStyle::setStyle(QStringLiteral("Basic"));
+    QQuickStyle::setStyle(QStringLiteral("Material"));
     loadFonts(app);
 
     QQmlApplicationEngine engine;
