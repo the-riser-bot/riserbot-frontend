@@ -18,7 +18,7 @@
 
 namespace {
 
-// UI text: Google Sans Flex (Latin; Chinese falls back to Noto Sans TC), icons: Font Awesome.
+// UI text: Google Sans Flex (Latin; Chinese falls back to Noto Sans TC), icons: Material Symbols Rounded.
 // The files live in <exe dir>/fonts (copied there by CMake).
 void loadFonts(QGuiApplication &app)
 {
