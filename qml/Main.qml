@@ -12,6 +12,8 @@ Window {
     property int startSection: -1
     property int startDialog: 0           // dev: 1 = picker, 2 = confirm, 3 = quick menu
     property bool fullscreen: false
+    property int startWidth: 800              // dev: --size WxH
+    property int startHeight: 480
 
     readonly property real designW: 800
     readonly property real designH: 480
@@ -27,8 +29,8 @@ Window {
     }
 
     // Real panel size 800x480; the 800x480 stage inside maps 1:1 (other sizes scale to fit)
-    width: 800
-    height: 480
+    width: startWidth
+    height: startHeight
     minimumWidth: 400
     minimumHeight: 240
     visible: true

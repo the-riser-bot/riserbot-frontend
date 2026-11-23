@@ -67,6 +67,8 @@ struct DevOptions
                              QStringLiteral("mode")};
     QCommandLineOption accent{QStringLiteral("accent"), QStringLiteral("Accent colour name (this run only)."),
                               QStringLiteral("name")};
+    QCommandLineOption size{QStringLiteral("size"), QStringLiteral("Initial window size WxH, e.g. 1280x720 (default 800x480)."),
+                            QStringLiteral("WxH")};
     QCommandLineOption remind{QStringLiteral("remind"), QStringLiteral("Reminder lead time in minutes (this run only)."),
                               QStringLiteral("min")};
     QCommandLineOption lan{QStringLiteral("lan"), QStringLiteral("Mock: Ethernet cable plugged in.")};
@@ -75,7 +77,24 @@ struct DevOptions
 
     void addTo(QCommandLineParser &p)
     {
-        p.addOptions({fullscreen, lang, page, section, dialog, screenshot, theme, accent, remind, lan, offline, focus});
+        p.addOptions({fullscreen, lang, page, section, dialog, screenshot, theme, accent, size, remind, lan, offline, focus});
+    }
+
+    // "WxH" -> window size; anything malformed falls back to the 800x480 default with a warning.
+    QSize windowSize(const QCommandLineParser &p) const
+    {
+        const QSize fallback(800, 480);
+        if (!p.isSet(size))
+            return fallback;
+        const QStringList parts = p.value(size).split(QLatin1Char('x'), Qt::SkipEmptyParts, Qt::CaseInsensitive);
+        bool okW = false, okH = false;
+        const int w = parts.size() == 2 ? parts[0].toInt(&okW) : 0;
+        const int h = parts.size() == 2 ? parts[1].toInt(&okH) : 0;
+        if (!okW || !okH || w < 200 || h < 120) {
+            qWarning() << "ignoring bad --size" << p.value(size);
+            return fallback;
+        }
+        return QSize(w, h);
     }
 
     void applyMock(const QCommandLineParser &p) const
@@ -131,6 +150,8 @@ int main(int argc, char *argv[])
         {QStringLiteral("startPage"), parser.value(opt.page).toInt()},
         {QStringLiteral("startSection"), parser.value(opt.section).toInt()},
         {QStringLiteral("startDialog"), parser.value(opt.dialog).toInt()},
+        {QStringLiteral("startWidth"), opt.windowSize(parser).width()},
+        {QStringLiteral("startHeight"), opt.windowSize(parser).height()},
         {QStringLiteral("fullscreen"), parser.isSet(opt.fullscreen)},
     });
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,
