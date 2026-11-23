@@ -157,7 +157,10 @@ Item {
                             // mute is a toggle: label and icon show the action the press will do
                             icon: modelData.id === "mute" ? (Pc.muted ? "volume" : "mute")
                                 : modelData.id === "lock" ? "lock" : "camera"
+                            // built-in macros are translated here by id; unknown ones show the agent's name
                             text: modelData.id === "mute" ? (Pc.muted ? qsTr("Unmute") : qsTr("Mute"))
+                                : modelData.id === "screenshot" ? qsTr("Screenshot")
+                                : modelData.id === "lock" ? qsTr("Lock")
                                 : modelData.name
                             onClicked: Pc.runMacro(modelData.id)
                         }
