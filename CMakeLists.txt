@@ -23,6 +23,7 @@ qt_add_qml_module(riserbot-ui
         qml/Main.qml
         qml/Clock.qml
         qml/theme/Theme.qml
+        qml/theme/Palette.js
         # building blocks
         qml/components/Box.qml
         qml/components/Stripes.qml
