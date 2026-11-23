@@ -11,17 +11,31 @@ Item {
     required property var picker
     property int startSection: -1
 
-    readonly property var details: [settingsWeather, settingsCalendar, settingsPomodoro,
+    // App-screen contract (see ScreenStack); inside the carousel the defaults apply
+    property int topInset: Theme.insetTop
+    property bool hosted: false          // true inside an App screen: no per-page title bar
+    readonly property string screenTitle: stack.depth > 1 && stack.currentItem ? stack.currentItem.title : qsTr("Settings")
+    readonly property string screenIcon: stack.depth > 1 && stack.currentItem ? stack.currentItem.icon : "gear"
+    function back() {
+        if (stack.depth > 1) {
+            stack.pop()
+            return true
+        }
+        return false
+    }
+
+    // Category order: 0 weather, 1 calendar, 2 PC, 3 appearance, 4 system, 5 about
+    readonly property var details: [settingsWeather, settingsCalendar,
                                     settingsPc, settingsAppearance, settingsSystem, settingsAbout]
 
     function openSection(i) {
         stack.push(details[i], { picker: root.picker, dialog: root.dialog,
+                                 showHeader: !root.hosted,
                                  goBack: function () { stack.pop() } })
     }
 
     Component { id: settingsWeather;  SettingsWeather {} }
     Component { id: settingsCalendar; SettingsCalendar {} }
-    Component { id: settingsPomodoro; SettingsPomodoro {} }
     Component { id: settingsPc;       SettingsPc {} }
     Component { id: settingsAppearance; SettingsAppearance {} }
     Component { id: settingsSystem;   SettingsSystem {} }
@@ -34,7 +48,7 @@ Item {
         id: stack
         anchors.fill: parent
         anchors.margins: Theme.gap
-        anchors.topMargin: Theme.insetTop
+        anchors.topMargin: root.topInset
         anchors.bottomMargin: Theme.insetBottom
         clip: true
 

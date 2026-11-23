@@ -11,6 +11,12 @@ Item {
     property var picker: null
     property var dialog: null
     property var goBack: null
+    // false when hosted by an App screen (its title bar replaces this one)
+    property bool showHeader: true
+
+    // App-screen contract (see ScreenStack)
+    readonly property string screenTitle: title
+    readonly property string screenIcon: icon
 
     default property alias rows: col.data
 
@@ -36,7 +42,8 @@ Item {
 
     Item {
         id: header
-        height: 52
+        visible: root.showHeader
+        height: root.showHeader ? 52 : 0
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top

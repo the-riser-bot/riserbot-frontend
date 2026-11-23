@@ -8,6 +8,7 @@ Item {
 
     signal navigate(int page, int section)
     signal openQuickMenu()
+    signal openScreen(string name)
 
     ColumnLayout {
         anchors.fill: parent
@@ -45,7 +46,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.preferredWidth: 2
-                onClicked: root.navigate(6, 2)          // Settings > Pomodoro
+                onClicked: root.openScreen("pomodoro")   // Pomodoro settings screen
             }
             LaunchCard {
                 Layout.fillWidth: true

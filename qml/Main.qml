@@ -76,6 +76,7 @@ Window {
             HomePage {
                 onNavigate: (page, section) => win.goTo(page, section)
                 onOpenQuickMenu: quickMenu.open()
+                onOpenScreen: name => screens.open(name, {})
             }
             PcPage { dialog: confirm }
             ModulesPage { dialog: moduleDialog }
@@ -135,7 +136,7 @@ Window {
                         color: Network.level === 1 && !Network.wired ? Theme.orange : Theme.inkSurface
                         opacity: Network.level === 0 && !Network.wired ? 0.4 : 1
                     }
-                    MouseArea { anchors.fill: parent; onClicked: win.goTo(win.settingsIndex, 5) }
+                    MouseArea { anchors.fill: parent; onClicked: screens.open("settings", { section: 4 }) }
                 }
                 // PC state: bright = online, blinking = waking, dim = off -> PC page
                 Item {
@@ -245,4 +246,5 @@ Window {
     Shortcut { sequence: "Ctrl+M"; onActivated: Dev.toggleModule(0) }
     Shortcut { sequence: "Ctrl+Shift+M"; onActivated: Dev.toggleModule(1) }
     Shortcut { sequence: "Ctrl+E"; onActivated: Dev.toggleWired() }
+    Shortcut { sequence: "Alt+Left"; onActivated: screens.back() }
 }

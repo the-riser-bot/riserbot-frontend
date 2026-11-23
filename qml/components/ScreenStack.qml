@@ -17,11 +17,14 @@ Item {
     required property var picker
     required property var dialog
 
-    // name: "weather" | "calendar"   params: { section: int } (settings only)
+    // name: "weather" | "calendar" | "settings" | "pomodoro"   params: { section: int } (settings only)
     function open(name, params) {
         root._params = params || ({})
+        const c = root.componentFor(name)
+        if (c === null)
+            console.warn("ScreenStack: unknown screen '" + name + "'")
         root.current = name
-        loader.sourceComponent = root.componentFor(name)
+        loader.sourceComponent = c
         root.shown = true
     }
     function back() {
@@ -44,12 +47,16 @@ Item {
         switch (name) {
         case "weather":  return weatherC
         case "calendar": return calendarC
+        case "settings": return settingsC
+        case "pomodoro": return pomodoroC
         default:         return null
         }
     }
 
     Component { id: weatherC;  WeatherPage {} }
     Component { id: calendarC; CalendarPage {} }
+    Component { id: settingsC;  SettingsPage { picker: root.picker; dialog: root.dialog; hosted: true } }
+    Component { id: pomodoroC;  SettingsPomodoro { picker: root.picker; dialog: root.dialog; showHeader: false } }
 
     // True when the press point lies on an item that wants its own horizontal drags.
     function blockedAt(x, y) {
@@ -95,6 +102,9 @@ Item {
                 onLoaded: {
                     if (item.topInset !== undefined)
                         item.topInset = Theme.gap
+                    if (root._params.section !== undefined && root._params.section >= 0
+                            && typeof item.openSection === "function")
+                        item.openSection(root._params.section)
                 }
             }
         }

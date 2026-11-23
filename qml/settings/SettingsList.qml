@@ -16,8 +16,6 @@ Item {
         { icon: "bell", title: qsTr("Calendar & notifications"),
           summary: (s["calendar.remind"] > 0 ? qsTr("Remind %1 min before").arg(s["calendar.remind"]) : qsTr("Reminders off"))
                    + " · " + qsTr("%n account(s)", "", (s["calendar.google"] ? 1 : 0) + (s["calendar.outlook"] ? 1 : 0)) },
-        { icon: "timer", title: qsTr("Pomodoro"),
-          summary: s["pomodoro.focus"] + " / " + s["pomodoro.short"] + " / " + s["pomodoro.long"] + " " + qsTr("min") },
         { icon: "monitor", title: qsTr("PC"),
           summary: s["pc.confirmPower"] ? qsTr("Confirm power actions") : qsTr("No confirmation for power actions") },
         { icon: "palette", title: qsTr("Appearance"),

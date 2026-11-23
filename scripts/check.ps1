@@ -17,7 +17,7 @@ $ShotDir = Join-Path $Src 'build\shots'
 if (Test-Path $ShotDir) { Remove-Item $ShotDir -Recurse -Force }
 New-Item -ItemType Directory $ShotDir | Out-Null
 
-$BadPattern = 'TypeError|ReferenceError|is not a type|Binding loop|Cannot assign|unavailable|qrc:/.*(Warning|Error)|font failed'
+$BadPattern = 'TypeError|ReferenceError|is not a type|Binding loop|Cannot assign|unavailable|qrc:/.*(Warning|Error)|font failed|unknown screen'
 $script:failures = @()
 $script:count = 0
 
@@ -53,11 +53,17 @@ if (-not $Quick) {
     # App screens (opened with --screen)
     foreach ($mode in 'dark', 'light') {
         foreach ($lang in 'zh_TW', 'en') {
-            foreach ($s in 'weather', 'calendar') {
+            foreach ($s in 'weather', 'calendar', 'settings', 'pomodoro') {
                 Invoke-Shot "screen-$s-$mode-$lang" @('--screen', $s, '--theme', $mode, '--lang', $lang)
             }
         }
         Invoke-Shot "screen-weather-$mode-1280x720" @('--screen', 'weather', '--theme', $mode, '--size', '1280x720')
+        foreach ($sec in 0..5) {
+            Invoke-Shot "screen-settings$sec-$mode" @('--screen', 'settings', '--section', "$sec", '--theme', $mode)
+        }
+    }
+    foreach ($d in 1, 2) {   # picker / confirm over an App screen (they must be drawn above it)
+        Invoke-Shot "screen-settings-dialog$d" @('--screen', 'settings', '--section', '3', '--dialog', "$d")
     }
     foreach ($mode in 'dark', 'light') {
         foreach ($accent in 'red', 'orange', 'yellow', 'green', 'blue', 'indigo', 'violet', 'white', 'black') {
