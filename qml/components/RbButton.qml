@@ -1,61 +1,79 @@
 import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Material
 import RiserBot
 
+// M3 button. Root stays an Item (Button.icon is a grouped property and would clash with `icon`).
+// kind: primary (filled) | secondary (tonal, default) | warn (filled, orange) | danger (filled, error)
+//       | text (no container, for dialogs). The Material Button supplies press / focus behaviour;
+// the container is drawn here from Theme roles (no elevation layer, cheap on the Pi).
 Item {
     id: root
 
     property string text: ""
     property string icon: ""
-    property string kind: "secondary"   // primary | secondary | warn | danger
+    property string kind: "secondary"
     signal clicked()
 
-    readonly property color fg: kind === "primary" ? Theme.accentInk
-                              : (kind === "danger" || kind === "warn") ? "#FFFFFF" : Theme.text
+    readonly property color fillColor: kind === "primary" ? Theme.primary
+                                     : kind === "danger" ? Theme.error
+                                     : kind === "warn" ? Theme.warn
+                                     : kind === "text" ? "transparent"
+                                     : Theme.secondaryContainer
+    readonly property color fg: kind === "primary" ? Theme.inkPrimary
+                              : kind === "danger" ? Theme.inkError
+                              : kind === "warn" ? Theme.inkWarn
+                              : kind === "text" ? Theme.primary
+                              : Theme.inkSecondaryContainer
 
     implicitWidth: Math.max(content.implicitWidth + 40, 72)
     implicitHeight: Theme.touchMin
-    opacity: enabled ? 1 : 0.35
-    scale: ma.pressed ? 0.96 : 1
-    Behavior on scale { NumberAnimation { duration: 70 } }
+    opacity: enabled ? 1 : Theme.stateDisabled
 
-    Box {
-        anchors.fill: parent
-        fillColor: {
-            const base = root.kind === "primary" ? Theme.accent
-                       : root.kind === "danger" ? Theme.red
-                       : root.kind === "warn" ? Theme.orange : Theme.panelHi
-            return ma.pressed ? (Theme.dark ? Qt.lighter(base, 1.25) : Qt.darker(base, 1.12)) : base
-        }
-        strokeColor: Theme.line
-        strokeWidth: root.kind === "secondary" ? 2 : 0
-    }
-
-    Row {
-        id: content
-        anchors.centerIn: parent
-        spacing: 6
-
-        Icon {
-            visible: root.icon !== ""
-            anchors.verticalCenter: parent.verticalCenter
-            name: root.icon
-            size: 18
-            color: root.fg
-        }
-        Text {
-            anchors.verticalCenter: parent.verticalCenter
-            width: Math.min(implicitWidth, root.width - 30 - (root.icon !== "" ? 24 : 0))
-            text: root.text
-            color: root.fg
-            font.pixelSize: Theme.fontSm + 1
-            elide: Text.ElideRight
-        }
-    }
-
-    MouseArea {
-        id: ma
+    Button {
+        id: btn
         anchors.fill: parent
         enabled: root.enabled
+        padding: 0
+        topInset: 0
+        bottomInset: 0
+        Material.elevation: 0
         onClicked: root.clicked()
+
+        background: Rectangle {
+            radius: Math.min(height / 2, Theme.shapeXl)
+            color: root.fillColor
+            Rectangle {   // state layer
+                anchors.fill: parent
+                radius: parent.radius
+                color: root.fg
+                opacity: btn.pressed ? Theme.statePressed : 0
+            }
+        }
+
+        contentItem: Item {
+            Row {
+                id: content
+                anchors.centerIn: parent
+                spacing: 8
+
+                Icon {
+                    visible: root.icon !== ""
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: root.icon
+                    size: 18
+                    color: root.fg
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Math.min(implicitWidth, root.width - 30 - (root.icon !== "" ? 26 : 0))
+                    text: root.text
+                    color: root.fg
+                    font.pixelSize: Theme.labelL + 1
+                    font.weight: Font.Medium
+                    elide: Text.ElideRight
+                }
+            }
+        }
     }
 }

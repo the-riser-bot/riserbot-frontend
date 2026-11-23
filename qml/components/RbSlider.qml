@@ -1,7 +1,9 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Controls.Material
 import RiserBot
 
+// M3 slider: active track in primary, inactive in secondaryContainer, circular handle.
 Slider {
     id: control
 
@@ -9,37 +11,39 @@ Slider {
     to: 100
     stepSize: 1
     implicitHeight: Theme.touchMin
-    opacity: enabled ? 1 : 0.35
+    opacity: enabled ? 1 : Theme.stateDisabled
+    Material.elevation: 0
 
     background: Item {
         x: control.leftPadding
         y: control.topPadding + control.availableHeight / 2 - height / 2
         width: control.availableWidth
-        height: 10
+        height: 20
 
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width
             height: 6
-            color: Theme.panelHi
-            border.width: 1
-            border.color: Theme.line
+            radius: height / 2
+            color: Theme.secondaryContainer
         }
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             width: control.visualPosition * parent.width
             height: 6
-            color: Theme.accent
+            radius: height / 2
+            color: Theme.primary
         }
     }
 
-    handle: Box {
+    handle: Rectangle {
         x: control.leftPadding + control.visualPosition * (control.availableWidth - width)
         y: control.topPadding + control.availableHeight / 2 - height / 2
         width: 22
-        height: 30
-        fillColor: control.pressed ? Qt.lighter(Theme.accent, 1.3) : Theme.accent
-        strokeColor: Theme.bg
-        strokeWidth: 2
+        height: 22
+        radius: 11
+        color: Theme.primary
+        scale: control.pressed ? 1.2 : 1
+        Behavior on scale { NumberAnimation { duration: Theme.durShort } }
     }
 }

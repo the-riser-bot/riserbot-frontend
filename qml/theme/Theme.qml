@@ -78,8 +78,10 @@ QtObject {
     readonly property color outlineVariant: roles.outlineVariant
     readonly property color scrim: Qt.rgba(0, 0, 0, 0.32)
 
-    // warning colour (not an M3 role)
+    // warning colour (not an M3 role) and the ink that reads on it
     readonly property color orange: dark ? "#FF7A1A" : "#D95A00"
+    readonly property color warn: orange
+    readonly property color inkWarn: dark ? "#2B1200" : "#FFFFFF"
 
     // ---- legacy names (aliases of the roles above) ----
     readonly property color accent: primary
