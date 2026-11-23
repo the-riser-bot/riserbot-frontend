@@ -44,6 +44,7 @@ Card {
                 Layout.fillWidth: true; Layout.fillHeight: true; Layout.preferredWidth: 1
                 label: qsTr("RAM")
                 value: Pc.ram
+                subText: Pc.ramText
             }
         }
         NetSpeed {}

@@ -69,11 +69,13 @@ Item {
                         Layout.fillWidth: true; Layout.fillHeight: true; Layout.preferredWidth: 1
                         label: qsTr("RAM")
                         value: Pc.ram
+                        subText: Pc.ramText
                     }
                     SpeedGauge {
                         Layout.fillWidth: true; Layout.fillHeight: true; Layout.preferredWidth: 1
                         label: qsTr("Disk")
                         value: Pc.disk
+                        subText: Pc.diskText
                         color: Theme.cyan
                     }
                 }
@@ -103,7 +105,7 @@ Item {
                 RowLayout {
                     Layout.fillWidth: true
                     enabled: Pc.online
-                    Icon { name: Pc.volume === 0 ? "mute" : "volume"; size: 22; color: Theme.accent }
+                    Icon { name: Pc.muted ? "mute" : "volume"; size: 22; color: Theme.accent }
                     RbSlider {
                         Layout.fillWidth: true
                         value: Pc.volume
@@ -152,8 +154,11 @@ Item {
                             Layout.fillHeight: true
                             Layout.preferredWidth: 1
                             enabled: Pc.online
-                            icon: modelData.id === "mute" ? "mute" : modelData.id === "lock" ? "lock" : "camera"
-                            text: modelData.name
+                            // mute is a toggle: label and icon show the action the press will do
+                            icon: modelData.id === "mute" ? (Pc.muted ? "volume" : "mute")
+                                : modelData.id === "lock" ? "lock" : "camera"
+                            text: modelData.id === "mute" ? (Pc.muted ? qsTr("Unmute") : qsTr("Mute"))
+                                : modelData.name
                             onClicked: Pc.runMacro(modelData.id)
                         }
                     }

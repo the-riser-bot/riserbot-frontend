@@ -1,5 +1,6 @@
 #pragma once
 #include <QObject>
+#include <QString>
 #include <QVariantList>
 #include <QVariantMap>
 #include <QtQml/qqmlregistration.h>
@@ -15,6 +16,8 @@ class PcViewModel : public QObject
     Q_PROPERTY(double cpu READ cpu NOTIFY changed FINAL)
     Q_PROPERTY(double gpu READ gpu NOTIFY changed FINAL)
     Q_PROPERTY(double ram READ ram NOTIFY changed FINAL)
+    Q_PROPERTY(QString ramText READ ramText NOTIFY changed FINAL)
+    Q_PROPERTY(QString diskText READ diskText NOTIFY changed FINAL)
     Q_PROPERTY(double disk READ disk NOTIFY changed FINAL)
     Q_PROPERTY(int cpuTemp READ cpuTemp NOTIFY changed FINAL)
     Q_PROPERTY(int gpuTemp READ gpuTemp NOTIFY changed FINAL)
@@ -22,6 +25,7 @@ class PcViewModel : public QObject
     Q_PROPERTY(double netUpMBs READ netUpMBs NOTIFY changed FINAL)
     Q_PROPERTY(int volume READ volume NOTIFY changed FINAL)
     Q_PROPERTY(int brightness READ brightness NOTIFY changed FINAL)
+    Q_PROPERTY(bool muted READ muted NOTIFY changed FINAL)
     Q_PROPERTY(QVariantList cpuHistory READ cpuHistory NOTIFY changed FINAL)
     Q_PROPERTY(QVariantList gpuHistory READ gpuHistory NOTIFY changed FINAL)
     Q_PROPERTY(QVariantList macros READ macros NOTIFY changed FINAL)
@@ -35,29 +39,42 @@ public:
     double cpu() const { return m_cpu; }
     double gpu() const { return m_gpu; }
     double ram() const { return m_ram; }
+    QString ramText() const { return capacityText(m_ramUsedGB, m_ramTotalGB); }
     double disk() const { return m_disk; }
+    QString diskText() const { return capacityText(m_diskUsedGB, m_diskTotalGB); }
     int cpuTemp() const { return m_cpuTemp; }
     int gpuTemp() const { return m_gpuTemp; }
     double netDownMBs() const { return m_down; }
     double netUpMBs() const { return m_up; }
     int volume() const { return m_volume; }
     int brightness() const { return m_brightness; }
+    bool muted() const { return m_muted || m_volume == 0; }   // volume 0 counts as muted
     QVariantList cpuHistory() const { return m_cpuHist; }
     QVariantList gpuHistory() const { return m_gpuHist; }
     QVariantList macros() const { return m_macros; }
 
     // Backend -> UI
     void setConnection(bool online, bool waking) { m_online = online; m_waking = waking; emit changed(); }
-    void setStats(double cpu, double gpu, double ram, double disk,
+    void setStats(double cpu, double gpu, double ramUsedGB, double ramTotalGB,
+                  double diskUsedGB, double diskTotalGB,
                   int cpuTemp, int gpuTemp, double down, double up)
     {
-        m_cpu = cpu; m_gpu = gpu; m_ram = ram; m_disk = disk;
+        m_cpu = cpu; m_gpu = gpu;
+        m_ramUsedGB = ramUsedGB; m_ramTotalGB = ramTotalGB;
+        m_ram = ramTotalGB > 0 ? ramUsedGB * 100.0 / ramTotalGB : 0;
+        m_diskUsedGB = diskUsedGB; m_diskTotalGB = diskTotalGB;   // all disks summed
+        m_disk = diskTotalGB > 0 ? diskUsedGB * 100.0 / diskTotalGB : 0;
         m_cpuTemp = cpuTemp; m_gpuTemp = gpuTemp; m_down = down; m_up = up;
         emit changed();
     }
     void setHistory(const QVariantList &cpu, const QVariantList &gpu)
     { m_cpuHist = cpu; m_gpuHist = gpu; emit changed(); }
-    void setLevels(int volume, int brightness) { m_volume = volume; m_brightness = brightness; emit changed(); }
+    void setLevels(int volume, int brightness, bool muted = false)
+    {
+        m_volume = volume; m_brightness = brightness; m_muted = muted;
+        if (volume > 0) m_lastVolume = volume;
+        emit changed();
+    }
     void setMacros(const QVariantList &m) { m_macros = m; emit changed(); }
 
     // UI -> backend
@@ -69,7 +86,9 @@ public:
     Q_INVOKABLE void lock()     { emit commandRequested(QStringLiteral("pc.lock"), {}); }
     Q_INVOKABLE void setVolume(int v)
     {
-        m_volume = v; emit changed();   // optimistic; backend value overwrites
+        m_volume = v;                   // optimistic; backend value overwrites
+        if (v > 0) { m_muted = false; m_lastVolume = v; }   // moving the slider unmutes
+        emit changed();
         emit commandRequested(QStringLiteral("pc.volume"), {{QStringLiteral("value"), v}});
     }
     Q_INVOKABLE void setBrightness(int v)
@@ -78,15 +97,34 @@ public:
         emit commandRequested(QStringLiteral("pc.brightness"), {{QStringLiteral("value"), v}});
     }
     Q_INVOKABLE void runMacro(const QString &id)
-    { emit commandRequested(QStringLiteral("pc.macro"), {{QStringLiteral("id"), id}}); }
+    {
+        if (id == QLatin1String("mute")) {
+            if (m_volume == 0) { setVolume(m_lastVolume); return; }   // "Unmute" from 0: restore last level
+            m_muted = !m_muted;                                        // optimistic; backend value overwrites
+            emit changed();
+        }
+        emit commandRequested(QStringLiteral("pc.macro"), {{QStringLiteral("id"), id}});
+    }
 
 signals:
     void changed();
     void commandRequested(const QString &type, const QVariantMap &args);
 
 private:
-    bool m_online = false, m_waking = false;
-    double m_cpu = 0, m_gpu = 0, m_ram = 0, m_disk = 0, m_down = 0, m_up = 0;
+    // "used / total" in a shared unit: GB, or TB when the total is above 128 GB.
+    static QString capacityText(double usedGB, double totalGB)
+    {
+        const bool tb = totalGB > 128.0;
+        const double div = tb ? 1024.0 : 1.0;
+        const int prec = tb ? 2 : 1;
+        return QStringLiteral("%1 / %2 %3")
+            .arg(usedGB / div, 0, 'f', prec)
+            .arg(totalGB / div, 0, 'f', prec)
+            .arg(tb ? QStringLiteral("TB") : QStringLiteral("GB"));
+    }
+    bool m_online = false, m_waking = false, m_muted = false;
+    int m_lastVolume = 30;
+    double m_cpu = 0, m_gpu = 0, m_ram = 0, m_ramUsedGB = 0, m_ramTotalGB = 0, m_diskUsedGB = 0, m_diskTotalGB = 0, m_disk = 0, m_down = 0, m_up = 0;
     int m_cpuTemp = 0, m_gpuTemp = 0, m_volume = 0, m_brightness = 0;
     QVariantList m_cpuHist, m_gpuHist, m_macros;
 };

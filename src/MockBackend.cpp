@@ -186,7 +186,7 @@ void MockBackend::tickPc()
 {
     auto *pc = PcViewModel::instance();
     if (!m_online) {
-        pc->setStats(0, 0, 0, 0, 0, 0, 0, 0);
+        pc->setStats(0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         return;
     }
     m_cpu = clampd(m_cpu + rnd(-9, 9), 4, 96);
@@ -194,7 +194,8 @@ void MockBackend::tickPc()
     m_ram = clampd(m_ram + rnd(-1, 1), 40, 85);
     push(m_cpuHist, m_cpu);
     push(m_gpuHist, m_gpu);
-    pc->setStats(m_cpu, m_gpu, m_ram, 71,
+    pc->setStats(m_cpu, m_gpu, m_ram * kMockRamTotalGB / 100.0, kMockRamTotalGB,
+                 71.0 * kMockDiskTotalGB / 100.0, kMockDiskTotalGB,
                  int(38 + m_cpu * 0.45), int(34 + m_gpu * 0.5),
                  rnd(0.2, 14), rnd(0.02, 1.6));
     pc->setHistory(toVariant(m_cpuHist), toVariant(m_gpuHist));

@@ -30,6 +30,7 @@ Item {
         width: Math.min(root.width, root.height - subH)
         height: width
         anchors.horizontalCenter: parent.horizontalCenter
+        y: Math.max(0, (root.height - height - subH) / 2)   // dial + subText centred as one block
         readonly property real r: width / 2
         readonly property real th: Math.max(5, width * 0.085)
         readonly property real arcR: r - th / 2 - 1
@@ -122,7 +123,8 @@ Item {
         id: subLbl
         visible: root.subText !== ""
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
+        anchors.top: dial.bottom
+        anchors.topMargin: 2
         text: root.subText
         color: Theme.textDim
         font.pixelSize: Theme.fontXs + 1

@@ -278,6 +278,16 @@
 <context>
     <name>PcPage</name>
     <message>
+        <location filename="../qml/pages/PcPage.qml" line="160"/>
+        <source>Mute</source>
+        <translation>靜音</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PcPage.qml" line="160"/>
+        <source>Unmute</source>
+        <translation>取消靜音</translation>
+    </message>
+    <message>
         <location filename="../qml/pages/PcPage.qml" line="31"/>
         <source>Status</source>
         <translation>狀態</translation>
