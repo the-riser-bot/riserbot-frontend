@@ -91,62 +91,27 @@
 <context>
     <name>Main</name>
     <message>
-        <location filename="../qml/Main.qml" line="179"/>
-        <source>Home</source>
-        <translation>首頁</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="177"/>
-        <source>Weather</source>
-        <translation>天氣</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="180"/>
-        <source>PC</source>
-        <translation>電腦</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="178"/>
-        <source>Apps</source>
-        <translation>應用程式</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="176"/>
-        <source>Calendar</source>
-        <translation>日曆</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="181"/>
-        <source>Modules</source>
-        <translation>模組</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="182"/>
-        <source>Settings</source>
-        <translation>設定</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="232"/>
+        <location filename="../qml/Main.qml" line="214"/>
         <source>Update interval</source>
         <translation>更新間隔</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="232"/>
+        <location filename="../qml/Main.qml" line="214"/>
         <source>min</source>
         <translation>分鐘</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="234"/>
+        <location filename="../qml/Main.qml" line="216"/>
         <source>Shut down PC?</source>
         <translation>將電腦關機？</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="234"/>
+        <location filename="../qml/Main.qml" line="216"/>
         <source>Unsaved work on the PC may be lost.</source>
         <translation>電腦上未儲存的工作可能會遺失。</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="234"/>
+        <location filename="../qml/Main.qml" line="216"/>
         <source>Shut down</source>
         <translation>關機</translation>
     </message>
@@ -853,7 +818,7 @@
 <context>
     <name>SettingsPage</name>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="17"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="16"/>
         <source>Settings</source>
         <translation>設定</translation>
     </message>
