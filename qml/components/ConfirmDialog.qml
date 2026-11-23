@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import RiserBot
 
-// In-scene modal (not a Popup, so it scales with the 854x480 stage).
+// In-scene modal (not a Popup, so it scales with the 800x480 stage).
 Item {
     id: root
 

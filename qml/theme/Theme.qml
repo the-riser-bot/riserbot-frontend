@@ -2,7 +2,7 @@ pragma Singleton
 import QtQuick
 import RiserBot
 
-// Design tokens. 854x480 (16:9) design space; sizes are design pixels.
+// Design tokens. 800x480 (5:3) design space; sizes are design pixels.
 // Dark / light mode and one of nine accent colours (rainbow + white + black)
 // come from Settings ("appearance.mode", "appearance.accent").
 QtObject {

@@ -1,7 +1,7 @@
 import QtQuick
 import RiserBot
 
-// Scattered stickers behind the pages (stage coordinates, 854x480).
+// Scattered stickers behind the pages (stage coordinates, 800x480).
 // Every entry is a placeholder cross for now; give an entry a `source`
 // (e.g. "qrc:/qt/qml/RiserBot/assets/collage/star.png") when its artwork is ready.
 Item {

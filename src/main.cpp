@@ -18,7 +18,7 @@
 
 namespace {
 
-// UI text: LINE Seed TW (Latin + Traditional Chinese), numbers: Monobloco, icons: Font Awesome.
+// UI text: Google Sans Flex (Latin; Chinese falls back to Noto Sans TC), numbers: Monobloco, icons: Font Awesome.
 // The files live in <exe dir>/fonts (copied there by CMake).
 void loadFonts(QGuiApplication &app)
 {
@@ -35,13 +35,18 @@ void loadFonts(QGuiApplication &app)
     loaded.removeDuplicates();
     qInfo().noquote() << "fonts:" << loaded.join(QStringLiteral(", "));
 
-    const QString tw = QStringLiteral("LINE Seed TW_OTF");   // family name inside the font file
+    // Google Sans Flex has no CJK glyphs; Chinese comes from a system Noto Sans TC / CJK TC
+    // (Pi: apt install fonts-noto-cjk), like Android pairs Google Sans with Noto Sans CJK.
+    const QStringList cjk{QStringLiteral("Noto Sans TC"), QStringLiteral("Noto Sans CJK TC"),
+                          QStringLiteral("Microsoft JhengHei UI")};
     QFont font = app.font();
-    font.setFamilies({tw, QStringLiteral("LINE Seed Sans"), QStringLiteral("Noto Sans CJK TC"),
-                      QStringLiteral("Microsoft JhengHei UI")});
+    font.setFamilies(QStringList{QStringLiteral("Google Sans Flex")} + cjk);
+    // Qt lists only the italic named instances of this variable font; pin the slant axis upright
+    font.setVariableAxis(QFont::Tag("slnt"), 0);
     app.setFont(font);
-    // Text that sets its own family (Monobloco) still gets Chinese glyphs from LINE Seed TW
-    QFontDatabase::addApplicationFallbackFontFamily(QChar::Script_Han, tw);
+    // Text that sets its own family (Monobloco) still gets Chinese glyphs
+    for (const QString &family : cjk)
+        QFontDatabase::addApplicationFallbackFontFamily(QChar::Script_Han, family);
 }
 
 // Development switches: they only affect the mock backend / the first screen of this run.
@@ -107,7 +112,7 @@ int main(int argc, char *argv[])
     app.setOrganizationName(QStringLiteral("RiserBot"));   // QSettings location
 
     QCommandLineParser parser;
-    parser.setApplicationDescription(QStringLiteral("RiserBot dashboard (854x480 design, scaled to the panel; PC build uses a mock backend)"));
+    parser.setApplicationDescription(QStringLiteral("RiserBot dashboard (800x480 design, scaled to the panel; PC build uses a mock backend)"));
     parser.addHelpOption();
     DevOptions opt;
     opt.addTo(parser);

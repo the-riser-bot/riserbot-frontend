@@ -12,7 +12,7 @@ Window {
     property int startDialog: 0           // dev: 1 = picker, 2 = confirm, 3 = quick menu
     property bool fullscreen: false
 
-    readonly property real designW: 854
+    readonly property real designW: 800
     readonly property real designH: 480
     readonly property int settingsIndex: 6
 
@@ -25,9 +25,9 @@ Window {
         }
     }
 
-    // Real panel size 1280x720; the 854x480 stage inside is scaled 1.5x to fill it
-    width: 1280
-    height: 720
+    // Real panel size 800x480; the 800x480 stage inside maps 1:1 (other sizes scale to fit)
+    width: 800
+    height: 480
     minimumWidth: 400
     minimumHeight: 240
     visible: true
@@ -35,7 +35,7 @@ Window {
     color: Theme.bg
     title: "RiserBot"
 
-    // Everything lives on an 854x480 stage that is scaled to fit and centred.
+    // Everything lives on an 800x480 stage that is scaled to fit and centred.
     Item {
         id: stage
         width: win.designW
