@@ -31,18 +31,19 @@ Item {
                 scale: ma.pressed ? 0.94 : 1
                 Behavior on scale { NumberAnimation { duration: 70 } }
 
-                Box {
+                Rectangle {
                     anchors.fill: parent
-                    fillColor: sw.pv
-                    strokeColor: sw.selected ? Theme.text : Theme.line
-                    strokeWidth: sw.selected ? 3 : 2
+                    radius: Theme.shapeMd
+                    color: sw.pv
+                    border.width: sw.selected ? 3 : 1
+                    border.color: sw.selected ? Theme.inkSurface : Theme.outlineVariant
                 }
                 Icon {
                     visible: sw.selected
                     anchors.centerIn: parent
                     name: "check"
                     size: 22
-                    color: (0.299 * sw.pv.r + 0.587 * sw.pv.g + 0.114 * sw.pv.b) > 0.58 ? "#0A0A0A" : "#FFFFFF"
+                    color: (0.299 * sw.pv.r + 0.587 * sw.pv.g + 0.114 * sw.pv.b) > 0.58 ? Qt.darker(sw.pv, 5) : Qt.lighter(sw.pv, 5)
                 }
                 MouseArea { id: ma; anchors.fill: parent; onClicked: root.picked(sw.modelData.name) }
             }
@@ -54,7 +55,7 @@ Item {
         anchors.topMargin: 8
         x: 14
         text: Theme.accentLabel(root.current)
-        color: Theme.accent
-        font.pixelSize: Theme.fontSm + 1
+        color: Theme.primary
+        font.pixelSize: Theme.bodyM
     }
 }

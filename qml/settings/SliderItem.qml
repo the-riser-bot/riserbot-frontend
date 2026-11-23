@@ -13,51 +13,43 @@ Item {
     property string unit: "%"
     signal moved(int value)
 
-    implicitHeight: 80
+    implicitHeight: 84
 
     Icon {
         id: ic
         visible: root.icon !== ""
-        x: 12
-        y: 10
+        x: 16
+        y: 12
         name: root.icon
-        size: 22
-        color: Theme.accent
+        size: 24
+        color: Theme.inkSurfaceVariant
     }
     Text {
         anchors.left: root.icon !== "" ? ic.right : parent.left
-        anchors.leftMargin: root.icon !== "" ? 14 : 12
-        y: 10
+        anchors.leftMargin: 16
+        y: 14
         text: root.title
-        color: Theme.text
-        font.pixelSize: Theme.fontMd
+        color: Theme.inkSurface
+        font.pixelSize: Theme.bodyL
     }
     Text {
         anchors.right: parent.right
-        anchors.rightMargin: 14
-        y: 10
+        anchors.rightMargin: 16
+        y: 14
         text: root.value + root.unit
-        color: Theme.accent
-        font.pixelSize: Theme.fontMd
+        color: Theme.primary
+        font.pixelSize: Theme.bodyL
     }
     RbSlider {
         anchors.left: parent.left
-        anchors.leftMargin: 10
+        anchors.leftMargin: 12
         anchors.right: parent.right
-        anchors.rightMargin: 10
+        anchors.rightMargin: 12
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 4
         from: root.from
         to: root.to
         value: root.value
         onMoved: root.moved(Math.round(value))
-    }
-
-    Rectangle {
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        height: 1
-        color: Theme.line
     }
 }

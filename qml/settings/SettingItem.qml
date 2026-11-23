@@ -1,8 +1,8 @@
 import QtQuick
 import RiserBot
 
-// One settings row: icon, title/summary, and on the right a value, a switch,
-// a chevron or any custom trailing control.
+// One settings row (M3 list item): leading icon, headline + supporting text, and on the right a
+// value, a switch, a chevron or any custom trailing control.
 Item {
     id: root
 
@@ -19,13 +19,13 @@ Item {
     signal clicked()
     signal toggled(bool on)
 
-    implicitHeight: summary !== "" ? 50 : 46
-    opacity: enabled ? 1 : 0.4
+    implicitHeight: summary !== "" ? 72 : 56
+    opacity: enabled ? 1 : Theme.stateDisabled
 
-    Rectangle {
+    Rectangle {   // state layer
         anchors.fill: parent
-        color: Theme.panelHi
-        opacity: ma.pressed ? 1 : 0
+        color: Theme.inkSurface
+        opacity: ma.pressed ? Theme.statePressed : 0
     }
 
     MouseArea {
@@ -38,16 +38,16 @@ Item {
     Icon {
         id: ic
         visible: root.icon !== ""
-        x: 12
+        x: 16
         anchors.verticalCenter: parent.verticalCenter
         name: root.icon
-        size: 22
-        color: Theme.accent
+        size: 24
+        color: Theme.inkSurfaceVariant
     }
 
     Column {
         anchors.left: root.icon !== "" ? ic.right : parent.left
-        anchors.leftMargin: root.icon !== "" ? 14 : 12
+        anchors.leftMargin: root.icon !== "" ? 16 : 16
         anchors.right: right.left
         anchors.rightMargin: 10
         anchors.verticalCenter: parent.verticalCenter
@@ -56,16 +56,16 @@ Item {
         Text {
             width: parent.width
             text: root.title
-            color: Theme.text
-            font.pixelSize: Theme.fontMd
+            color: Theme.inkSurface
+            font.pixelSize: Theme.bodyL
             elide: Text.ElideRight
         }
         Text {
             visible: root.summary !== ""
             width: parent.width
             text: root.summary
-            color: Theme.textDim
-            font.pixelSize: Theme.fontXs + 1
+            color: Theme.inkSurfaceVariant
+            font.pixelSize: Theme.bodyM
             elide: Text.ElideRight
         }
     }
@@ -73,7 +73,7 @@ Item {
     Row {
         id: right
         anchors.right: parent.right
-        anchors.rightMargin: 12
+        anchors.rightMargin: 16
         anchors.verticalCenter: parent.verticalCenter
         spacing: 10
 
@@ -83,8 +83,8 @@ Item {
             visible: root.valueText !== ""
             anchors.verticalCenter: parent.verticalCenter
             text: root.valueText
-            color: root.info ? Theme.textDim : Theme.accent
-            font.pixelSize: Theme.fontSm + 1
+            color: root.info ? Theme.inkSurfaceVariant : Theme.primary
+            font.pixelSize: Theme.bodyM
         }
         RbSwitch {
             visible: root.isSwitch
@@ -96,16 +96,8 @@ Item {
             visible: root.chevron
             anchors.verticalCenter: parent.verticalCenter
             name: "chevron-right"
-            size: 18
-            color: Theme.textDim
+            size: 24
+            color: Theme.inkSurfaceVariant
         }
-    }
-
-    Rectangle {
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        height: 1
-        color: Theme.line
     }
 }

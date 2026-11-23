@@ -43,23 +43,22 @@ Item {
 
         Item {
             id: backBtn
-            width: 60
-            height: 38
+            width: 40
+            height: 40
             x: 8
             anchors.verticalCenter: parent.verticalCenter
-            scale: backMa.pressed ? 0.94 : 1
 
-            Box {
+            Rectangle {   // state layer
                 anchors.fill: parent
-                fillColor: Theme.panelHi
-                strokeColor: Theme.line
-                strokeWidth: 2
+                radius: width / 2
+                color: Theme.inkSurface
+                opacity: backMa.pressed ? Theme.statePressed : 0
             }
             Icon {
                 anchors.centerIn: parent
                 name: "chevron-left"
-                size: 20
-                color: Theme.accent
+                size: 24
+                color: Theme.inkSurface
             }
             MouseArea {
                 id: backMa
@@ -68,37 +67,18 @@ Item {
             }
         }
 
-        Box {
-            id: tag
+        Row {
             anchors.left: backBtn.right
             anchors.leftMargin: 12
             anchors.verticalCenter: parent.verticalCenter
-            width: tagRow.implicitWidth + 36
-            height: 32
-            fillColor: Theme.accent
-
-            Row {
-                id: tagRow
-                anchors.centerIn: parent
-                spacing: 8
-                Icon { anchors.verticalCenter: parent.verticalCenter; name: root.icon; size: 20; color: Theme.accentInk }
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: root.title
-                    color: Theme.accentInk
-                    font.pixelSize: Theme.fontMd
-                }
+            spacing: 10
+            Icon { anchors.verticalCenter: parent.verticalCenter; name: root.icon; size: 24; color: Theme.primary }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: root.title
+                color: Theme.inkSurface
+                font.pixelSize: Theme.titleL
             }
-        }
-
-        Rectangle {
-            anchors.left: tag.right
-            anchors.leftMargin: 12
-            anchors.right: parent.right
-            anchors.rightMargin: 12
-            anchors.verticalCenter: parent.verticalCenter
-            height: 2
-            color: Theme.line
         }
     }
 
