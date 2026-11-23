@@ -57,6 +57,8 @@ struct DevOptions
                             QStringLiteral("locale"), QStringLiteral("zh_TW")};
     QCommandLineOption page{QStringLiteral("page"), QStringLiteral("Start page index 0-6 (0 calendar, 1 weather, 2 apps, 3 home, 4 PC, 5 modules, 6 settings)."),
                             QStringLiteral("n"), QStringLiteral("3")};
+    QCommandLineOption screen{QStringLiteral("screen"), QStringLiteral("Open an App screen on start: weather, calendar, settings or pomodoro."),
+                              QStringLiteral("name")};
     QCommandLineOption section{QStringLiteral("section"), QStringLiteral("Open settings category 0-6 on start."),
                                QStringLiteral("n"), QStringLiteral("-1")};
     QCommandLineOption dialog{QStringLiteral("dialog"), QStringLiteral("Open a sample overlay (1 picker, 2 confirm, 3 quick menu)."),
@@ -77,7 +79,7 @@ struct DevOptions
 
     void addTo(QCommandLineParser &p)
     {
-        p.addOptions({fullscreen, lang, page, section, dialog, screenshot, theme, accent, size, remind, lan, offline, focus});
+        p.addOptions({fullscreen, lang, page, screen, section, dialog, screenshot, theme, accent, size, remind, lan, offline, focus});
     }
 
     // "WxH" -> window size; anything malformed falls back to the 800x480 default with a warning.
@@ -150,6 +152,7 @@ int main(int argc, char *argv[])
         {QStringLiteral("startPage"), parser.value(opt.page).toInt()},
         {QStringLiteral("startSection"), parser.value(opt.section).toInt()},
         {QStringLiteral("startDialog"), parser.value(opt.dialog).toInt()},
+        {QStringLiteral("startScreen"), parser.value(opt.screen)},
         {QStringLiteral("startWidth"), opt.windowSize(parser).width()},
         {QStringLiteral("startHeight"), opt.windowSize(parser).height()},
         {QStringLiteral("fullscreen"), parser.isSet(opt.fullscreen)},

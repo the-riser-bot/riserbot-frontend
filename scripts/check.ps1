@@ -50,6 +50,15 @@ foreach ($mode in 'dark', 'light') {
     }
 }
 if (-not $Quick) {
+    # App screens (opened with --screen)
+    foreach ($mode in 'dark', 'light') {
+        foreach ($lang in 'zh_TW', 'en') {
+            foreach ($s in 'weather', 'calendar') {
+                Invoke-Shot "screen-$s-$mode-$lang" @('--screen', $s, '--theme', $mode, '--lang', $lang)
+            }
+        }
+        Invoke-Shot "screen-weather-$mode-1280x720" @('--screen', 'weather', '--theme', $mode, '--size', '1280x720')
+    }
     foreach ($mode in 'dark', 'light') {
         foreach ($accent in 'red', 'orange', 'yellow', 'green', 'blue', 'indigo', 'violet', 'white', 'black') {
             Invoke-Shot "accent-$accent-$mode" @('--page', '3', '--theme', $mode, '--accent', $accent, '--lang', 'en')

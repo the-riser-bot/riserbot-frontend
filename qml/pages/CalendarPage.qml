@@ -3,10 +3,17 @@ import QtQuick.Layouts
 import RiserBot
 
 Item {
+    id: root
+
+    // App-screen contract (see ScreenStack); inside the carousel the defaults apply
+    property int topInset: Theme.insetTop
+    readonly property string screenTitle: qsTr("Calendar")
+    readonly property string screenIcon: "calendar"
+
     Card {
         anchors.fill: parent
         anchors.margins: Theme.gap
-        anchors.topMargin: Theme.insetTop
+        anchors.topMargin: root.topInset
         anchors.bottomMargin: Theme.insetBottom
         title: qsTr("Next 7 days")
 

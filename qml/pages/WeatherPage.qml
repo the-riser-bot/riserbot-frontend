@@ -6,6 +6,11 @@ import RiserBot
 Item {
     id: root
 
+    // App-screen contract (see ScreenStack); inside the carousel the defaults apply
+    property int topInset: Theme.insetTop
+    readonly property string screenTitle: qsTr("Weather")
+    readonly property string screenIcon: "partly"
+
     function condText(code) {
         switch (code) {
         case "clear":  return qsTr("Clear")
@@ -21,7 +26,7 @@ Item {
     RowLayout {
         anchors.fill: parent
         anchors.margins: Theme.gap
-        anchors.topMargin: Theme.insetTop
+        anchors.topMargin: root.topInset
         anchors.bottomMargin: Theme.insetBottom
         spacing: Theme.gap
 

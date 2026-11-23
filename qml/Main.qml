@@ -10,6 +10,7 @@ Window {
     // Set from the command line (see main.cpp)
     property int startPage: 3                 // home
     property int startSection: -1
+    property string startScreen: ""           // dev: --screen weather|calendar|settings|pomodoro
     property int startDialog: 0           // dev: 1 = picker, 2 = confirm, 3 = quick menu
     property bool fullscreen: false
     property int startWidth: 800              // dev: --size WxH
@@ -89,6 +90,7 @@ Window {
         // ---- status bar (Android style): clock + date on the left, Wi-Fi + PC on the right ----
         Item {
             id: topBar
+            z: 60
             height: Theme.statusBarH
             anchors.left: parent.left
             anchors.right: parent.right
@@ -180,6 +182,18 @@ Window {
             onActivated: index => pages.go(index)
         }
 
+        // ---- App screens (slide in over the pages, below the status bar) ----
+        ScreenStack {
+            id: screens
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: topBar.bottom
+            anchors.bottom: parent.bottom
+            z: 50
+            picker: picker
+            dialog: confirm
+        }
+
         // ---- overlays ----
         ReminderPopup {
             anchors.fill: parent
@@ -210,6 +224,8 @@ Window {
     }
 
     Component.onCompleted: {
+        if (startScreen !== "")
+            screens.open(startScreen, { section: startSection })
         if (startDialog === 1)
             picker.pick(qsTr("Update interval"), [5, 15, 30, 60].map(v => ({ label: v + " " + qsTr("min"), value: v })), 15, function () {})
         else if (startDialog === 2)
