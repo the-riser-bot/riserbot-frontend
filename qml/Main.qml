@@ -56,9 +56,8 @@ Window {
 
         Rectangle {
             anchors.fill: parent
-            color: Theme.bg
+            color: Theme.surface
         }
-        BackgroundCollage { anchors.fill: parent }
 
         // ---- pages (right of the nav rail; each page insets itself below the status bar) ----
         // Swipe up/down to change page (loops); the rail on the left jumps straight to a page.
@@ -92,7 +91,7 @@ Window {
             anchors.right: parent.right
             anchors.top: parent.top
 
-            Rectangle { anchors.fill: parent; color: Qt.rgba(0, 0, 0, 0.78) }
+            Rectangle { anchors.fill: parent; color: Theme.surface }
 
             Row {
                 anchors.left: parent.left
@@ -108,7 +107,7 @@ Window {
                         anchors.centerIn: parent
                         name: "menu"
                         size: 16
-                        color: quickMenu.opened ? Theme.accent : "#ffffff"
+                        color: quickMenu.opened ? Theme.primary : Theme.inkSurface
                     }
                     MouseArea {
                         anchors.fill: parent
@@ -119,14 +118,13 @@ Window {
                     id: clockText
                     anchors.verticalCenter: parent.verticalCenter
                     text: LocaleManager.timeText(Clock.now)
-                    color: "#ffffff"
+                    color: Theme.inkSurface
                     font.pixelSize: 18
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     text: { LocaleManager.locale; return LocaleManager.dateText(Clock.now) }
-                    color: "#ffffff"
-                    opacity: 0.8
+                    color: Theme.inkSurfaceVariant
                     font.pixelSize: Theme.fontSm
                 }
             }
@@ -144,7 +142,7 @@ Window {
                         anchors.centerIn: parent
                         name: Network.wired ? "lan" : "wifi-" + Network.level
                         size: 16
-                        color: Network.level === 1 && !Network.wired ? Theme.orange : "#ffffff"
+                        color: Network.level === 1 && !Network.wired ? Theme.orange : Theme.inkSurface
                         opacity: Network.level === 0 && !Network.wired ? 0.4 : 1
                     }
                     MouseArea { anchors.fill: parent; onClicked: win.goTo(win.settingsIndex, 5) }
@@ -158,7 +156,7 @@ Window {
                         anchors.centerIn: parent
                         name: "monitor"
                         size: 16
-                        color: "#ffffff"
+                        color: Theme.inkSurface
                         opacity: Pc.online ? 1 : 0.4
 
                         SequentialAnimation on opacity {

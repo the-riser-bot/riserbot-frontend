@@ -28,8 +28,6 @@ qt_add_qml_module(riserbot-ui
         qml/components/Box.qml
         qml/components/Stripes.qml
         qml/components/Icon.qml
-        qml/components/CollageItem.qml
-        qml/components/BackgroundCollage.qml
         qml/components/NetSpeed.qml
         qml/components/Card.qml
         qml/components/RbButton.qml

@@ -14,7 +14,7 @@ Item {
 
     Box {
         anchors.fill: parent
-        fillColor: Qt.alpha(Theme.panel, 0.9)
+        fillColor: Theme.panel
         strokeColor: Theme.line
         strokeWidth: 2
     }
