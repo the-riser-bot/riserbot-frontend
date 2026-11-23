@@ -76,7 +76,7 @@ MockBackend::MockBackend(QObject *parent) : QObject(parent)
     pc->setConnection(m_online, false);
     tickPc();
 
-    ModuleListModel::instance()->attach(QStringLiteral("Sensor hub"), QStringLiteral("1.0.3"));
+    ModuleListModel::instance()->attach(0, QStringLiteral("Sensor hub"), QStringLiteral("1.0.3"));
     seedCalendar();
     publishWeather();
     publishPomodoro();
@@ -279,13 +279,14 @@ void MockBackend::toggleWired()
     tickWifi();
 }
 
-void MockBackend::toggleModule()
+void MockBackend::toggleModule(int slot)
 {
     auto *mods = ModuleListModel::instance();
-    if (mods->rowCount() > 0)
-        mods->detachLast();
+    if (mods->get(slot).value("present").toBool())
+        mods->detach(slot);
     else
-        mods->attach(QStringLiteral("Sensor hub"), QStringLiteral("1.0.3"));
+        mods->attach(slot, slot == 0 ? QStringLiteral("Sensor hub") : QStringLiteral("Light bar"),
+                     QStringLiteral("1.0.3"));
 }
 
 // ---- weather / calendar -------------------------------------------------------

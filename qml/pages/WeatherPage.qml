@@ -21,6 +21,8 @@ Item {
     RowLayout {
         anchors.fill: parent
         anchors.margins: Theme.gap
+        anchors.topMargin: Theme.insetTop
+        anchors.bottomMargin: Theme.insetBottom
         spacing: Theme.gap
 
         WeatherCard {
@@ -101,7 +103,7 @@ Item {
                                 font.pixelSize: Theme.fontSm
                                 elide: Text.ElideRight
                             }
-                            NumText {
+                            Text {
                                 Layout.preferredWidth: 46
                                 horizontalAlignment: Text.AlignRight
                                 text: { Settings.values; return Settings.tempText(row.modelData.lo) }
@@ -121,7 +123,7 @@ Item {
                                     color: Theme.accent
                                 }
                             }
-                            NumText {
+                            Text {
                                 Layout.preferredWidth: 46
                                 text: { Settings.values; return Settings.tempText(row.modelData.hi) }
                                 color: Theme.text

@@ -11,6 +11,8 @@ Item {
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: Theme.gap
+        anchors.topMargin: Theme.insetTop
+        anchors.bottomMargin: Theme.insetBottom
         spacing: Theme.gap
 
         RowLayout {
@@ -29,7 +31,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.preferredWidth: 3
-                onClicked: root.navigate(2, -1)         // PC
+                onClicked: root.navigate(4, -1)         // PC
             }
         }
         RowLayout {
@@ -48,7 +50,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.preferredWidth: 3
-                onClicked: root.navigate(3, -1)         // Apps
+                onClicked: root.navigate(2, -1)         // Apps
             }
         }
     }

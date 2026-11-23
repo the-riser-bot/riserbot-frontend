@@ -34,6 +34,8 @@ Item {
         id: stack
         anchors.fill: parent
         anchors.margins: Theme.gap
+        anchors.topMargin: Theme.insetTop
+        anchors.bottomMargin: Theme.insetBottom
         clip: true
 
         initialItem: SettingsList { onOpen: (i) => root.openSection(i) }

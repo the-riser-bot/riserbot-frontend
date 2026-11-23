@@ -29,18 +29,18 @@ qt_add_qml_module(riserbot-ui
         qml/components/Icon.qml
         qml/components/CollageItem.qml
         qml/components/BackgroundCollage.qml
-        qml/components/NumText.qml
         qml/components/NetSpeed.qml
         qml/components/Card.qml
         qml/components/RbButton.qml
         qml/components/RbSlider.qml
         qml/components/RbSwitch.qml
-        qml/components/Sparkline.qml
         qml/components/RingTimer.qml
-        qml/components/StatBar.qml
-        qml/components/NavTab.qml
+        qml/components/SpeedGauge.qml
+        qml/components/NavRail.qml
+        qml/components/LoopPages.qml
         qml/components/WeatherIcon.qml
         qml/components/ConfirmDialog.qml
+        qml/components/ModuleDialog.qml
         qml/components/PickerDialog.qml
         qml/components/ReminderPopup.qml
         qml/components/QuickMenu.qml

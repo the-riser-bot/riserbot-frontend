@@ -24,46 +24,27 @@ Card {
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: 14
+            Layout.fillHeight: true
+            spacing: 4
 
-            ColumnLayout {
-                Layout.fillWidth: true
-                Layout.preferredWidth: 1
-                spacing: 2
-                NumText {
-                    text: qsTr("CPU %1%  %2°C").arg(Math.round(Pc.cpu)).arg(Pc.cpuTemp)
-                    color: Theme.text
-                    font.pixelSize: Theme.fontXs + 1
-                }
-                Sparkline {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 34
-                    values: Pc.cpuHistory
-                    color: Theme.accent
-                }
+            SpeedGauge {
+                Layout.fillWidth: true; Layout.fillHeight: true; Layout.preferredWidth: 1
+                label: qsTr("CPU")
+                value: Pc.cpu
+                subText: qsTr("%1°C").arg(Pc.cpuTemp)
             }
-            ColumnLayout {
-                Layout.fillWidth: true
-                Layout.preferredWidth: 1
-                spacing: 2
-                NumText {
-                    text: qsTr("GPU %1%  %2°C").arg(Math.round(Pc.gpu)).arg(Pc.gpuTemp)
-                    color: Theme.text
-                    font.pixelSize: Theme.fontXs + 1
-                }
-                Sparkline {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 34
-                    values: Pc.gpuHistory
-                    color: Theme.cyan
-                }
+            SpeedGauge {
+                Layout.fillWidth: true; Layout.fillHeight: true; Layout.preferredWidth: 1
+                label: qsTr("GPU")
+                value: Pc.gpu
+                subText: qsTr("%1°C").arg(Pc.gpuTemp)
+                color: Theme.cyan
             }
-        }
-
-        StatBar {
-            Layout.fillWidth: true
-            label: qsTr("RAM")
-            value: Pc.ram
+            SpeedGauge {
+                Layout.fillWidth: true; Layout.fillHeight: true; Layout.preferredWidth: 1
+                label: qsTr("RAM")
+                value: Pc.ram
+            }
         }
         NetSpeed {}
     }

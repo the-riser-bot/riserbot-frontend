@@ -9,6 +9,8 @@ Item {
     Card {
         anchors.fill: parent
         anchors.margins: Theme.gap
+        anchors.topMargin: Theme.insetTop
+        anchors.bottomMargin: Theme.insetBottom
         title: qsTr("Quick launch")
 
         headerContent: [
@@ -29,7 +31,7 @@ Item {
             opacity: Pc.online ? 1 : 0.35
             model: Launcher.apps
 
-            readonly property int columns: 4
+            readonly property int columns: 5
             cellWidth: Math.floor(width / columns)
             cellHeight: 104
 

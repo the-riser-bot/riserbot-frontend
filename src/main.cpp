@@ -18,7 +18,7 @@
 
 namespace {
 
-// UI text: Google Sans Flex (Latin; Chinese falls back to Noto Sans TC), numbers: Monobloco, icons: Font Awesome.
+// UI text: Google Sans Flex (Latin; Chinese falls back to Noto Sans TC), icons: Font Awesome.
 // The files live in <exe dir>/fonts (copied there by CMake).
 void loadFonts(QGuiApplication &app)
 {
@@ -44,7 +44,7 @@ void loadFonts(QGuiApplication &app)
     // Qt lists only the italic named instances of this variable font; pin the slant axis upright
     font.setVariableAxis(QFont::Tag("slnt"), 0);
     app.setFont(font);
-    // Text that sets its own family (Monobloco) still gets Chinese glyphs
+    // Text that sets its own family still gets Chinese glyphs
     for (const QString &family : cjk)
         QFontDatabase::addApplicationFallbackFontFamily(QChar::Script_Han, family);
 }
@@ -55,8 +55,8 @@ struct DevOptions
     QCommandLineOption fullscreen{QStringLiteral("fullscreen"), QStringLiteral("Start fullscreen.")};
     QCommandLineOption lang{QStringLiteral("lang"), QStringLiteral("UI language: zh_TW (default) or en."),
                             QStringLiteral("locale"), QStringLiteral("zh_TW")};
-    QCommandLineOption page{QStringLiteral("page"), QStringLiteral("Start page index 0-6."),
-                            QStringLiteral("n"), QStringLiteral("0")};
+    QCommandLineOption page{QStringLiteral("page"), QStringLiteral("Start page index 0-6 (0 calendar, 1 weather, 2 apps, 3 home, 4 PC, 5 modules, 6 settings)."),
+                            QStringLiteral("n"), QStringLiteral("3")};
     QCommandLineOption section{QStringLiteral("section"), QStringLiteral("Open settings category 0-6 on start."),
                                QStringLiteral("n"), QStringLiteral("-1")};
     QCommandLineOption dialog{QStringLiteral("dialog"), QStringLiteral("Open a sample overlay (1 picker, 2 confirm, 3 quick menu)."),

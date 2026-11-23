@@ -6,11 +6,11 @@ Item {
 
     property string text: ""
     property string icon: ""
-    property string kind: "secondary"   // primary | secondary | danger
+    property string kind: "secondary"   // primary | secondary | warn | danger
     signal clicked()
 
     readonly property color fg: kind === "primary" ? Theme.accentInk
-                              : kind === "danger" ? "#FFFFFF" : Theme.text
+                              : (kind === "danger" || kind === "warn") ? "#FFFFFF" : Theme.text
 
     implicitWidth: Math.max(content.implicitWidth + 40, 72)
     implicitHeight: Theme.touchMin
@@ -22,7 +22,8 @@ Item {
         anchors.fill: parent
         fillColor: {
             const base = root.kind === "primary" ? Theme.accent
-                       : root.kind === "danger" ? Theme.red : Theme.panelHi
+                       : root.kind === "danger" ? Theme.red
+                       : root.kind === "warn" ? Theme.orange : Theme.panelHi
             return ma.pressed ? (Theme.dark ? Qt.lighter(base, 1.25) : Qt.darker(base, 1.12)) : base
         }
         strokeColor: Theme.line

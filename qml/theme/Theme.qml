@@ -73,10 +73,6 @@ QtObject {
     readonly property color orange: dark ? "#FF7A1A" : "#D95A00"
     readonly property color red: dark ? "#FF3B3B" : "#D32F2F"
 
-    // ---- type ----
-    // Monobloco: clock, CPU/GPU readouts, weather figures (see NumText)
-    readonly property string numFont: "Monobloco"
-
     // ---- metrics ----
     readonly property int gap: 10
     readonly property int pad: 14
@@ -86,7 +82,9 @@ QtObject {
     readonly property int fontMd: 17
     readonly property int fontLg: 24
 
-    readonly property int topBarH: 54
-    readonly property int navH: 58
+    readonly property int statusBarH: 32
+    readonly property int insetTop: statusBarH + 6      // page content starts below the status bar
+    readonly property int insetBottom: gap              // ...and keeps a margin at the bottom
+    readonly property int railW: 56                     // left nav rail
     readonly property int touchMin: 46
 }

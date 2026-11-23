@@ -16,14 +16,14 @@ Card {
     readonly property int hAlign: detailed ? Qt.AlignHCenter : Qt.AlignLeft
 
     headerContent: [
-        NumText {
+        Text {
             visible: Weather.stale
             anchors.verticalCenter: parent.verticalCenter
             text: qsTr("Offline · updated %1").arg(LocaleManager.timeText(Weather.updatedAtMs))
             color: Theme.orange
             font.pixelSize: Theme.fontXs
         },
-        NumText {
+        Text {
             visible: !Weather.stale
             anchors.verticalCenter: parent.verticalCenter
             text: Settings.values["weather.city"]
@@ -44,7 +44,7 @@ Card {
             spacing: 10
 
             WeatherIcon { code: Weather.condition; size: root.detailed ? 44 : 34; Layout.alignment: Qt.AlignVCenter }
-            NumText {
+            Text {
                 text: { Settings.values; return Settings.tempText(Weather.tempC) }
                 color: Theme.text
                 font.pixelSize: root.detailed ? 40 : 32
@@ -62,7 +62,7 @@ Card {
             }
         }
 
-        NumText {
+        Text {
             text: Weather.description
             color: Theme.accent
             font.pixelSize: Theme.fontMd
@@ -73,7 +73,7 @@ Card {
 
         Item { Layout.fillHeight: true; visible: !root.detailed }         // compact: push the figures to the bottom
 
-        NumText {
+        Text {
             text: { Settings.values; return qsTr("High %1 · Low %2").arg(root.today ? Settings.tempText(root.today.hi) : "–").arg(root.today ? Settings.tempText(root.today.lo) : "–") }
             color: Theme.textDim
             font.pixelSize: Theme.fontXs + 1
@@ -81,7 +81,7 @@ Card {
             horizontalAlignment: root.detailed ? Text.AlignHCenter : Text.AlignLeft
             Layout.fillWidth: true
         }
-        NumText {
+        Text {
             text: { Settings.values; return qsTr("Feels like %1 · Humidity %2%").arg(Settings.tempText(Weather.feelsC)).arg(Weather.humidity) }
             color: Theme.textDim
             font.pixelSize: Theme.fontXs + 1

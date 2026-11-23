@@ -42,7 +42,7 @@ Item {
 
     Card {
         x: 10
-        y: Theme.topBarH + 4
+        y: Theme.statusBarH + 4
         width: 252
         height: col.implicitHeight + 38 + 14
         title: qsTr("Quick actions")

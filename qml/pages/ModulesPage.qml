@@ -3,9 +3,15 @@ import QtQuick.Layouts
 import RiserBot
 
 Item {
+    id: root
+
+    required property var dialog      // ModuleDialog
+
     Card {
         anchors.fill: parent
         anchors.margins: Theme.gap
+        anchors.topMargin: Theme.insetTop
+        anchors.bottomMargin: Theme.insetBottom
         title: qsTr("Expansion modules")
 
         headerContent: [
@@ -17,123 +23,96 @@ Item {
             }
         ]
 
-        ListView {
-            id: list
+        // Two big buttons: left module / right module. Empty slot = not pressable.
+        RowLayout {
             anchors.fill: parent
-            clip: true
-            model: Modules
-            spacing: 8
+            spacing: 12
 
-            delegate: Item {
-                id: row
-                required property int index
-                required property string type
-                required property string fwVer
-                required property int state
-                required property int progress
+            Repeater {
+                model: Modules
 
-                width: list.width
-                height: 66
+                delegate: Item {
+                    id: slotBtn
+                    required property int index
+                    required property bool present
+                    required property string type
+                    required property string fwVer
+                    required property int state
+                    required property int progress
 
-                Box {
-                    anchors.fill: parent
-                    fillColor: Theme.panelHi
-                    strokeColor: Theme.line
-                    strokeWidth: 2
-                }
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    Layout.preferredWidth: 1
+                    opacity: present ? 1 : 0.5
+                    scale: ma.pressed ? 0.98 : 1
+                    Behavior on scale { NumberAnimation { duration: 70 } }
 
-                Box {
-                    id: iconBox
-                    x: 12
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 46
-                    height: 46
-                    fillColor: Theme.accent
-
-                    Icon {
-                        anchors.centerIn: parent
-                        name: "module"
-                        size: 26
-                        color: Theme.accentInk
+                    Box {
+                        anchors.fill: parent
+                        fillColor: slotBtn.present && ma.pressed ? Qt.darker(Theme.panelHi, 1.12) : Theme.panelHi
+                        strokeColor: slotBtn.present ? Theme.accent : Theme.line
+                        strokeWidth: 2
                     }
-                }
-
-                Column {
-                    anchors.left: iconBox.right
-                    anchors.leftMargin: 14
-                    anchors.right: action.left
-                    anchors.rightMargin: 12
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 4
 
                     Text {
-                        width: parent.width
-                        text: row.type
-                        color: Theme.text
-                        font.pixelSize: Theme.fontMd
-                        elide: Text.ElideRight
-                    }
-                    Text {
-                        visible: row.state !== Modules.Updating
-                        width: parent.width
-                        text: qsTr("Firmware v%1").arg(row.fwVer)
+                        x: 14
+                        y: 12
+                        text: slotBtn.index === 0 ? qsTr("Left module") : qsTr("Right module")
                         color: Theme.textDim
                         font.pixelSize: Theme.fontSm
-                        elide: Text.ElideRight
                     }
-                    Item {
-                        visible: row.state === Modules.Updating
-                        width: parent.width
-                        height: 12
-                        Rectangle { anchors.fill: parent; color: Theme.bg; border.width: 1; border.color: Theme.line }
-                        Rectangle {
-                            width: parent.width * row.progress / 100
-                            height: parent.height
+
+                    Column {
+                        anchors.centerIn: parent
+                        width: parent.width - 32
+                        spacing: 10
+
+                        Box {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            width: 72
+                            height: 72
+                            fillColor: slotBtn.present ? Theme.accent : Theme.panel
+                            strokeColor: Theme.line
+                            strokeWidth: slotBtn.present ? 0 : 2
+                            Icon {
+                                anchors.centerIn: parent
+                                name: "module"
+                                size: 40
+                                color: slotBtn.present ? Theme.accentInk : Theme.line
+                            }
+                        }
+                        Text {
+                            width: parent.width
+                            horizontalAlignment: Text.AlignHCenter
+                            text: slotBtn.present ? slotBtn.type : qsTr("Not connected")
+                            color: slotBtn.present ? Theme.text : Theme.textDim
+                            font.pixelSize: Theme.fontLg - 2
+                            elide: Text.ElideRight
+                        }
+                        Text {
+                            width: parent.width
+                            horizontalAlignment: Text.AlignHCenter
+                            visible: slotBtn.present && slotBtn.state !== Modules.Updating
+                            text: qsTr("Firmware v%1").arg(slotBtn.fwVer)
+                            color: Theme.textDim
+                            font.pixelSize: Theme.fontSm
+                        }
+                        Text {
+                            width: parent.width
+                            horizontalAlignment: Text.AlignHCenter
+                            visible: slotBtn.present && slotBtn.state === Modules.Updating
+                            text: qsTr("Updating… %1%").arg(slotBtn.progress)
                             color: Theme.accent
+                            font.pixelSize: Theme.fontSm
                         }
                     }
-                    Text {
-                        visible: row.state === Modules.Updating
-                        text: qsTr("Updating… %1%").arg(row.progress)
-                        color: Theme.accent
-                        font.pixelSize: Theme.fontXs
+
+                    MouseArea {
+                        id: ma
+                        anchors.fill: parent
+                        enabled: slotBtn.present
+                        onClicked: root.dialog.open(slotBtn.index)
                     }
-                }
-
-                RbButton {
-                    id: action
-                    width: 120
-                    anchors.right: parent.right
-                    anchors.rightMargin: 14
-                    anchors.verticalCenter: parent.verticalCenter
-                    icon: "sync"
-                    text: qsTr("Update")
-                    enabled: row.state === Modules.Ready
-                    onClicked: Modules.updateFirmware(row.index)
-                }
-            }
-
-            Column {
-                visible: list.count === 0
-                anchors.centerIn: parent
-                spacing: 8
-                Icon {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    name: "module"
-                    size: 40
-                    color: Theme.line
-                }
-                Text {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: qsTr("No modules connected")
-                    color: Theme.text
-                    font.pixelSize: Theme.fontMd
-                }
-                Text {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: qsTr("Plug a module into a USB port.")
-                    color: Theme.textDim
-                    font.pixelSize: Theme.fontSm
                 }
             }
         }

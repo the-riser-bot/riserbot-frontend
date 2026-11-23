@@ -19,6 +19,8 @@ Item {
     RowLayout {
         anchors.fill: parent
         anchors.margins: Theme.gap
+        anchors.topMargin: Theme.insetTop
+        anchors.bottomMargin: Theme.insetBottom
         spacing: Theme.gap
 
         // ---- status ----
@@ -43,31 +45,38 @@ Item {
                 visible: Pc.online
                 spacing: 5
 
-                NumText {
-                    text: qsTr("CPU %1%  %2°C").arg(Math.round(Pc.cpu)).arg(Pc.cpuTemp)
-                    color: Theme.text
-                    font.pixelSize: Theme.fontSm
-                }
-                Sparkline {
+                GridLayout {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 54
-                    values: Pc.cpuHistory
-                    color: Theme.accent
+                    Layout.fillHeight: true
+                    columns: 2
+                    rowSpacing: 2
+                    columnSpacing: 2
+
+                    SpeedGauge {
+                        Layout.fillWidth: true; Layout.fillHeight: true; Layout.preferredWidth: 1
+                        label: qsTr("CPU")
+                        value: Pc.cpu
+                        subText: qsTr("%1°C").arg(Pc.cpuTemp)
+                    }
+                    SpeedGauge {
+                        Layout.fillWidth: true; Layout.fillHeight: true; Layout.preferredWidth: 1
+                        label: qsTr("GPU")
+                        value: Pc.gpu
+                        subText: qsTr("%1°C").arg(Pc.gpuTemp)
+                        color: Theme.cyan
+                    }
+                    SpeedGauge {
+                        Layout.fillWidth: true; Layout.fillHeight: true; Layout.preferredWidth: 1
+                        label: qsTr("RAM")
+                        value: Pc.ram
+                    }
+                    SpeedGauge {
+                        Layout.fillWidth: true; Layout.fillHeight: true; Layout.preferredWidth: 1
+                        label: qsTr("Disk")
+                        value: Pc.disk
+                        color: Theme.cyan
+                    }
                 }
-                NumText {
-                    text: qsTr("GPU %1%  %2°C").arg(Math.round(Pc.gpu)).arg(Pc.gpuTemp)
-                    color: Theme.text
-                    font.pixelSize: Theme.fontSm
-                }
-                Sparkline {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 54
-                    values: Pc.gpuHistory
-                    color: Theme.cyan
-                }
-                Item { Layout.fillHeight: true }
-                StatBar { Layout.fillWidth: true; label: qsTr("RAM"); value: Pc.ram }
-                StatBar { Layout.fillWidth: true; label: qsTr("Disk"); value: Pc.disk }
                 NetSpeed {}
             }
 
@@ -126,34 +135,34 @@ Item {
                     }
                 }
 
-                RowLayout {
+                // six actions fill the space under the sliders: macros on top, power below
+                GridLayout {
                     Layout.fillWidth: true
+                    Layout.fillHeight: true
                     Layout.topMargin: 6
-                    spacing: 4
-                    enabled: Pc.online
+                    columns: 3
+                    rowSpacing: 6
+                    columnSpacing: 6
 
                     Repeater {
                         model: Pc.macros
                         RbButton {
                             required property var modelData
                             Layout.fillWidth: true
+                            Layout.fillHeight: true
                             Layout.preferredWidth: 1
+                            enabled: Pc.online
                             icon: modelData.id === "mute" ? "mute" : modelData.id === "lock" ? "lock" : "camera"
                             text: modelData.name
                             onClicked: Pc.runMacro(modelData.id)
                         }
                     }
-                }
-
-                Item { Layout.fillHeight: true }
-
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: 4
 
                     RbButton {
                         visible: !Pc.online
+                        Layout.columnSpan: 3
                         Layout.fillWidth: true
+                        Layout.fillHeight: true
                         kind: "primary"
                         icon: "power"
                         text: qsTr("Power on")
@@ -163,7 +172,9 @@ Item {
                     RbButton {
                         visible: Pc.online
                         Layout.fillWidth: true
+                        Layout.fillHeight: true
                         Layout.preferredWidth: 1
+                        kind: "primary"
                         icon: "moon"
                         text: qsTr("Sleep")
                         onClicked: root.powerAction(qsTr("Put PC to sleep?"),
@@ -173,7 +184,9 @@ Item {
                     RbButton {
                         visible: Pc.online
                         Layout.fillWidth: true
+                        Layout.fillHeight: true
                         Layout.preferredWidth: 1
+                        kind: "warn"
                         icon: "restart"
                         text: qsTr("Restart")
                         onClicked: root.powerAction(qsTr("Restart PC?"),
@@ -183,6 +196,7 @@ Item {
                     RbButton {
                         visible: Pc.online
                         Layout.fillWidth: true
+                        Layout.fillHeight: true
                         Layout.preferredWidth: 1
                         kind: "danger"
                         icon: "power"

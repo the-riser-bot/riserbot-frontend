@@ -6,6 +6,8 @@ Item {
     Card {
         anchors.fill: parent
         anchors.margins: Theme.gap
+        anchors.topMargin: Theme.insetTop
+        anchors.bottomMargin: Theme.insetBottom
         title: qsTr("Next 7 days")
 
         ListView {

@@ -1,13 +1,14 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
+import QtQuick.Effects
 import RiserBot
 
 Window {
     id: win
 
     // Set from the command line (see main.cpp)
-    property int startPage: 0
+    property int startPage: 3                 // home
     property int startSection: -1
     property int startDialog: 0           // dev: 1 = picker, 2 = confirm, 3 = quick menu
     property bool fullscreen: false
@@ -18,7 +19,7 @@ Window {
 
     // Open a page; for Settings optionally jump straight into a category.
     function goTo(page, section) {
-        pages.currentIndex = page
+        pages.go(page)
         if (page === settingsIndex && section >= 0) {
             settingsPage.reset()
             settingsPage.openSection(section)
@@ -50,184 +51,22 @@ Window {
         }
         BackgroundCollage { anchors.fill: parent }
 
-        // ---- top bar: quick menu | clock | PC light ----
-        Item {
-            id: topBar
-            height: Theme.topBarH
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
-
-            Stripes {
-                anchors.right: parent.right
-                anchors.top: parent.top
-                width: 300
-                height: parent.height - 2
-                color: Theme.accent
-                opacity: 0.07
-                step: 10
-            }
-
-            // quick action menu button (left)
-            Item {
-                id: menuBtn
-                width: 58
-                height: 36
-                x: 12
-                anchors.verticalCenter: parent.verticalCenter
-                scale: menuMa.pressed ? 0.94 : 1
-
-                Box {
-                    anchors.fill: parent
-                    fillColor: quickMenu.opened ? Theme.accent : Theme.panelHi
-                    strokeColor: Theme.line
-                    strokeWidth: quickMenu.opened ? 0 : 2
-                }
-                Icon {
-                    anchors.centerIn: parent
-                    name: "menu"
-                    size: 22
-                    color: quickMenu.opened ? Theme.accentInk : Theme.accent
-                }
-                MouseArea {
-                    id: menuMa
-                    anchors.fill: parent
-                    onClicked: quickMenu.opened ? quickMenu.close() : quickMenu.open()
-                }
-            }
-
-            // clock, dead centre
-            NumText {
-                id: clockText
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.verticalCenter: parent.verticalCenter
-                text: LocaleManager.timeText(Clock.now)
-                color: Theme.text
-                font.pixelSize: 32
-            }
-            Box {
-                anchors.left: clockText.right
-                anchors.leftMargin: 16
-                anchors.verticalCenter: parent.verticalCenter
-                width: dateText.implicitWidth + 24
-                height: 24
-                fillColor: Theme.panelHi
-                strokeColor: Theme.line
-                strokeWidth: 2
-
-                Text {
-                    id: dateText
-                    anchors.centerIn: parent
-                    text: { LocaleManager.locale; return LocaleManager.dateText(Clock.now) }
-                    color: Theme.text
-                    font.pixelSize: Theme.fontSm
-                }
-            }
-
-            // Status chip: Wi-Fi + PC in one frame. Lit (accent) = PC online,
-            // blinking monitor = waking, dark = PC off.
-            Item {
-                id: statusChip
-                readonly property bool lit: Pc.online
-
-                width: 92
-                height: 36
-                anchors.right: parent.right
-                anchors.rightMargin: 14
-                anchors.verticalCenter: parent.verticalCenter
-
-                Box {
-                    // glow
-                    anchors.centerIn: parent
-                    width: parent.width + 10
-                    height: parent.height + 8
-                    fillColor: Theme.accent
-                    opacity: statusChip.lit ? 0.22 : 0
-                }
-                Box {
-                    anchors.fill: parent
-                    fillColor: statusChip.lit ? Theme.accent : Theme.panelHi
-                    strokeColor: Theme.line
-                    strokeWidth: statusChip.lit ? 0 : 2
-                }
-
-                // both icons share one centre line
-                Item {
-                    id: wifiBox
-                    width: parent.width / 2
-                    height: parent.height
-                    anchors.left: parent.left
-
-                    Icon {
-                        anchors.centerIn: parent
-                        name: Network.wired ? "lan" : "wifi-" + Network.level
-                        size: 24
-                        color: statusChip.lit ? Theme.accentInk
-                             : Network.wired ? Theme.accent
-                             : Network.level === 0 ? Theme.textDim
-                             : Network.level === 1 ? Theme.orange : Theme.accent
-                        opacity: statusChip.lit && Network.level === 0 ? 0.5 : 1
-                    }
-                    MouseArea { anchors.fill: parent; onClicked: win.goTo(win.settingsIndex, 5) }   // Settings > System
-                }
-                Rectangle {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 2
-                    height: 18
-                    color: statusChip.lit ? Theme.accentInk : Theme.line
-                    opacity: 0.35
-                }
-                Item {
-                    id: pcBox
-                    width: parent.width / 2
-                    height: parent.height
-                    anchors.right: parent.right
-
-                    Icon {
-                        id: pcIcon
-                        anchors.centerIn: parent
-                        name: "monitor"
-                        size: 24
-                        color: statusChip.lit ? Theme.accentInk : Theme.textDim
-
-                        SequentialAnimation on opacity {
-                            running: Pc.waking
-                            loops: Animation.Infinite
-                            onRunningChanged: if (!running) pcIcon.opacity = 1
-                            NumberAnimation { to: 0.25; duration: 450 }
-                            NumberAnimation { to: 1; duration: 450 }
-                        }
-                    }
-                    MouseArea { anchors.fill: parent; onClicked: win.goTo(2, -1) }   // PC page
-                }
-            }
-
-            // underline: short accent slab + grey rule
-            Rectangle { anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; height: 2; color: Theme.line }
-            Rectangle { anchors.left: parent.left; anchors.bottom: parent.bottom; width: 96; height: 2; color: Theme.accent }
-        }
-
-        // ---- pages ----
-        // Swipe is off: horizontal drags conflict with the sliders.
-        SwipeView {
+        // ---- pages (right of the nav rail; each page insets itself below the status bar) ----
+        // Swipe up/down to change page (loops); the rail on the left jumps straight to a page.
+        LoopPages {
             id: pages
-            interactive: false
             currentIndex: win.startPage
-            anchors.top: topBar.bottom
-            anchors.bottom: nav.top
-            anchors.left: parent.left
-            anchors.right: parent.right
-            clip: true
+            anchors.fill: parent
+            anchors.leftMargin: Theme.railW
 
             onCurrentIndexChanged: if (currentIndex !== win.settingsIndex) settingsPage.reset()
 
-            HomePage { onNavigate: (page, section) => win.goTo(page, section) }
-            WeatherPage {}
-            PcPage { dialog: confirm }
-            AppsPage {}
             CalendarPage {}
-            ModulesPage {}
+            WeatherPage {}
+            AppsPage {}
+            HomePage { onNavigate: (page, section) => win.goTo(page, section) }
+            PcPage { dialog: confirm }
+            ModulesPage { dialog: moduleDialog }
             SettingsPage {
                 id: settingsPage
                 dialog: confirm
@@ -236,47 +75,121 @@ Window {
             }
         }
 
-        // ---- bottom tabs ----
+        // ---- status bar (Android style): menu + clock + date on the left, Wi-Fi + PC on the right ----
         Item {
-            id: nav
-            height: Theme.navH
+            id: topBar
+            height: Theme.statusBarH
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.bottom: parent.bottom
+            anchors.top: parent.top
 
-            Rectangle { anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; height: 2; color: Theme.line }
-            Rectangle { anchors.right: parent.right; anchors.top: parent.top; width: 96; height: 2; color: Theme.accent }
+            Rectangle { anchors.fill: parent; color: Qt.rgba(0, 0, 0, 0.78) }
 
             Row {
-                id: tabRow
-                anchors.fill: parent
-                anchors.margins: 8
-                anchors.topMargin: 10
-                spacing: 6
+                anchors.left: parent.left
+                anchors.leftMargin: 6
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 8
 
-                readonly property real tabW: (width - 6 * spacing) / 7
-
-                Repeater {
-                    model: ["home", "partly", "monitor", "apps", "calendar", "module", "gear"]
-
-                    NavTab {
-                        required property string modelData
-                        required property int index
-                        width: tabRow.tabW
-                        height: tabRow.height
-                        icon: modelData
-                        active: pages.currentIndex === index
-                        onClicked: pages.currentIndex = index
+                // quick action menu button
+                Item {
+                    width: 34
+                    height: topBar.height
+                    Icon {
+                        anchors.centerIn: parent
+                        name: "menu"
+                        size: 16
+                        color: quickMenu.opened ? Theme.accent : "#ffffff"
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: quickMenu.opened ? quickMenu.close() : quickMenu.open()
                     }
                 }
+                Text {
+                    id: clockText
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: LocaleManager.timeText(Clock.now)
+                    color: "#ffffff"
+                    font.pixelSize: 18
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: { LocaleManager.locale; return LocaleManager.dateText(Clock.now) }
+                    color: "#ffffff"
+                    opacity: 0.8
+                    font.pixelSize: Theme.fontSm
+                }
             }
+
+            Row {
+                anchors.right: parent.right
+                anchors.rightMargin: 6
+                anchors.verticalCenter: parent.verticalCenter
+
+                // Wi-Fi / LAN -> Settings > System
+                Item {
+                    width: 38
+                    height: topBar.height
+                    Icon {
+                        anchors.centerIn: parent
+                        name: Network.wired ? "lan" : "wifi-" + Network.level
+                        size: 16
+                        color: Network.level === 1 && !Network.wired ? Theme.orange : "#ffffff"
+                        opacity: Network.level === 0 && !Network.wired ? 0.4 : 1
+                    }
+                    MouseArea { anchors.fill: parent; onClicked: win.goTo(win.settingsIndex, 5) }
+                }
+                // PC state: bright = online, blinking = waking, dim = off -> PC page
+                Item {
+                    width: 38
+                    height: topBar.height
+                    Icon {
+                        id: pcIcon
+                        anchors.centerIn: parent
+                        name: "monitor"
+                        size: 16
+                        color: "#ffffff"
+                        opacity: Pc.online ? 1 : 0.4
+
+                        SequentialAnimation on opacity {
+                            running: Pc.waking
+                            loops: Animation.Infinite
+                            onRunningChanged: if (!running) pcIcon.opacity = Pc.online ? 1 : 0.4
+                            NumberAnimation { to: 0.25; duration: 450 }
+                            NumberAnimation { to: 1; duration: 450 }
+                        }
+                    }
+                    MouseArea { anchors.fill: parent; onClicked: win.goTo(4, -1) }
+                }
+            }
+        }
+
+        // ---- nav rail (left edge, below the status bar) ----
+        NavRail {
+            id: rail
+            anchors.left: parent.left
+            anchors.top: topBar.bottom
+            anchors.bottom: parent.bottom
+            width: Theme.railW
+            currentIndex: pages.currentIndex
+            model: [
+                { icon: "calendar", label: qsTr("Calendar") },
+                { icon: "partly",   label: qsTr("Weather") },
+                { icon: "apps",     label: qsTr("Apps") },
+                { icon: "home",     label: qsTr("Home") },
+                { icon: "monitor",  label: qsTr("PC") },
+                { icon: "module",   label: qsTr("Modules") },
+                { icon: "gear",     label: qsTr("Settings") }
+            ]
+            onActivated: index => pages.go(index)
         }
 
         // ---- overlays ----
         ReminderPopup {
             anchors.fill: parent
             z: 90
-            onOpenCalendar: win.goTo(4, -1)
+            onOpenCalendar: win.goTo(0, -1)
         }
         QuickMenu {
             id: quickMenu
@@ -288,6 +201,11 @@ Window {
             id: picker
             anchors.fill: parent
             z: 100
+        }
+        ModuleDialog {
+            id: moduleDialog
+            anchors.fill: parent
+            z: 105
         }
         ConfirmDialog {
             id: confirm
@@ -303,6 +221,8 @@ Window {
             confirm.ask(qsTr("Shut down PC?"), qsTr("Unsaved work on the PC may be lost."), qsTr("Shut down"), function () {})
         else if (startDialog === 3)
             quickMenu.open()
+        else if (startDialog === 4)
+            moduleDialog.open(0)
     }
 
     // ---- dev shortcuts (mock backend only) ----
@@ -311,6 +231,7 @@ Window {
     Shortcut { sequence: "Ctrl+L"; onActivated: LocaleManager.locale = LocaleManager.locale === "en" ? "zh_TW" : "en" }
     Shortcut { sequence: "Ctrl+O"; onActivated: Dev.toggleOnline() }
     Shortcut { sequence: "Ctrl+N"; onActivated: Dev.toggleNetwork() }
-    Shortcut { sequence: "Ctrl+M"; onActivated: Dev.toggleModule() }
+    Shortcut { sequence: "Ctrl+M"; onActivated: Dev.toggleModule(0) }
+    Shortcut { sequence: "Ctrl+Shift+M"; onActivated: Dev.toggleModule(1) }
     Shortcut { sequence: "Ctrl+E"; onActivated: Dev.toggleWired() }
 }

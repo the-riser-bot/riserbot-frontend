@@ -1,9 +1,10 @@
 import QtQuick
+import QtQuick.Shapes
 import RiserBot
 
 // Font Awesome Free (solid) glyph, tinted with `color`. `name` is the app's own icon name
-// (see `glyphs`). "wifi-0" .. "wifi-3" draw the Wi-Fi glyph filled up to the signal level
-// (0 = crossed out).
+// (see `glyphs`). "wifi-0" .. "wifi-3" draw a dot + 3 arcs lit up to the signal level
+// (0 = all dim and crossed out).
 Item {
     id: root
 
@@ -74,12 +75,12 @@ Item {
 
     function glyph(n) { return glyphs[n] !== undefined ? glyphs[n] : "" }
 
-    // normal icon, or the dim "empty" Wi-Fi fan
+    // normal (non Wi-Fi) icon
     Text {
+        visible: !root.isWifi
         anchors.fill: parent
-        text: root.isWifi ? root.glyph("wifi") : root.glyph(root.name)
+        text: root.glyph(root.name)
         color: root.color
-        opacity: root.isWifi ? 0.28 : 1
         font.family: root.family
         font.weight: Font.Black
         font.pixelSize: Math.round(root.size * 0.85)
@@ -87,26 +88,60 @@ Item {
         verticalAlignment: Text.AlignVCenter
     }
 
-    // Wi-Fi: the lit part grows from the bottom with the level
-    Item {
-        visible: root.isWifi && root.wifiLevel > 0
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        height: parent.height * (root.wifiLevel === 1 ? 0.45 : root.wifiLevel === 2 ? 0.72 : 1)
-        clip: true
+    // Wi-Fi: dot + 3 arcs; the parts up to the level are lit, the rest dimmed
+    Shape {
+        id: wifiShape
+        visible: root.isWifi
+        anchors.fill: parent
+        preferredRendererType: Shape.CurveRenderer
 
-        Text {
-            anchors.bottom: parent.bottom
-            width: root.width
-            height: root.height
-            text: root.glyph("wifi")
-            color: root.color
-            font.family: root.family
-            font.weight: Font.Black
-            font.pixelSize: Math.round(root.size * 0.85)
-            horizontalAlignment: Text.AlignHCenter
-            verticalAlignment: Text.AlignVCenter
+        readonly property real cx: root.width / 2
+        readonly property real cy: root.height * 0.84
+        readonly property real lw: Math.max(1.5, root.size * 0.11)
+        readonly property color on: root.color
+        readonly property color off: Qt.rgba(root.color.r, root.color.g, root.color.b, 0.28)
+
+        ShapePath {   // dot (level >= 1)
+            fillColor: root.wifiLevel >= 1 ? wifiShape.on : wifiShape.off
+            strokeColor: "transparent"
+            PathAngleArc {
+                centerX: wifiShape.cx; centerY: wifiShape.cy
+                radiusX: wifiShape.lw * 0.75; radiusY: wifiShape.lw * 0.75
+                startAngle: 0; sweepAngle: 360
+            }
+        }
+        ShapePath {   // inner arc (level >= 1)
+            fillColor: "transparent"
+            strokeColor: root.wifiLevel >= 1 ? wifiShape.on : wifiShape.off
+            strokeWidth: wifiShape.lw
+            capStyle: ShapePath.RoundCap
+            PathAngleArc {
+                centerX: wifiShape.cx; centerY: wifiShape.cy
+                radiusX: root.size * 0.24; radiusY: root.size * 0.24
+                startAngle: -135; sweepAngle: 90
+            }
+        }
+        ShapePath {   // middle arc (level >= 2)
+            fillColor: "transparent"
+            strokeColor: root.wifiLevel >= 2 ? wifiShape.on : wifiShape.off
+            strokeWidth: wifiShape.lw
+            capStyle: ShapePath.RoundCap
+            PathAngleArc {
+                centerX: wifiShape.cx; centerY: wifiShape.cy
+                radiusX: root.size * 0.45; radiusY: root.size * 0.45
+                startAngle: -135; sweepAngle: 90
+            }
+        }
+        ShapePath {   // outer arc (level 3)
+            fillColor: "transparent"
+            strokeColor: root.wifiLevel >= 3 ? wifiShape.on : wifiShape.off
+            strokeWidth: wifiShape.lw
+            capStyle: ShapePath.RoundCap
+            PathAngleArc {
+                centerX: wifiShape.cx; centerY: wifiShape.cy
+                radiusX: root.size * 0.66; radiusY: root.size * 0.66
+                startAngle: -135; sweepAngle: 90
+            }
         }
     }
 

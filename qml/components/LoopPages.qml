@@ -1,0 +1,78 @@
+import QtQuick
+
+// Vertical page carousel that loops: swipe up/down to change page, and the last page wraps
+// round to the first. Child items are the pages; each is sized to this item.
+Item {
+    id: root
+
+    default property alias content: holder.data
+
+    property int currentIndex: 0          // follows the position; use go() to change it
+    property real pos: 0                  // unbounded page position, animated while snapping
+    readonly property int count: holder.children.length
+
+    function wrap(i) { return count > 0 ? ((i % count) + count) % count : 0 }
+
+    // Jump to a page by the shortest way round.
+    function go(index) {
+        if (count === 0) return
+        var d = wrap(index) - wrap(Math.round(pos))
+        if (d > count / 2) d -= count
+        else if (d < -count / 2) d += count
+        snap(Math.round(pos) + d)
+    }
+
+    function snap(target) {
+        anim.stop()
+        anim.to = target
+        anim.start()
+    }
+
+    function layout() {
+        var n = count, h = height
+        for (var i = 0; i < n; ++i) {
+            var it = holder.children[i]
+            var d = i - pos
+            d = ((d + n / 2) % n + n) % n - n / 2     // nearest copy in [-n/2, n/2)
+            it.width = width
+            it.height = h
+            it.y = d * h
+            it.visible = Math.abs(d) < 1
+        }
+    }
+
+    onPosChanged: { layout(); currentIndex = wrap(Math.round(pos)) }
+    onWidthChanged: layout()
+    onHeightChanged: layout()
+    Component.onCompleted: { pos = currentIndex; layout() }
+
+    clip: true
+
+    Item { id: holder; anchors.fill: parent }
+
+    NumberAnimation {
+        id: anim
+        target: root
+        property: "pos"
+        duration: 260
+        easing.type: Easing.OutCubic
+    }
+
+    DragHandler {
+        id: drag
+        target: null
+        xAxis.enabled: false
+        property real startPos: 0
+        onActiveChanged: {
+            if (active) {
+                anim.stop()
+                startPos = root.pos
+            } else {
+                var flick = Math.max(-0.5, Math.min(0.5, -centroid.velocity.y / root.height * 0.25))
+                var t = Math.round(root.pos + flick)
+                root.snap(Math.max(Math.round(startPos) - 1, Math.min(Math.round(startPos) + 1, t)))
+            }
+        }
+        onTranslationChanged: if (active) root.pos = startPos - translation.y / root.height
+    }
+}

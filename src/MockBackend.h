@@ -23,7 +23,7 @@ public:
     // Developer shortcuts (bound in Main.qml)
     Q_INVOKABLE void toggleOnline();
     Q_INVOKABLE void toggleNetwork();
-    Q_INVOKABLE void toggleModule();
+    Q_INVOKABLE void toggleModule(int slot);
     Q_INVOKABLE void toggleWired();
 
 private slots:
