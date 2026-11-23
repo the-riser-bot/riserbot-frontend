@@ -8,7 +8,6 @@ Item {
     id: root
 
     required property var dialog
-    readonly property bool opened: opacity > 0.5
 
     visible: opacity > 0
     opacity: 0
