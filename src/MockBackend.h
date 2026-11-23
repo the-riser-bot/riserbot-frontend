@@ -9,7 +9,7 @@
 
 // Stand-in for riserbotd on a PC: feeds the ViewModels with simulated data and
 // answers their commands. The Pi build replaces this with RiserbotClient
-// (QWebSocket) that calls the same ViewModel setters.
+// (QLocalSocket + NDJSON) that calls the same ViewModel setters.
 class MockBackend : public QObject
 {
     Q_OBJECT

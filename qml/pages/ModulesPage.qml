@@ -18,8 +18,8 @@ Item {
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("%n connected", "", Modules.count)
-                color: Theme.textDim
-                font.pixelSize: Theme.fontXs
+                color: Theme.inkSurfaceVariant
+                font.pixelSize: Theme.labelM
             }
         ]
 
@@ -49,17 +49,18 @@ Item {
 
                     Box {
                         anchors.fill: parent
-                        fillColor: slotBtn.present && ma.pressed ? Qt.darker(Theme.panelHi, 1.12) : Theme.panelHi
-                        strokeColor: slotBtn.present ? Theme.accent : Theme.line
-                        strokeWidth: 2
+                        radius: Theme.shapeLg
+                        fillColor: slotBtn.present && ma.pressed ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh
+                        strokeColor: slotBtn.present ? Theme.primary : Theme.outlineVariant
+                        strokeWidth: slotBtn.present ? 2 : 1
                     }
 
                     Text {
                         x: 14
                         y: 12
                         text: slotBtn.index === 0 ? qsTr("Left module") : qsTr("Right module")
-                        color: Theme.textDim
-                        font.pixelSize: Theme.fontSm
+                        color: Theme.inkSurfaceVariant
+                        font.pixelSize: Theme.bodyM
                     }
 
                     Column {
@@ -71,22 +72,21 @@ Item {
                             anchors.horizontalCenter: parent.horizontalCenter
                             width: 72
                             height: 72
-                            fillColor: slotBtn.present ? Theme.accent : Theme.panel
-                            strokeColor: Theme.line
-                            strokeWidth: slotBtn.present ? 0 : 2
+                            radius: Theme.shapeLg
+                            fillColor: slotBtn.present ? Theme.primaryContainer : Theme.surfaceContainer
                             Icon {
                                 anchors.centerIn: parent
                                 name: "module"
                                 size: 40
-                                color: slotBtn.present ? Theme.accentInk : Theme.line
+                                color: slotBtn.present ? Theme.inkPrimaryContainer : Theme.outline
                             }
                         }
                         Text {
                             width: parent.width
                             horizontalAlignment: Text.AlignHCenter
                             text: slotBtn.present ? slotBtn.type : qsTr("Not connected")
-                            color: slotBtn.present ? Theme.text : Theme.textDim
-                            font.pixelSize: Theme.fontLg - 2
+                            color: slotBtn.present ? Theme.inkSurface : Theme.inkSurfaceVariant
+                            font.pixelSize: Theme.headlineS - 2
                             elide: Text.ElideRight
                         }
                         Text {
@@ -94,16 +94,16 @@ Item {
                             horizontalAlignment: Text.AlignHCenter
                             visible: slotBtn.present && slotBtn.state !== Modules.Updating
                             text: qsTr("Firmware v%1").arg(slotBtn.fwVer)
-                            color: Theme.textDim
-                            font.pixelSize: Theme.fontSm
+                            color: Theme.inkSurfaceVariant
+                            font.pixelSize: Theme.bodyM
                         }
                         Text {
                             width: parent.width
                             horizontalAlignment: Text.AlignHCenter
                             visible: slotBtn.present && slotBtn.state === Modules.Updating
                             text: qsTr("Updating… %1%").arg(slotBtn.progress)
-                            color: Theme.accent
-                            font.pixelSize: Theme.fontSm
+                            color: Theme.primary
+                            font.pixelSize: Theme.bodyM
                         }
                     }
 

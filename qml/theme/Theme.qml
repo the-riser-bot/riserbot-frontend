@@ -6,7 +6,7 @@ import "Palette.js" as Palette
 // Design tokens (Material 3). 800x480 (5:3) design space; sizes are design pixels.
 // Dark / light mode and one of nine accents (rainbow + white + black) come from Settings
 // ("appearance.mode", "appearance.accent"). Colour roles come from the generated Palette.js
-// (scripts/gen_palette.py); the legacy names (accent, panel, text ...) are aliases of M3 roles.
+// (scripts/gen_palette.py).
 QtObject {
     id: root
 
@@ -83,18 +83,6 @@ QtObject {
     readonly property color warn: orange
     readonly property color inkWarn: dark ? "#2B1200" : "#FFFFFF"
 
-    // ---- legacy names (aliases of the roles above) ----
-    readonly property color accent: primary
-    readonly property color accentInk: inkPrimary
-    readonly property color bg: surface
-    readonly property color panel: surfaceContainer
-    readonly property color panelHi: surfaceContainerHigh
-    readonly property color line: outlineVariant
-    readonly property color text: inkSurface
-    readonly property color textDim: inkSurfaceVariant
-    readonly property color red: error
-    readonly property color cyan: tertiary          // second colour for charts / info
-
     // ---- shape ----
     readonly property int shapeXs: 4
     readonly property int shapeSm: 8
@@ -123,11 +111,6 @@ QtObject {
     // ---- metrics ----
     readonly property int gap: 10
     readonly property int pad: 14
-
-    readonly property int fontXs: 12
-    readonly property int fontSm: 14
-    readonly property int fontMd: 17
-    readonly property int fontLg: 24
 
     readonly property int statusBarH: 32
     readonly property int insetTop: statusBarH + 6      // page content starts below the status bar

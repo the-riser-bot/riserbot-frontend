@@ -5,7 +5,7 @@ import RiserBot
 Rectangle {
     id: root
 
-    property color fillColor: Theme.panel
+    property color fillColor: Theme.surfaceContainer
     property color strokeColor: "transparent"
     property real strokeWidth: 0
 

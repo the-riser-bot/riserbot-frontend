@@ -6,13 +6,13 @@ Card {
     id: root
     title: qsTr("Pomodoro")
     clickable: true
-    titleColor: onBreak ? Theme.cyan : Theme.accent
+    titleColor: onBreak ? Theme.tertiary : Theme.primary
 
     readonly property bool onBreak: Pomodoro.state === Pomodoro.ShortBreak
                                     || Pomodoro.state === Pomodoro.LongBreak
     readonly property int shownSec: Pomodoro.state === Pomodoro.Idle
                                     ? Settings.values["pomodoro.focus"] * 60 : Pomodoro.remainingSec
-    readonly property color mainColor: onBreak ? Theme.cyan : Theme.accent
+    readonly property color mainColor: onBreak ? Theme.tertiary : Theme.primary
 
     function pad(n) { return n < 10 ? "0" + n : "" + n }
 
@@ -40,8 +40,8 @@ Card {
             Text {
                 anchors.centerIn: parent
                 text: root.pad(Math.floor(root.shownSec / 60)) + ":" + root.pad(root.shownSec % 60)
-                color: Pomodoro.state === Pomodoro.Paused ? Theme.textDim : Theme.text
-                font.pixelSize: Theme.fontLg - 2
+                color: Pomodoro.state === Pomodoro.Paused ? Theme.inkSurfaceVariant : Theme.inkSurface
+                font.pixelSize: Theme.headlineS - 2
             }
         }
 
@@ -53,14 +53,14 @@ Card {
             Text {
                 text: root.stateText()
                 color: root.mainColor
-                font.pixelSize: Theme.fontMd + 1
+                font.pixelSize: Theme.bodyL + 1
                 Layout.fillWidth: true
                 elide: Text.ElideRight
             }
             Text {
                 text: qsTr("Round %1/%2 · Today %3").arg(Pomodoro.round).arg(Settings.values["pomodoro.rounds"]).arg(Pomodoro.todayCount)
-                color: Theme.textDim
-                font.pixelSize: Theme.fontXs
+                color: Theme.inkSurfaceVariant
+                font.pixelSize: Theme.labelM
                 Layout.fillWidth: true
                 elide: Text.ElideRight
             }

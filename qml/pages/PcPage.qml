@@ -29,14 +29,14 @@ Item {
             Layout.fillHeight: true
             Layout.preferredWidth: 2
             title: qsTr("Status")
-            titleColor: Pc.online ? Theme.accent : Theme.textDim
+            titleColor: Pc.online ? Theme.primary : Theme.inkSurfaceVariant
 
             headerContent: [
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     text: Pc.waking ? qsTr("Waking…") : Pc.online ? qsTr("Online") : qsTr("Offline")
-                    color: Pc.online ? Theme.accent : Theme.textDim
-                    font.pixelSize: Theme.fontXs
+                    color: Pc.online ? Theme.primary : Theme.inkSurfaceVariant
+                    font.pixelSize: Theme.labelM
                 }
             ]
 
@@ -63,7 +63,7 @@ Item {
                         label: qsTr("GPU")
                         value: Pc.gpu
                         subText: qsTr("%1°C").arg(Pc.gpuTemp)
-                        color: Theme.cyan
+                        color: Theme.tertiary
                     }
                     SpeedGauge {
                         Layout.fillWidth: true; Layout.fillHeight: true; Layout.preferredWidth: 1
@@ -76,7 +76,7 @@ Item {
                         label: qsTr("Disk")
                         value: Pc.disk
                         subText: Pc.diskText
-                        color: Theme.cyan
+                        color: Theme.tertiary
                     }
                 }
                 NetSpeed {}
@@ -86,8 +86,8 @@ Item {
                 visible: !Pc.online
                 anchors.centerIn: parent
                 text: Pc.waking ? qsTr("Waking up the PC…") : qsTr("PC is off")
-                color: Theme.textDim
-                font.pixelSize: Theme.fontMd
+                color: Theme.inkSurfaceVariant
+                font.pixelSize: Theme.bodyL
             }
         }
 
@@ -105,7 +105,7 @@ Item {
                 RowLayout {
                     Layout.fillWidth: true
                     enabled: Pc.online
-                    Icon { name: Pc.muted ? "mute" : "volume"; size: 22; color: Theme.accent }
+                    Icon { name: Pc.muted ? "mute" : "volume"; size: 22; color: Theme.primary }
                     RbSlider {
                         Layout.fillWidth: true
                         value: Pc.volume
@@ -114,15 +114,15 @@ Item {
                     Text {
                         Layout.preferredWidth: 34
                         text: Pc.volume
-                        color: Theme.text
-                        font.pixelSize: Theme.fontSm
+                        color: Theme.inkSurface
+                        font.pixelSize: Theme.bodyM
                         horizontalAlignment: Text.AlignRight
                     }
                 }
                 RowLayout {
                     Layout.fillWidth: true
                     enabled: Pc.online
-                    Icon { name: "sun"; size: 22; color: Theme.accent }
+                    Icon { name: "sun"; size: 22; color: Theme.primary }
                     RbSlider {
                         Layout.fillWidth: true
                         value: Pc.brightness
@@ -131,8 +131,8 @@ Item {
                     Text {
                         Layout.preferredWidth: 34
                         text: Pc.brightness
-                        color: Theme.text
-                        font.pixelSize: Theme.fontSm
+                        color: Theme.inkSurface
+                        font.pixelSize: Theme.bodyM
                         horizontalAlignment: Text.AlignRight
                     }
                 }

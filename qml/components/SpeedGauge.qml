@@ -11,7 +11,7 @@ Item {
     property real value: 0              // 0..100
     property string valueText: Math.round(value) + "%"
     property string subText: ""
-    property color color: Theme.accent
+    property color color: Theme.primary
 
     readonly property real shown: Math.max(0, Math.min(smooth, 100))
     property real smooth: value
@@ -41,7 +41,7 @@ Item {
 
             ShapePath {          // track
                 fillColor: "transparent"
-                strokeColor: Theme.panelHi
+                strokeColor: Theme.surfaceContainerHigh
                 strokeWidth: dial.th
                 capStyle: ShapePath.RoundCap
                 PathAngleArc {
@@ -78,7 +78,7 @@ Item {
                     y: -height / 2
                     width: dial.width * 0.05
                     height: index % 5 === 0 ? 2 : 1
-                    color: Theme.textDim
+                    color: Theme.inkSurfaceVariant
                 }
             }
         }
@@ -94,28 +94,28 @@ Item {
                 width: dial.arcR - dial.th / 2 - dial.width * 0.1
                 height: Math.max(2, dial.width * 0.03)
                 radius: height / 2
-                color: Theme.text
+                color: Theme.inkSurface
             }
         }
         Rectangle {
             anchors.centerIn: parent
             width: dial.width * 0.1; height: width; radius: width / 2
-            color: Theme.text
+            color: Theme.inkSurface
         }
 
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             y: dial.r + dial.r * 0.3
             text: root.valueText
-            color: Theme.text
-            font.pixelSize: Math.max(Theme.fontXs, Math.round(dial.width * 0.15))
+            color: Theme.inkSurface
+            font.pixelSize: Math.max(Theme.labelM, Math.round(dial.width * 0.15))
         }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             y: dial.r + dial.r * 0.7
             text: root.label
-            color: Theme.textDim
-            font.pixelSize: Theme.fontXs
+            color: Theme.inkSurfaceVariant
+            font.pixelSize: Theme.labelM
         }
     }
 
@@ -126,7 +126,7 @@ Item {
         anchors.top: dial.bottom
         anchors.topMargin: 2
         text: root.subText
-        color: Theme.textDim
-        font.pixelSize: Theme.fontXs + 1
+        color: Theme.inkSurfaceVariant
+        font.pixelSize: Theme.labelM + 1
     }
 }

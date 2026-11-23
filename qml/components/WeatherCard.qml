@@ -21,14 +21,14 @@ Card {
             anchors.verticalCenter: parent.verticalCenter
             text: qsTr("Offline · updated %1").arg(LocaleManager.timeText(Weather.updatedAtMs))
             color: Theme.orange
-            font.pixelSize: Theme.fontXs
+            font.pixelSize: Theme.labelM
         },
         Text {
             visible: !Weather.stale
             anchors.verticalCenter: parent.verticalCenter
             text: Settings.values["weather.city"]
-            color: Theme.textDim
-            font.pixelSize: Theme.fontXs
+            color: Theme.inkSurfaceVariant
+            font.pixelSize: Theme.labelM
         }
     ]
 
@@ -46,7 +46,7 @@ Card {
             WeatherIcon { code: Weather.condition; size: root.detailed ? 44 : 34; Layout.alignment: Qt.AlignVCenter }
             Text {
                 text: { Settings.values; return Settings.tempText(Weather.tempC) }
-                color: Theme.text
+                color: Theme.inkSurface
                 font.pixelSize: root.detailed ? 40 : 32
             }
             Item { Layout.fillWidth: true; visible: !root.detailed }
@@ -64,8 +64,8 @@ Card {
 
         Text {
             text: Weather.description
-            color: Theme.accent
-            font.pixelSize: Theme.fontMd
+            color: Theme.primary
+            font.pixelSize: Theme.bodyL
             elide: Text.ElideRight
             horizontalAlignment: root.detailed ? Text.AlignHCenter : Text.AlignLeft
             Layout.fillWidth: true
@@ -75,16 +75,16 @@ Card {
 
         Text {
             text: { Settings.values; return qsTr("High %1 · Low %2").arg(root.today ? Settings.tempText(root.today.hi) : "–").arg(root.today ? Settings.tempText(root.today.lo) : "–") }
-            color: Theme.textDim
-            font.pixelSize: Theme.fontXs + 1
+            color: Theme.inkSurfaceVariant
+            font.pixelSize: Theme.labelM + 1
             elide: Text.ElideRight
             horizontalAlignment: root.detailed ? Text.AlignHCenter : Text.AlignLeft
             Layout.fillWidth: true
         }
         Text {
             text: { Settings.values; return qsTr("Feels like %1 · Humidity %2%").arg(Settings.tempText(Weather.feelsC)).arg(Weather.humidity) }
-            color: Theme.textDim
-            font.pixelSize: Theme.fontXs + 1
+            color: Theme.inkSurfaceVariant
+            font.pixelSize: Theme.labelM + 1
             elide: Text.ElideRight
             horizontalAlignment: root.detailed ? Text.AlignHCenter : Text.AlignLeft
             Layout.fillWidth: true

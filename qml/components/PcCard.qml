@@ -5,15 +5,15 @@ import RiserBot
 Card {
     id: root
     title: qsTr("PC")
-    titleColor: Pc.online ? Theme.accent : Theme.textDim
+    titleColor: Pc.online ? Theme.primary : Theme.inkSurfaceVariant
     clickable: true
 
     headerContent: [
         Text {
             anchors.verticalCenter: parent.verticalCenter
             text: Pc.waking ? qsTr("Waking…") : Pc.online ? qsTr("Online") : qsTr("Offline")
-            color: Pc.online ? Theme.accent : Theme.textDim
-            font.pixelSize: Theme.fontXs
+            color: Pc.online ? Theme.primary : Theme.inkSurfaceVariant
+            font.pixelSize: Theme.labelM
         }
     ]
 
@@ -38,7 +38,7 @@ Card {
                 label: qsTr("GPU")
                 value: Pc.gpu
                 subText: qsTr("%1°C").arg(Pc.gpuTemp)
-                color: Theme.cyan
+                color: Theme.tertiary
             }
             SpeedGauge {
                 Layout.fillWidth: true; Layout.fillHeight: true; Layout.preferredWidth: 1
@@ -58,8 +58,8 @@ Card {
         Text {
             Layout.alignment: Qt.AlignHCenter
             text: Pc.waking ? qsTr("Waking up the PC…") : qsTr("PC is off")
-            color: Theme.textDim
-            font.pixelSize: Theme.fontMd
+            color: Theme.inkSurfaceVariant
+            font.pixelSize: Theme.bodyL
         }
         RbButton {
             Layout.alignment: Qt.AlignHCenter

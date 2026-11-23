@@ -7,7 +7,7 @@ Item {
     id: root
 
     property real progress: 0          // 0..1, fraction of the ring shown
-    property color color: Theme.accent
+    property color color: Theme.primary
     property real thickness: 8
     default property alias content: holder.data
 

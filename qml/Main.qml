@@ -125,7 +125,7 @@ Window {
                     anchors.verticalCenter: parent.verticalCenter
                     text: { LocaleManager.locale; return LocaleManager.dateText(Clock.now) }
                     color: Theme.inkSurfaceVariant
-                    font.pixelSize: Theme.fontSm
+                    font.pixelSize: Theme.bodyM
                 }
             }
 

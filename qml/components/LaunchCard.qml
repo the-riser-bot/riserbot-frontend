@@ -28,9 +28,8 @@ Card {
 
                 Box {
                     anchors.fill: parent
-                    fillColor: tile.flash ? Theme.accent : (ma.pressed ? Theme.line : Theme.panelHi)
-                    strokeColor: Theme.line
-                    strokeWidth: tile.flash ? 0 : 2
+                    radius: Theme.shapeMd
+                    fillColor: tile.flash ? Theme.primary : (ma.pressed ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh)
                 }
                 Column {
                     anchors.centerIn: parent
@@ -40,13 +39,13 @@ Card {
                         anchors.horizontalCenter: parent.horizontalCenter
                         name: tile.modelData.icon
                         size: 32
-                        color: tile.flash ? Theme.accentInk : Theme.accent
+                        color: tile.flash ? Theme.inkPrimary : Theme.primary
                     }
                     Text {
                         width: parent.width
                         text: tile.modelData.name
-                        color: tile.flash ? Theme.accentInk : Theme.text
-                        font.pixelSize: Theme.fontXs + 1
+                        color: tile.flash ? Theme.inkPrimary : Theme.inkSurface
+                        font.pixelSize: Theme.labelM + 1
                         horizontalAlignment: Text.AlignHCenter
                         elide: Text.ElideRight
                     }
@@ -69,7 +68,7 @@ Card {
         visible: Launcher.count === 0
         anchors.centerIn: parent
         text: qsTr("No shortcuts yet")
-        color: Theme.textDim
-        font.pixelSize: Theme.fontMd
+        color: Theme.inkSurfaceVariant
+        font.pixelSize: Theme.bodyL
     }
 }

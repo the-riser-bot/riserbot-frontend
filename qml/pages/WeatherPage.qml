@@ -48,8 +48,8 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     text: { Settings.values; return Weather.stale ? qsTr("Offline · updated %1").arg(LocaleManager.timeText(Weather.updatedAtMs))
                                                                   : qsTr("Updated %1").arg(LocaleManager.timeText(Weather.updatedAtMs)) }
-                    color: Weather.stale ? Theme.orange : Theme.textDim
-                    font.pixelSize: Theme.fontXs
+                    color: Weather.stale ? Theme.orange : Theme.inkSurfaceVariant
+                    font.pixelSize: Theme.labelM
                 }
             ]
 
@@ -74,7 +74,7 @@ Item {
                             anchors.right: parent.right
                             anchors.bottom: parent.bottom
                             height: 1
-                            color: Theme.line
+                            color: Theme.outlineVariant
                             visible: row.index < 4
                         }
 
@@ -86,48 +86,48 @@ Item {
                                 Layout.preferredWidth: 78
                                 Text {
                                     text: LocaleManager.weekdayText(row.modelData.dayMs)
-                                    color: Theme.text
-                                    font.pixelSize: Theme.fontMd
+                                    color: Theme.inkSurface
+                                    font.pixelSize: Theme.bodyL
                                 }
                                 Text {
                                     text: (row.d.getMonth() + 1) + "/" + row.d.getDate()
-                                    color: Theme.textDim
-                                    font.pixelSize: Theme.fontXs + 1
+                                    color: Theme.inkSurfaceVariant
+                                    font.pixelSize: Theme.labelM + 1
                                 }
                             }
                             WeatherIcon { code: row.modelData.code; size: 28 }
                             Text {
                                 Layout.preferredWidth: 96
                                 text: root.condText(row.modelData.code)
-                                color: Theme.text
-                                font.pixelSize: Theme.fontSm
+                                color: Theme.inkSurface
+                                font.pixelSize: Theme.bodyM
                                 elide: Text.ElideRight
                             }
                             Text {
                                 Layout.preferredWidth: 46
                                 horizontalAlignment: Text.AlignRight
                                 text: { Settings.values; return Settings.tempText(row.modelData.lo) }
-                                color: Theme.textDim
-                                font.pixelSize: Theme.fontSm
+                                color: Theme.inkSurfaceVariant
+                                font.pixelSize: Theme.bodyM
                             }
                             // temperature range bar
                             Item {
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: 10
-                                Rectangle { anchors.fill: parent; color: Theme.panelHi }
+                                Rectangle { anchors.fill: parent; color: Theme.surfaceContainerHigh }
                                 Rectangle {
                                     readonly property real span: Math.max(1, forecast.maxHi - forecast.minLo)
                                     x: parent.width * (row.modelData.lo - forecast.minLo) / span
                                     width: Math.max(8, parent.width * (row.modelData.hi - row.modelData.lo) / span)
                                     height: parent.height
-                                    color: Theme.accent
+                                    color: Theme.primary
                                 }
                             }
                             Text {
                                 Layout.preferredWidth: 46
                                 text: { Settings.values; return Settings.tempText(row.modelData.hi) }
-                                color: Theme.text
-                                font.pixelSize: Theme.fontSm
+                                color: Theme.inkSurface
+                                font.pixelSize: Theme.bodyM
                             }
                         }
                     }
@@ -138,8 +138,8 @@ Item {
                 visible: forecast.days.length === 0
                 anchors.centerIn: parent
                 text: qsTr("No forecast data")
-                color: Theme.textDim
-                font.pixelSize: Theme.fontMd
+                color: Theme.inkSurfaceVariant
+                font.pixelSize: Theme.bodyL
             }
         }
     }

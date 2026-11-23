@@ -17,8 +17,8 @@ Item {
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: Pc.online ? qsTr("Opens on your PC") : qsTr("PC is off")
-                color: Pc.online ? Theme.textDim : Theme.orange
-                font.pixelSize: Theme.fontXs
+                color: Pc.online ? Theme.inkSurfaceVariant : Theme.orange
+                font.pixelSize: Theme.labelM
             }
         ]
 
@@ -46,9 +46,8 @@ Item {
                 Box {
                     anchors.fill: parent
                     anchors.margins: 5
-                    fillColor: cell.flash ? Theme.accent : (ma.pressed ? Theme.line : Theme.panelHi)
-                    strokeColor: Theme.line
-                    strokeWidth: cell.flash ? 0 : 2
+                    radius: Theme.shapeLg
+                    fillColor: cell.flash ? Theme.primary : (ma.pressed ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh)
                 }
 
                 Column {
@@ -60,13 +59,13 @@ Item {
                         anchors.horizontalCenter: parent.horizontalCenter
                         name: cell.modelData.icon
                         size: 36
-                        color: cell.flash ? Theme.accentInk : Theme.accent
+                        color: cell.flash ? Theme.inkPrimary : Theme.primary
                     }
                     Text {
                         width: parent.width
                         text: cell.modelData.name
-                        color: cell.flash ? Theme.accentInk : Theme.text
-                        font.pixelSize: Theme.fontSm
+                        color: cell.flash ? Theme.inkPrimary : Theme.inkSurface
+                        font.pixelSize: Theme.bodyM
                         horizontalAlignment: Text.AlignHCenter
                         elide: Text.ElideRight
                     }
@@ -97,14 +96,14 @@ Item {
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: qsTr("No shortcuts yet")
-                color: Theme.text
-                font.pixelSize: Theme.fontMd
+                color: Theme.inkSurface
+                font.pixelSize: Theme.bodyL
             }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: qsTr("Add apps in the RiserBot desktop app.")
-                color: Theme.textDim
-                font.pixelSize: Theme.fontSm
+                color: Theme.inkSurfaceVariant
+                font.pixelSize: Theme.bodyM
             }
         }
     }

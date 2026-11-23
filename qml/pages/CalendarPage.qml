@@ -30,10 +30,9 @@ Item {
                     anchors.bottom: parent.bottom
                     anchors.bottomMargin: 3
                     width: dayText.implicitWidth + 22
-                    height: 22
-                    fillColor: LocaleManager.daysFromToday(sec.section) === 0 ? Theme.accent : Theme.panelHi
-                    strokeColor: Theme.line
-                    strokeWidth: LocaleManager.daysFromToday(sec.section) === 0 ? 0 : 2
+                    height: 24
+                    radius: height / 2
+                    fillColor: LocaleManager.daysFromToday(sec.section) === 0 ? Theme.primary : Theme.surfaceContainerHigh
 
                     Text {
                         id: dayText
@@ -45,8 +44,8 @@ Item {
                             if (d === 1) return qsTr("Tomorrow") + " · " + date
                             return date
                         }
-                        color: LocaleManager.daysFromToday(sec.section) === 0 ? Theme.accentInk : Theme.text
-                        font.pixelSize: Theme.fontSm
+                        color: LocaleManager.daysFromToday(sec.section) === 0 ? Theme.inkPrimary : Theme.inkSurface
+                        font.pixelSize: Theme.bodyM
                     }
                 }
                 Rectangle {
@@ -55,7 +54,7 @@ Item {
                     anchors.right: parent.right
                     anchors.verticalCenter: dayTag.verticalCenter
                     height: 1
-                    color: Theme.line
+                    color: Theme.outlineVariant
                 }
             }
 
@@ -75,7 +74,7 @@ Item {
                     width: 4
                     height: 24
                     anchors.verticalCenter: parent.verticalCenter
-                    color: row.source === "google" ? Theme.accent : Theme.cyan
+                    color: row.source === "google" ? Theme.primary : Theme.tertiary
                 }
                 Text {
                     id: when
@@ -85,8 +84,8 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     text: row.allDay ? qsTr("All day")
                         : LocaleManager.timeText(row.startMs) + "–" + LocaleManager.timeText(row.endMs)
-                    color: Theme.textDim
-                    font.pixelSize: Theme.fontSm
+                    color: Theme.inkSurfaceVariant
+                    font.pixelSize: Theme.bodyM
                 }
                 Text {
                     anchors.left: when.right
@@ -94,8 +93,8 @@ Item {
                     anchors.rightMargin: 8
                     anchors.verticalCenter: parent.verticalCenter
                     text: row.title
-                    color: Theme.text
-                    font.pixelSize: Theme.fontMd
+                    color: Theme.inkSurface
+                    font.pixelSize: Theme.bodyL
                     elide: Text.ElideRight
                 }
                 Text {
@@ -104,8 +103,8 @@ Item {
                     anchors.rightMargin: 4
                     anchors.verticalCenter: parent.verticalCenter
                     text: row.source === "google" ? "Google" : "Outlook"
-                    color: row.source === "google" ? Theme.accent : Theme.cyan
-                    font.pixelSize: Theme.fontXs
+                    color: row.source === "google" ? Theme.primary : Theme.tertiary
+                    font.pixelSize: Theme.labelM
                 }
             }
 
@@ -113,8 +112,8 @@ Item {
                 visible: list.count === 0
                 anchors.centerIn: parent
                 text: qsTr("No upcoming events")
-                color: Theme.textDim
-                font.pixelSize: Theme.fontMd
+                color: Theme.inkSurfaceVariant
+                font.pixelSize: Theme.bodyL
             }
         }
     }

@@ -17,7 +17,7 @@ SettingsDetail {
             x: 14
             anchors.verticalCenter: parent.verticalCenter
             text: "RISERBOT"
-            color: Theme.accent
+            color: Theme.primary
             font.pixelSize: 38
         }
     }
