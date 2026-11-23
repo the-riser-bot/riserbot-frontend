@@ -76,7 +76,7 @@ QtObject {
     readonly property color inkSurfaceVariant: roles.onSurfaceVariant
     readonly property color outline: roles.outline
     readonly property color outlineVariant: roles.outlineVariant
-    readonly property color scrim: Qt.rgba(0, 0, 0, 0.32)
+    readonly property color scrim: Qt.rgba(0, 0, 0, 0.5)
 
     // warning colour (not an M3 role) and the ink that reads on it
     readonly property color orange: dark ? "#FF7A1A" : "#D95A00"

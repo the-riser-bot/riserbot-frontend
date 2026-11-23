@@ -7,6 +7,7 @@ Item {
     id: root
 
     signal navigate(int page, int section)
+    signal openQuickMenu()
 
     ColumnLayout {
         anchors.fill: parent
@@ -51,6 +52,7 @@ Item {
                 Layout.fillHeight: true
                 Layout.preferredWidth: 3
                 onClicked: root.navigate(2, -1)         // Apps
+                onMenuRequested: root.openQuickMenu()
             }
         }
     }

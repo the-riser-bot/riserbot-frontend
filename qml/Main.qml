@@ -71,8 +71,11 @@ Window {
 
             CalendarPage {}
             WeatherPage {}
-            AppsPage {}
-            HomePage { onNavigate: (page, section) => win.goTo(page, section) }
+            AppsPage { onOpenQuickMenu: quickMenu.open() }
+            HomePage {
+                onNavigate: (page, section) => win.goTo(page, section)
+                onOpenQuickMenu: quickMenu.open()
+            }
             PcPage { dialog: confirm }
             ModulesPage { dialog: moduleDialog }
             SettingsPage {
@@ -83,7 +86,7 @@ Window {
             }
         }
 
-        // ---- status bar (Android style): menu + clock + date on the left, Wi-Fi + PC on the right ----
+        // ---- status bar (Android style): clock + date on the left, Wi-Fi + PC on the right ----
         Item {
             id: topBar
             height: Theme.statusBarH
@@ -95,25 +98,10 @@ Window {
 
             Row {
                 anchors.left: parent.left
-                anchors.leftMargin: 6
+                anchors.leftMargin: 12
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 8
 
-                // quick action menu button
-                Item {
-                    width: 34
-                    height: topBar.height
-                    Icon {
-                        anchors.centerIn: parent
-                        name: "menu"
-                        size: 16
-                        color: quickMenu.opened ? Theme.primary : Theme.inkSurface
-                    }
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: quickMenu.opened ? quickMenu.close() : quickMenu.open()
-                    }
-                }
                 Text {
                     id: clockText
                     anchors.verticalCenter: parent.verticalCenter

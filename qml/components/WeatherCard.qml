@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import RiserBot
 
 // Today's weather.
-//  - compact (home, default): left-aligned, small refresh button, tap opens the Weather page
+//  - compact (home, default): left-aligned, tap opens the Weather page (refresh lives there)
 //  - detailed (Weather page): everything centred, refresh button underneath
 Card {
     id: root
@@ -50,16 +50,6 @@ Card {
                 font.pixelSize: root.detailed ? 40 : 32
             }
             Item { Layout.fillWidth: true; visible: !root.detailed }
-
-            // compact: small refresh button at the right of the temperature row
-            RbButton {
-                visible: !root.detailed
-                Layout.preferredWidth: 44
-                Layout.preferredHeight: 36
-                Layout.alignment: Qt.AlignVCenter
-                icon: "restart"
-                onClicked: Weather.refresh()
-            }
         }
 
         Text {

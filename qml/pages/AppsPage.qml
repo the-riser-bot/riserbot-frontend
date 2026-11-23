@@ -6,6 +6,8 @@ import RiserBot
 Item {
     id: root
 
+    signal openQuickMenu()
+
     Card {
         anchors.fill: parent
         anchors.margins: Theme.gap
@@ -14,6 +16,11 @@ Item {
         title: qsTr("Quick launch")
 
         headerContent: [
+            IconButton {
+                anchors.verticalCenter: parent.verticalCenter
+                icon: "power"
+                onClicked: root.openQuickMenu()
+            },
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: Pc.online ? qsTr("Opens on your PC") : qsTr("PC is off")

@@ -8,6 +8,16 @@ Card {
     title: qsTr("Quick launch")
     clickable: true
 
+    signal menuRequested()
+
+    headerContent: [
+        IconButton {
+            anchors.verticalCenter: parent.verticalCenter
+            icon: "power"
+            onClicked: root.menuRequested()
+        }
+    ]
+
     RowLayout {
         anchors.fill: parent
         spacing: 8
