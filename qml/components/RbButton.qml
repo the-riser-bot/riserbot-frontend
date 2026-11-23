@@ -70,7 +70,6 @@ Item {
                     text: root.text
                     color: root.fg
                     font.pixelSize: Theme.labelL + 1
-                    font.weight: Font.Medium
                     elide: Text.ElideRight
                 }
             }

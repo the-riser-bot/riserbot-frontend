@@ -1,23 +1,18 @@
 import QtQuick
 import RiserBot
 
-// Panel with a title tag (accent-coloured label at the top left).
+// M3 filled card with a title (titleM, medium weight) at the top left.
 Item {
     id: root
 
     property string title: ""
-    property color tagColor: Theme.accent
+    property color titleColor: Theme.inkSurfaceVariant
+    property color fillColor: Theme.surfaceContainer
+    property int radius: Theme.shapeMd
     // Right-aligned header content (status text, timestamps)
     property alias headerContent: hdr.data
     default property alias content: body.data
     readonly property alias body: body
-
-    Box {
-        anchors.fill: parent
-        fillColor: Theme.panel
-        strokeColor: Theme.line
-        strokeWidth: 2
-    }
 
     // Tap the card background to open its page (inner buttons keep working: they sit above).
     signal clicked()
@@ -25,10 +20,15 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        anchors.margins: 2
-        visible: root.clickable
-        color: Theme.accent
-        opacity: bgTap.pressed ? 0.12 : 0
+        radius: root.radius
+        color: root.fillColor
+
+        Rectangle {   // state layer
+            anchors.fill: parent
+            radius: parent.radius
+            color: Theme.inkSurface
+            opacity: root.clickable && bgTap.pressed ? Theme.statePressed : 0
+        }
     }
     MouseArea {
         id: bgTap
@@ -37,22 +37,16 @@ Item {
         onClicked: root.clicked()
     }
 
-    Box {
+    Text {
         id: tag
         visible: root.title !== ""
-        fillColor: root.tagColor
-        x: 12
+        x: Theme.pad
         y: 9
-        width: tagText.implicitWidth + 28
         height: 22
-
-        Text {
-            id: tagText
-            anchors.centerIn: parent
-            text: root.title
-            color: Theme.accentInk
-            font.pixelSize: Theme.fontSm
-        }
+        verticalAlignment: Text.AlignVCenter
+        text: root.title
+        color: root.titleColor
+        font.pixelSize: Theme.titleM
     }
 
     Row {

@@ -5,7 +5,7 @@ import RiserBot
 Card {
     id: root
     title: qsTr("PC")
-    tagColor: Pc.online ? Theme.accent : Theme.textDim
+    titleColor: Pc.online ? Theme.accent : Theme.textDim
     clickable: true
 
     headerContent: [

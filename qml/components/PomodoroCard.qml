@@ -6,7 +6,7 @@ Card {
     id: root
     title: qsTr("Pomodoro")
     clickable: true
-    tagColor: onBreak ? Theme.cyan : Theme.accent
+    titleColor: onBreak ? Theme.cyan : Theme.accent
 
     readonly property bool onBreak: Pomodoro.state === Pomodoro.ShortBreak
                                     || Pomodoro.state === Pomodoro.LongBreak

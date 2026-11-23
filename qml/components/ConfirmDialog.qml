@@ -45,7 +45,7 @@ Item {
         height: col.implicitHeight + 38 + 24
         anchors.centerIn: parent
         title: qsTr("Confirm")
-        tagColor: Theme.red
+        titleColor: Theme.error
 
         ColumnLayout {
             id: col

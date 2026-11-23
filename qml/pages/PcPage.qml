@@ -29,7 +29,7 @@ Item {
             Layout.fillHeight: true
             Layout.preferredWidth: 2
             title: qsTr("Status")
-            tagColor: Pc.online ? Theme.accent : Theme.textDim
+            titleColor: Pc.online ? Theme.accent : Theme.textDim
 
             headerContent: [
                 Text {
