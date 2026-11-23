@@ -41,7 +41,7 @@ function Invoke-Shot([string]$Name, [string[]]$AppArgs) {
 }
 
 $langs = if ($Quick) { @('zh_TW') } else { @('zh_TW', 'en') }
-$pages = if ($Quick) { @(3, 6) } else { 0..6 }
+$pages = if ($Quick) { @(3, 6) } else { 0..7 }
 foreach ($mode in 'dark', 'light') {
     foreach ($lang in $langs) {
         foreach ($pg in $pages) {

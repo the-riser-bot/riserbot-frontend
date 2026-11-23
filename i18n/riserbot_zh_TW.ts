@@ -4,27 +4,27 @@
 <context>
     <name>AppsPage</name>
     <message>
-        <location filename="../qml/pages/AppsPage.qml" line="14"/>
+        <location filename="../qml/pages/AppsPage.qml" line="16"/>
         <source>Quick launch</source>
         <translation>快速開啟</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppsPage.qml" line="19"/>
+        <location filename="../qml/pages/AppsPage.qml" line="26"/>
         <source>Opens on your PC</source>
         <translation>在電腦上開啟</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppsPage.qml" line="19"/>
+        <location filename="../qml/pages/AppsPage.qml" line="26"/>
         <source>PC is off</source>
         <translation>電腦已關機</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppsPage.qml" line="98"/>
+        <location filename="../qml/pages/AppsPage.qml" line="75"/>
         <source>No shortcuts yet</source>
         <translation>尚未加入捷徑</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppsPage.qml" line="104"/>
+        <location filename="../qml/pages/AppsPage.qml" line="81"/>
         <source>Add apps in the RiserBot desktop app.</source>
         <translation>請在 RiserBot 桌面端加入應用程式。</translation>
     </message>
@@ -32,27 +32,32 @@
 <context>
     <name>CalendarPage</name>
     <message>
-        <location filename="../qml/pages/CalendarPage.qml" line="11"/>
+        <location filename="../qml/pages/CalendarPage.qml" line="10"/>
+        <source>Calendar</source>
+        <translation>日曆</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/CalendarPage.qml" line="18"/>
         <source>Next 7 days</source>
         <translation>未來 7 天</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CalendarPage.qml" line="43"/>
+        <location filename="../qml/pages/CalendarPage.qml" line="50"/>
         <source>Today</source>
         <translation>今天</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CalendarPage.qml" line="44"/>
+        <location filename="../qml/pages/CalendarPage.qml" line="51"/>
         <source>Tomorrow</source>
         <translation>明天</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CalendarPage.qml" line="85"/>
+        <location filename="../qml/pages/CalendarPage.qml" line="92"/>
         <source>All day</source>
         <translation>全天</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CalendarPage.qml" line="114"/>
+        <location filename="../qml/pages/CalendarPage.qml" line="121"/>
         <source>No upcoming events</source>
         <translation>沒有即將到來的行程</translation>
     </message>
@@ -78,7 +83,7 @@
         <translation>快速啟動</translation>
     </message>
     <message>
-        <location filename="../qml/components/LaunchCard.qml" line="70"/>
+        <location filename="../qml/components/LaunchCard.qml" line="80"/>
         <source>No shortcuts yet</source>
         <translation>尚無捷徑</translation>
     </message>
@@ -86,62 +91,62 @@
 <context>
     <name>Main</name>
     <message>
-        <location filename="../qml/Main.qml" line="187"/>
+        <location filename="../qml/Main.qml" line="179"/>
         <source>Home</source>
         <translation>首頁</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="185"/>
+        <location filename="../qml/Main.qml" line="177"/>
         <source>Weather</source>
         <translation>天氣</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="188"/>
+        <location filename="../qml/Main.qml" line="180"/>
         <source>PC</source>
         <translation>電腦</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="186"/>
+        <location filename="../qml/Main.qml" line="178"/>
         <source>Apps</source>
         <translation>應用程式</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="184"/>
+        <location filename="../qml/Main.qml" line="176"/>
         <source>Calendar</source>
         <translation>日曆</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="189"/>
+        <location filename="../qml/Main.qml" line="181"/>
         <source>Modules</source>
         <translation>模組</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="190"/>
+        <location filename="../qml/Main.qml" line="182"/>
         <source>Settings</source>
         <translation>設定</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="226"/>
+        <location filename="../qml/Main.qml" line="232"/>
         <source>Update interval</source>
         <translation>更新間隔</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="226"/>
+        <location filename="../qml/Main.qml" line="232"/>
         <source>min</source>
         <translation>分鐘</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="228"/>
+        <location filename="../qml/Main.qml" line="234"/>
         <source>Shut down PC?</source>
         <translation>將電腦關機？</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="228"/>
+        <location filename="../qml/Main.qml" line="234"/>
         <source>Unsaved work on the PC may be lost.</source>
         <translation>電腦上未儲存的工作可能會遺失。</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="228"/>
+        <location filename="../qml/Main.qml" line="234"/>
         <source>Shut down</source>
         <translation>關機</translation>
     </message>
@@ -226,6 +231,34 @@
         <location filename="../qml/components/NetSpeed.qml" line="19"/>
         <source>%1 MB/s</source>
         <translation>%1 MB/s</translation>
+    </message>
+</context>
+<context>
+    <name>OthersPage</name>
+    <message>
+        <location filename="../qml/pages/OthersPage.qml" line="11"/>
+        <source>Weather</source>
+        <translation>天氣</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/OthersPage.qml" line="12"/>
+        <source>Calendar</source>
+        <translation>日曆</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/OthersPage.qml" line="13"/>
+        <source>Settings</source>
+        <translation>設定</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/OthersPage.qml" line="14"/>
+        <source>Pomodoro</source>
+        <translation>番茄鐘</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/OthersPage.qml" line="22"/>
+        <source>Others</source>
+        <translation>其他</translation>
     </message>
 </context>
 <context>
@@ -489,7 +522,7 @@
     </message>
     <message>
         <location filename="../qml/components/QuickMenu.qml" line="33"/>
-        <location filename="../qml/components/QuickMenu.qml" line="65"/>
+        <location filename="../qml/components/QuickMenu.qml" line="49"/>
         <source>Shut down</source>
         <translation>關機</translation>
     </message>
@@ -500,7 +533,7 @@
     </message>
     <message>
         <location filename="../qml/components/QuickMenu.qml" line="35"/>
-        <location filename="../qml/components/QuickMenu.qml" line="66"/>
+        <location filename="../qml/components/QuickMenu.qml" line="50"/>
         <source>Restart</source>
         <translation>重新啟動</translation>
     </message>
@@ -511,17 +544,17 @@
     </message>
     <message>
         <location filename="../qml/components/QuickMenu.qml" line="37"/>
-        <location filename="../qml/components/QuickMenu.qml" line="67"/>
+        <location filename="../qml/components/QuickMenu.qml" line="51"/>
         <source>Log out</source>
         <translation>登出</translation>
     </message>
     <message>
-        <location filename="../qml/components/QuickMenu.qml" line="64"/>
+        <location filename="../qml/components/QuickMenu.qml" line="48"/>
         <source>Power on</source>
         <translation>開機</translation>
     </message>
     <message>
-        <location filename="../qml/components/QuickMenu.qml" line="68"/>
+        <location filename="../qml/components/QuickMenu.qml" line="52"/>
         <source>Lock</source>
         <translation>鎖定</translation>
     </message>
@@ -763,68 +796,66 @@
     </message>
     <message>
         <location filename="../qml/settings/SettingsList.qml" line="19"/>
-        <source>Pomodoro</source>
-        <translation>番茄鐘</translation>
-    </message>
-    <message>
-        <location filename="../qml/settings/SettingsList.qml" line="20"/>
-        <source>min</source>
-        <translation>分鐘</translation>
-    </message>
-    <message>
-        <location filename="../qml/settings/SettingsList.qml" line="21"/>
         <source>PC</source>
         <translation>電腦</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsList.qml" line="22"/>
+        <location filename="../qml/settings/SettingsList.qml" line="20"/>
         <source>Confirm power actions</source>
         <translation>確認電源操作</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsList.qml" line="22"/>
+        <location filename="../qml/settings/SettingsList.qml" line="20"/>
         <source>No confirmation for power actions</source>
         <translation>電源操作不需確認</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsList.qml" line="23"/>
+        <location filename="../qml/settings/SettingsList.qml" line="21"/>
         <source>Appearance</source>
         <translation>外觀</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsList.qml" line="24"/>
+        <location filename="../qml/settings/SettingsList.qml" line="22"/>
         <source>Light</source>
         <translation>亮色</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsList.qml" line="24"/>
+        <location filename="../qml/settings/SettingsList.qml" line="22"/>
         <source>Auto (night hours)</source>
         <translation>自動（夜間時段）</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsList.qml" line="24"/>
+        <location filename="../qml/settings/SettingsList.qml" line="22"/>
         <source>Dark</source>
         <translation>暗色</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsList.qml" line="25"/>
+        <location filename="../qml/settings/SettingsList.qml" line="23"/>
         <source>Accent: %1</source>
         <translation>主題色：%1</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsList.qml" line="26"/>
+        <location filename="../qml/settings/SettingsList.qml" line="24"/>
         <source>System</source>
         <translation>系統</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsList.qml" line="27"/>
+        <location filename="../qml/settings/SettingsList.qml" line="25"/>
         <source>Backlight %1%</source>
         <translation>背光 %1%</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsList.qml" line="28"/>
+        <location filename="../qml/settings/SettingsList.qml" line="26"/>
         <source>About</source>
         <translation>關於</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsPage</name>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="17"/>
+        <source>Settings</source>
+        <translation>設定</translation>
     </message>
 </context>
 <context>
@@ -1215,17 +1246,17 @@
         <translation>離線 · 更新於 %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/WeatherCard.qml" line="77"/>
+        <location filename="../qml/components/WeatherCard.qml" line="67"/>
         <source>High %1 · Low %2</source>
         <translation>最高 %1 · 最低 %2</translation>
     </message>
     <message>
-        <location filename="../qml/components/WeatherCard.qml" line="85"/>
+        <location filename="../qml/components/WeatherCard.qml" line="75"/>
         <source>Feels like %1 · Humidity %2%</source>
         <translation>體感 %1 · 濕度 %2%</translation>
     </message>
     <message>
-        <location filename="../qml/components/WeatherCard.qml" line="101"/>
+        <location filename="../qml/components/WeatherCard.qml" line="91"/>
         <source>Refresh</source>
         <translation>重新整理</translation>
     </message>
@@ -1234,56 +1265,61 @@
     <name>WeatherPage</name>
     <message>
         <location filename="../qml/pages/WeatherPage.qml" line="11"/>
+        <source>Weather</source>
+        <translation>天氣</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/WeatherPage.qml" line="16"/>
         <source>Clear</source>
         <translation>晴</translation>
     </message>
     <message>
-        <location filename="../qml/pages/WeatherPage.qml" line="12"/>
+        <location filename="../qml/pages/WeatherPage.qml" line="17"/>
         <source>Partly cloudy</source>
         <translation>多雲時晴</translation>
     </message>
     <message>
-        <location filename="../qml/pages/WeatherPage.qml" line="13"/>
+        <location filename="../qml/pages/WeatherPage.qml" line="18"/>
         <source>Cloudy</source>
         <translation>多雲</translation>
     </message>
     <message>
-        <location filename="../qml/pages/WeatherPage.qml" line="14"/>
+        <location filename="../qml/pages/WeatherPage.qml" line="19"/>
         <source>Rain</source>
         <translation>雨</translation>
     </message>
     <message>
-        <location filename="../qml/pages/WeatherPage.qml" line="15"/>
+        <location filename="../qml/pages/WeatherPage.qml" line="20"/>
         <source>Thunderstorm</source>
         <translation>雷雨</translation>
     </message>
     <message>
-        <location filename="../qml/pages/WeatherPage.qml" line="16"/>
+        <location filename="../qml/pages/WeatherPage.qml" line="21"/>
         <source>Snow</source>
         <translation>雪</translation>
     </message>
     <message>
-        <location filename="../qml/pages/WeatherPage.qml" line="17"/>
+        <location filename="../qml/pages/WeatherPage.qml" line="22"/>
         <source>Fog</source>
         <translation>霧</translation>
     </message>
     <message>
-        <location filename="../qml/pages/WeatherPage.qml" line="40"/>
+        <location filename="../qml/pages/WeatherPage.qml" line="45"/>
         <source>Next 5 days</source>
         <translation>未來 5 天</translation>
     </message>
     <message>
-        <location filename="../qml/pages/WeatherPage.qml" line="49"/>
+        <location filename="../qml/pages/WeatherPage.qml" line="54"/>
         <source>Offline · updated %1</source>
         <translation>離線 · 更新於 %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/WeatherPage.qml" line="50"/>
+        <location filename="../qml/pages/WeatherPage.qml" line="55"/>
         <source>Updated %1</source>
         <translation>更新於 %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/WeatherPage.qml" line="140"/>
+        <location filename="../qml/pages/WeatherPage.qml" line="145"/>
         <source>No forecast data</source>
         <translation>沒有預報資料</translation>
     </message>

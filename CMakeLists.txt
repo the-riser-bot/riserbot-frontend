@@ -28,6 +28,7 @@ qt_add_qml_module(riserbot-ui
         qml/components/Box.qml
         qml/components/Icon.qml
         qml/components/IconButton.qml
+        qml/components/TileButton.qml
         qml/components/AppScreen.qml
         qml/components/ScreenStack.qml
         qml/components/IconGlyphs.js
@@ -58,6 +59,7 @@ qt_add_qml_module(riserbot-ui
         qml/pages/WeatherPage.qml
         qml/pages/PcPage.qml
         qml/pages/AppsPage.qml
+        qml/pages/OthersPage.qml
         qml/pages/CalendarPage.qml
         qml/pages/ModulesPage.qml
         qml/pages/SettingsPage.qml

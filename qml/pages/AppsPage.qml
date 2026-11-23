@@ -42,50 +42,20 @@ Item {
             cellWidth: Math.floor(width / columns)
             cellHeight: 104
 
-            delegate: Item {
+            delegate: TileButton {
                 id: cell
                 required property var modelData
                 property bool flash: false
 
                 width: grid.cellWidth
                 height: grid.cellHeight
-
-                Box {
-                    anchors.fill: parent
-                    anchors.margins: 5
-                    radius: Theme.shapeLg
-                    fillColor: cell.flash ? Theme.primary : (ma.pressed ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh)
-                }
-
-                Column {
-                    anchors.centerIn: parent
-                    width: parent.width - 20
-                    spacing: 8
-
-                    Icon {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        name: cell.modelData.icon
-                        size: 36
-                        color: cell.flash ? Theme.inkPrimary : Theme.primary
-                    }
-                    Text {
-                        width: parent.width
-                        text: cell.modelData.name
-                        color: cell.flash ? Theme.inkPrimary : Theme.inkSurface
-                        font.pixelSize: Theme.bodyM
-                        horizontalAlignment: Text.AlignHCenter
-                        elide: Text.ElideRight
-                    }
-                }
-
-                MouseArea {
-                    id: ma
-                    anchors.fill: parent
-                    onClicked: {
-                        Launcher.launch(cell.modelData.id)
-                        cell.flash = true
-                        flashTimer.restart()
-                    }
+                icon: modelData.icon
+                label: modelData.name
+                highlighted: flash
+                onClicked: {
+                    Launcher.launch(modelData.id)
+                    flash = true
+                    flashTimer.restart()
                 }
 
                 Timer {

@@ -86,6 +86,7 @@ Window {
                 picker: picker
                 startSection: win.startSection
             }
+            OthersPage { onOpenScreen: name => screens.open(name, {}) }   // temporary 8th page (Task 4 moves it)
         }
 
         // ---- status bar (Android style): clock + date on the left, Wi-Fi + PC on the right ----
