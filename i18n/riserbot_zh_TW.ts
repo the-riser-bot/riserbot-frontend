@@ -19,12 +19,12 @@
         <translation>電腦已關機</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppsPage.qml" line="99"/>
+        <location filename="../qml/pages/AppsPage.qml" line="98"/>
         <source>No shortcuts yet</source>
         <translation>尚未加入捷徑</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppsPage.qml" line="105"/>
+        <location filename="../qml/pages/AppsPage.qml" line="104"/>
         <source>Add apps in the RiserBot desktop app.</source>
         <translation>請在 RiserBot 桌面端加入應用程式。</translation>
     </message>
@@ -37,22 +37,22 @@
         <translation>未來 7 天</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CalendarPage.qml" line="44"/>
+        <location filename="../qml/pages/CalendarPage.qml" line="43"/>
         <source>Today</source>
         <translation>今天</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CalendarPage.qml" line="45"/>
+        <location filename="../qml/pages/CalendarPage.qml" line="44"/>
         <source>Tomorrow</source>
         <translation>明天</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CalendarPage.qml" line="86"/>
+        <location filename="../qml/pages/CalendarPage.qml" line="85"/>
         <source>All day</source>
         <translation>全天</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CalendarPage.qml" line="115"/>
+        <location filename="../qml/pages/CalendarPage.qml" line="114"/>
         <source>No upcoming events</source>
         <translation>沒有即將到來的行程</translation>
     </message>
@@ -61,12 +61,11 @@
     <name>ConfirmDialog</name>
     <message>
         <location filename="../qml/components/ConfirmDialog.qml" line="11"/>
-        <location filename="../qml/components/ConfirmDialog.qml" line="47"/>
         <source>Confirm</source>
         <translation>確認</translation>
     </message>
     <message>
-        <location filename="../qml/components/ConfirmDialog.qml" line="79"/>
+        <location filename="../qml/components/ConfirmDialog.qml" line="51"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
@@ -79,7 +78,7 @@
         <translation>快速啟動</translation>
     </message>
     <message>
-        <location filename="../qml/components/LaunchCard.qml" line="71"/>
+        <location filename="../qml/components/LaunchCard.qml" line="70"/>
         <source>No shortcuts yet</source>
         <translation>尚無捷徑</translation>
     </message>
@@ -150,32 +149,32 @@
 <context>
     <name>ModuleDialog</name>
     <message>
-        <location filename="../qml/components/ModuleDialog.qml" line="48"/>
+        <location filename="../qml/components/ModuleDialog.qml" line="40"/>
         <source>Left module</source>
         <translation>左側模組</translation>
     </message>
     <message>
-        <location filename="../qml/components/ModuleDialog.qml" line="48"/>
+        <location filename="../qml/components/ModuleDialog.qml" line="40"/>
         <source>Right module</source>
         <translation>右側模組</translation>
     </message>
     <message>
-        <location filename="../qml/components/ModuleDialog.qml" line="86"/>
+        <location filename="../qml/components/ModuleDialog.qml" line="71"/>
         <source>Firmware v%1</source>
         <translation>韌體 v%1</translation>
     </message>
     <message>
-        <location filename="../qml/components/ModuleDialog.qml" line="110"/>
+        <location filename="../qml/components/ModuleDialog.qml" line="96"/>
         <source>Updating… %1%</source>
         <translation>更新中… %1%</translation>
     </message>
     <message>
-        <location filename="../qml/components/ModuleDialog.qml" line="124"/>
+        <location filename="../qml/components/ModuleDialog.qml" line="110"/>
         <source>Close</source>
         <translation>關閉</translation>
     </message>
     <message>
-        <location filename="../qml/components/ModuleDialog.qml" line="133"/>
+        <location filename="../qml/components/ModuleDialog.qml" line="117"/>
         <source>Update firmware</source>
         <translation>更新韌體</translation>
     </message>
@@ -195,12 +194,12 @@
         </translation>
     </message>
     <message>
-        <location filename="../qml/pages/ModulesPage.qml" line="60"/>
+        <location filename="../qml/pages/ModulesPage.qml" line="61"/>
         <source>Left module</source>
         <translation>左側模組</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ModulesPage.qml" line="60"/>
+        <location filename="../qml/pages/ModulesPage.qml" line="61"/>
         <source>Right module</source>
         <translation>右側模組</translation>
     </message>
@@ -477,57 +476,52 @@
 <context>
     <name>QuickMenu</name>
     <message>
-        <location filename="../qml/components/QuickMenu.qml" line="31"/>
+        <location filename="../qml/components/QuickMenu.qml" line="32"/>
         <source>Shut down PC?</source>
         <translation>將電腦關機？</translation>
     </message>
     <message>
-        <location filename="../qml/components/QuickMenu.qml" line="31"/>
-        <location filename="../qml/components/QuickMenu.qml" line="33"/>
-        <location filename="../qml/components/QuickMenu.qml" line="35"/>
+        <location filename="../qml/components/QuickMenu.qml" line="32"/>
+        <location filename="../qml/components/QuickMenu.qml" line="34"/>
+        <location filename="../qml/components/QuickMenu.qml" line="36"/>
         <source>Unsaved work on the PC may be lost.</source>
         <translation>電腦上未儲存的工作可能會遺失。</translation>
     </message>
     <message>
-        <location filename="../qml/components/QuickMenu.qml" line="32"/>
-        <location filename="../qml/components/QuickMenu.qml" line="57"/>
+        <location filename="../qml/components/QuickMenu.qml" line="33"/>
+        <location filename="../qml/components/QuickMenu.qml" line="65"/>
         <source>Shut down</source>
         <translation>關機</translation>
     </message>
     <message>
-        <location filename="../qml/components/QuickMenu.qml" line="33"/>
+        <location filename="../qml/components/QuickMenu.qml" line="34"/>
         <source>Restart PC?</source>
         <translation>重新啟動電腦？</translation>
     </message>
     <message>
-        <location filename="../qml/components/QuickMenu.qml" line="34"/>
-        <location filename="../qml/components/QuickMenu.qml" line="58"/>
+        <location filename="../qml/components/QuickMenu.qml" line="35"/>
+        <location filename="../qml/components/QuickMenu.qml" line="66"/>
         <source>Restart</source>
         <translation>重新啟動</translation>
     </message>
     <message>
-        <location filename="../qml/components/QuickMenu.qml" line="35"/>
+        <location filename="../qml/components/QuickMenu.qml" line="36"/>
         <source>Log out of PC?</source>
         <translation>登出電腦？</translation>
     </message>
     <message>
-        <location filename="../qml/components/QuickMenu.qml" line="36"/>
-        <location filename="../qml/components/QuickMenu.qml" line="59"/>
+        <location filename="../qml/components/QuickMenu.qml" line="37"/>
+        <location filename="../qml/components/QuickMenu.qml" line="67"/>
         <source>Log out</source>
         <translation>登出</translation>
     </message>
     <message>
-        <location filename="../qml/components/QuickMenu.qml" line="48"/>
-        <source>Quick actions</source>
-        <translation>快捷操作</translation>
-    </message>
-    <message>
-        <location filename="../qml/components/QuickMenu.qml" line="56"/>
+        <location filename="../qml/components/QuickMenu.qml" line="64"/>
         <source>Power on</source>
         <translation>開機</translation>
     </message>
     <message>
-        <location filename="../qml/components/QuickMenu.qml" line="60"/>
+        <location filename="../qml/components/QuickMenu.qml" line="68"/>
         <source>Lock</source>
         <translation>鎖定</translation>
     </message>
@@ -540,22 +534,22 @@
         <translation>%1 分鐘後</translation>
     </message>
     <message>
-        <location filename="../qml/components/ReminderPopup.qml" line="42"/>
+        <location filename="../qml/components/ReminderPopup.qml" line="33"/>
         <source>Calendar reminder</source>
         <translation>日曆提醒</translation>
     </message>
     <message>
-        <location filename="../qml/components/ReminderPopup.qml" line="76"/>
+        <location filename="../qml/components/ReminderPopup.qml" line="65"/>
         <source>All day</source>
         <translation>全天</translation>
     </message>
     <message>
-        <location filename="../qml/components/ReminderPopup.qml" line="99"/>
+        <location filename="../qml/components/ReminderPopup.qml" line="91"/>
         <source>Dismiss</source>
         <translation>略過</translation>
     </message>
     <message>
-        <location filename="../qml/components/ReminderPopup.qml" line="107"/>
+        <location filename="../qml/components/ReminderPopup.qml" line="97"/>
         <source>Open calendar</source>
         <translation>開啟日曆</translation>
     </message>
@@ -568,42 +562,42 @@
         <translation>關於</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsAbout.qml" line="35"/>
+        <location filename="../qml/settings/SettingsAbout.qml" line="25"/>
         <source>Software</source>
         <translation>軟體</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsAbout.qml" line="36"/>
+        <location filename="../qml/settings/SettingsAbout.qml" line="26"/>
         <source>Version</source>
         <translation>版本</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsAbout.qml" line="37"/>
+        <location filename="../qml/settings/SettingsAbout.qml" line="27"/>
         <source>Build date</source>
         <translation>建置日期</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsAbout.qml" line="39"/>
+        <location filename="../qml/settings/SettingsAbout.qml" line="29"/>
         <source>Backend</source>
         <translation>後端</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsAbout.qml" line="41"/>
+        <location filename="../qml/settings/SettingsAbout.qml" line="31"/>
         <source>Device</source>
         <translation>裝置</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsAbout.qml" line="42"/>
+        <location filename="../qml/settings/SettingsAbout.qml" line="32"/>
         <source>Model</source>
         <translation>型號</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsAbout.qml" line="43"/>
+        <location filename="../qml/settings/SettingsAbout.qml" line="33"/>
         <source>Host name</source>
         <translation>主機名稱</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsAbout.qml" line="44"/>
+        <location filename="../qml/settings/SettingsAbout.qml" line="34"/>
         <source>Operating system</source>
         <translation>作業系統</translation>
     </message>
