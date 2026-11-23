@@ -26,7 +26,6 @@ qt_add_qml_module(riserbot-ui
         qml/theme/Palette.js
         # building blocks
         qml/components/Box.qml
-        qml/components/Stripes.qml
         qml/components/Icon.qml
         qml/components/IconGlyphs.js
         qml/components/NetSpeed.qml
@@ -39,6 +38,7 @@ qt_add_qml_module(riserbot-ui
         qml/components/NavRail.qml
         qml/components/LoopPages.qml
         qml/components/WeatherIcon.qml
+        qml/components/DialogSurface.qml
         qml/components/ConfirmDialog.qml
         qml/components/ModuleDialog.qml
         qml/components/PickerDialog.qml

@@ -2,6 +2,7 @@ import QtQuick
 import RiserBot
 
 // Dropdown from the top-bar menu button: power on, shut down, restart, log out, lock.
+// M3 menu: 48 px rows, leading icon, state layer on press.
 Item {
     id: root
 
@@ -10,7 +11,7 @@ Item {
 
     visible: opacity > 0
     opacity: 0
-    Behavior on opacity { NumberAnimation { duration: 110 } }
+    Behavior on opacity { NumberAnimation { duration: Theme.durShort } }
 
     function open() { opacity = 1 }
     function close() { opacity = 0 }
@@ -40,15 +41,22 @@ Item {
     // click outside closes
     MouseArea { anchors.fill: parent; onClicked: root.close() }
 
-    Card {
+    Rectangle {
         x: 10
         y: Theme.statusBarH + 4
         width: 252
-        height: col.implicitHeight + 38 + 14
-        title: qsTr("Quick actions")
+        height: col.implicitHeight + 16
+        radius: Theme.shapeMd
+        color: Theme.surfaceContainerHigh
+        border.width: 1
+        border.color: Theme.outlineVariant
+
+        MouseArea { anchors.fill: parent }   // keep taps on the menu from closing it
 
         Column {
             id: col
+            x: 0
+            y: 8
             width: parent.width
 
             Repeater {
@@ -66,39 +74,32 @@ Item {
                     readonly property bool usable: modelData.id === "wake" ? (!Pc.online && !Pc.waking) : Pc.online
 
                     width: col.width
-                    height: 44
-                    opacity: usable ? 1 : 0.35
+                    height: 48
+                    opacity: usable ? 1 : Theme.stateDisabled
 
-                    Rectangle {
+                    Rectangle {   // state layer
                         anchors.fill: parent
-                        anchors.bottomMargin: 1
-                        color: Theme.panelHi
-                        opacity: ma.pressed ? 1 : 0
+                        color: Theme.inkSurface
+                        opacity: ma.pressed ? Theme.statePressed : 0
                     }
                     Icon {
                         id: ic
-                        x: 8
+                        x: 16
                         anchors.verticalCenter: parent.verticalCenter
                         name: row.modelData.icon
                         size: 22
-                        color: row.modelData.danger ? Theme.red : Theme.accent
+                        color: row.modelData.danger ? Theme.error : Theme.inkSurfaceVariant
                     }
                     Text {
                         anchors.left: ic.right
                         anchors.leftMargin: 14
                         anchors.right: parent.right
+                        anchors.rightMargin: 16
                         anchors.verticalCenter: parent.verticalCenter
                         text: row.modelData.label
-                        color: row.modelData.danger ? Theme.red : Theme.text
-                        font.pixelSize: Theme.fontMd
+                        color: row.modelData.danger ? Theme.error : Theme.inkSurface
+                        font.pixelSize: Theme.bodyL
                         elide: Text.ElideRight
-                    }
-                    Rectangle {
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.bottom: parent.bottom
-                        height: 1
-                        color: Theme.line
                     }
                     MouseArea {
                         id: ma

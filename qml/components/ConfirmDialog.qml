@@ -13,7 +13,7 @@ Item {
 
     visible: opacity > 0
     opacity: 0
-    Behavior on opacity { NumberAnimation { duration: 110 } }
+    Behavior on opacity { NumberAnimation { duration: Theme.durShort } }
 
     function ask(title, message, confirmText, onYes) {
         root.title = title
@@ -27,68 +27,37 @@ Item {
         root._onYes = null
     }
 
-    Rectangle {
+    DialogSurface {
         anchors.fill: parent
-        color: "#000000"
-        opacity: 0.72
-        MouseArea { anchors.fill: parent }   // swallow touches
-    }
-    Stripes {
-        anchors.fill: parent
-        color: Theme.red
-        opacity: 0.05
-        step: 14
-    }
+        surfaceWidth: 460
+        title: root.title
+        onDismissed: root.close()
 
-    Card {
-        width: 460
-        height: col.implicitHeight + 38 + 24
-        anchors.centerIn: parent
-        title: qsTr("Confirm")
-        titleColor: Theme.error
-
-        ColumnLayout {
-            id: col
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
+        Text {
+            Layout.fillWidth: true
+            text: root.message
+            color: Theme.inkSurfaceVariant
+            font.pixelSize: Theme.bodyL
+            wrapMode: Text.WordWrap
+        }
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.topMargin: 8
             spacing: 8
 
-            Text {
-                text: root.title
-                color: Theme.text
-                font.pixelSize: Theme.fontLg - 2
-                Layout.fillWidth: true
-                elide: Text.ElideRight
+            Item { Layout.fillWidth: true }
+            RbButton {
+                kind: "text"
+                text: qsTr("Cancel")
+                onClicked: root.close()
             }
-            Text {
-                text: root.message
-                color: Theme.textDim
-                font.pixelSize: Theme.fontMd - 2
-                wrapMode: Text.WordWrap
-                Layout.fillWidth: true
-            }
-            RowLayout {
-                Layout.fillWidth: true
-                Layout.topMargin: 8
-                spacing: 10
-
-                RbButton {
-                    Layout.fillWidth: true
-                    Layout.preferredWidth: 1
-                    text: qsTr("Cancel")
-                    onClicked: root.close()
-                }
-                RbButton {
-                    Layout.fillWidth: true
-                    Layout.preferredWidth: 1
-                    kind: "danger"
-                    text: root.confirmText
-                    onClicked: {
-                        const f = root._onYes
-                        root.close()
-                        if (f) f()
-                    }
+            RbButton {
+                kind: "danger"
+                text: root.confirmText
+                onClicked: {
+                    const f = root._onYes
+                    root.close()
+                    if (f) f()
                 }
             }
         }

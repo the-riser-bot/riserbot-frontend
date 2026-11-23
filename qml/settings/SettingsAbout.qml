@@ -20,16 +20,6 @@ SettingsDetail {
             color: Theme.accent
             font.pixelSize: 38
         }
-        Stripes {
-            anchors.left: brand.right
-            anchors.leftMargin: 16
-            anchors.right: parent.right
-            anchors.rightMargin: 14
-            anchors.verticalCenter: parent.verticalCenter
-            height: 26
-            color: Theme.line
-            step: 8
-        }
     }
 
     SettingHeader { width: parent.width; text: qsTr("Software") }

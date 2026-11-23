@@ -14,7 +14,7 @@ Item {
 
     visible: opacity > 0
     opacity: 0
-    Behavior on opacity { NumberAnimation { duration: 110 } }
+    Behavior on opacity { NumberAnimation { duration: Theme.durShort } }
 
     function pick(title, options, current, cb) {
         root.title = title
@@ -29,22 +29,16 @@ Item {
         root._cb = null
     }
 
-    Rectangle {
+    DialogSurface {
         anchors.fill: parent
-        color: "#000000"
-        opacity: 0.72
-        MouseArea { anchors.fill: parent; onClicked: root.close() }
-    }
-
-    Card {
-        width: 420
-        height: Math.min(root.options.length * 46, 230) + 38 + 18
-        anchors.centerIn: parent
+        surfaceWidth: 420
         title: root.title
+        onDismissed: root.close()
 
         ListView {
             id: list
-            anchors.fill: parent
+            Layout.fillWidth: true
+            Layout.preferredHeight: Math.min(root.options.length * 48, 240)
             clip: true
             model: root.options
             interactive: contentHeight > height
@@ -55,38 +49,43 @@ Item {
                 readonly property bool selected: modelData.value === root.current
 
                 width: list.width
-                height: 46
+                height: 48
 
-                Rectangle {
+                Rectangle {   // state layer
                     anchors.fill: parent
-                    anchors.bottomMargin: 2
-                    color: row.selected ? Qt.alpha(Theme.accent, 0.14) : (ma.pressed ? Theme.panelHi : "transparent")
+                    radius: Theme.shapeMd
+                    color: Theme.inkSurface
+                    opacity: ma.pressed ? Theme.statePressed : 0
                 }
-                Rectangle {
-                    visible: row.selected
-                    width: 4
-                    height: parent.height - 2
-                    color: Theme.accent
+                Rectangle {   // radio
+                    id: radio
+                    x: 8
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 20
+                    height: 20
+                    radius: 10
+                    color: "transparent"
+                    border.width: 2
+                    border.color: row.selected ? Theme.primary : Theme.inkSurfaceVariant
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: 10
+                        height: 10
+                        radius: 5
+                        color: Theme.primary
+                        visible: row.selected
+                    }
                 }
                 Text {
-                    anchors.left: parent.left
+                    anchors.left: radio.right
                     anchors.leftMargin: 16
-                    anchors.right: tick.left
+                    anchors.right: parent.right
+                    anchors.rightMargin: 8
                     anchors.verticalCenter: parent.verticalCenter
                     text: row.modelData.label
-                    color: row.selected ? Theme.accent : Theme.text
-                    font.pixelSize: Theme.fontMd
+                    color: Theme.inkSurface
+                    font.pixelSize: Theme.bodyL
                     elide: Text.ElideRight
-                }
-                Icon {
-                    id: tick
-                    visible: row.selected
-                    anchors.right: parent.right
-                    anchors.rightMargin: 12
-                    anchors.verticalCenter: parent.verticalCenter
-                    name: "check"
-                    size: 20
-                    color: Theme.accent
                 }
                 MouseArea {
                     id: ma

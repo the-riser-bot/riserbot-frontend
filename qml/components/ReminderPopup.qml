@@ -25,39 +25,28 @@ Item {
 
     visible: opacity > 0
     opacity: due ? 1 : 0
-    Behavior on opacity { NumberAnimation { duration: 140 } }
+    Behavior on opacity { NumberAnimation { duration: Theme.durMedium } }
 
-    Rectangle {
+    DialogSurface {
         anchors.fill: parent
-        color: "#000000"
-        opacity: 0.7
-        MouseArea { anchors.fill: parent }      // modal: swallow touches
-    }
-
-    Card {
-        id: card
-        width: 470
-        height: col.implicitHeight + 38 + 26
-        anchors.centerIn: parent
+        surfaceWidth: 470
         title: qsTr("Calendar reminder")
-        scale: root.due ? 1 : 0.94
-        Behavior on scale { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+        dismissable: false                      // modal: only the buttons close it
+        surfaceScale: root.due ? 1 : 0.94
+        Behavior on surfaceScale { NumberAnimation { duration: Theme.durMedium; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeStandard } }
 
         RowLayout {
-            id: col
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.topMargin: 6
+            Layout.fillWidth: true
             spacing: 16
 
-            Box {
+            Rectangle {
                 Layout.alignment: Qt.AlignTop
                 Layout.preferredWidth: 64
                 Layout.preferredHeight: 64
-                fillColor: Theme.accent
+                radius: Theme.shapeLg
+                color: Theme.primaryContainer
 
-                Icon { anchors.centerIn: parent; name: "bell"; size: 34; color: Theme.accentInk }
+                Icon { anchors.centerIn: parent; name: "bell"; size: 34; color: Theme.inkPrimaryContainer }
             }
 
             ColumnLayout {
@@ -66,8 +55,8 @@ Item {
 
                 Text {
                     text: root.ev.valid === true ? root.ev.title : ""
-                    color: Theme.text
-                    font.pixelSize: Theme.fontLg - 2
+                    color: Theme.inkSurface
+                    font.pixelSize: Theme.titleL
                     elide: Text.ElideRight
                     Layout.fillWidth: true
                 }
@@ -75,41 +64,40 @@ Item {
                     text: root.ev.valid !== true ? ""
                         : root.ev.allDay ? qsTr("All day")
                         : LocaleManager.timeText(root.ev.startMs) + " – " + LocaleManager.timeText(root.ev.endMs)
-                    color: Theme.textDim
-                    font.pixelSize: Theme.fontMd - 2
+                    color: Theme.inkSurfaceVariant
+                    font.pixelSize: Theme.bodyM
                 }
                 Row {
                     spacing: 8
-                    Icon { anchors.verticalCenter: parent.verticalCenter; name: "clock"; size: 20; color: Theme.accent }
+                    Icon { anchors.verticalCenter: parent.verticalCenter; name: "clock"; size: 20; color: Theme.primary }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         text: root.due ? root.countdown() : ""
-                        color: Theme.accent
-                        font.pixelSize: Theme.fontMd + 1
+                        color: Theme.primary
+                        font.pixelSize: Theme.bodyL
                     }
                 }
-                RowLayout {
-                    Layout.fillWidth: true
-                    Layout.topMargin: 10
-                    spacing: 8
+            }
+        }
 
-                    RbButton {
-                        Layout.fillWidth: true
-                        Layout.preferredWidth: 1
-                        text: qsTr("Dismiss")
-                        onClicked: root.dismissedStart = root.ev.startMs
-                    }
-                    RbButton {
-                        Layout.fillWidth: true
-                        Layout.preferredWidth: 1
-                        kind: "primary"
-                        icon: "calendar"
-                        text: qsTr("Open calendar")
-                        onClicked: {
-                            root.dismissedStart = root.ev.startMs
-                            root.openCalendar()
-                        }
-                    }
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.topMargin: 8
+            spacing: 8
+
+            Item { Layout.fillWidth: true }
+            RbButton {
+                kind: "text"
+                text: qsTr("Dismiss")
+                onClicked: root.dismissedStart = root.ev.startMs
+            }
+            RbButton {
+                kind: "primary"
+                icon: "calendar"
+                text: qsTr("Open calendar")
+                onClicked: {
+                    root.dismissedStart = root.ev.startMs
+                    root.openCalendar()
                 }
             }
         }
