@@ -37,8 +37,10 @@ RiserbotClient::RiserbotClient(const QString &serverName, QObject *parent)
     connect(&m_socket, &QLocalSocket::connected, this, &RiserbotClient::onConnected);
     connect(&m_socket, &QLocalSocket::readyRead, this, &RiserbotClient::onReadyRead);
     connect(&m_socket, &QLocalSocket::disconnected, this, &RiserbotClient::onDisconnected);
-    connect(&m_socket, &QLocalSocket::errorOccurred, this, [this] {
-        if (m_socket.state() == QLocalSocket::UnconnectedState)
+    // A failed connect reports its error while the state is still ConnectingState, so don't test for
+    // UnconnectedState here. PeerClosedError on an open link is followed by disconnected(), which reconnects.
+    connect(&m_socket, &QLocalSocket::errorOccurred, this, [this](QLocalSocket::LocalSocketError e) {
+        if (e != QLocalSocket::PeerClosedError && m_socket.state() != QLocalSocket::ConnectedState)
             scheduleReconnect();
     });
 

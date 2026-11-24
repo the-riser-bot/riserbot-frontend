@@ -161,6 +161,20 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(m_server.hasPendingConnections(), 3000);
     }
 
+    // Regression: a refused connect keeps retrying until the server is back (the server went away, e.g. Ctrl+C).
+    void keepsRetryingWhileServerIsDown()
+    {
+        m_server.close();
+        m_client->start();
+        QTest::qWait(1800);   // several failed attempts: 0.5 s, 1 s, ...
+        QVERIFY(m_server.listen(m_name));
+        QTRY_VERIFY_WITH_TIMEOUT(m_server.hasPendingConnections(), 6000);   // single thread: poll through the event loop
+        QVERIFY(accept());
+        QVERIFY(!readLine().isEmpty());   // hello
+        sendLine(R"({"type":"hello.ack","proto":1})");
+        QTRY_VERIFY(m_client->connected());
+    }
+
     void dropsCommandsWhileDisconnected()
     {
         PomodoroViewModel::instance()->start();   // not connected yet
