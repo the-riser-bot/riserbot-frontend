@@ -35,10 +35,26 @@ void loadFonts(QGuiApplication &app)
     loaded.removeDuplicates();
     qInfo().noquote() << "fonts:" << loaded.join(QStringLiteral(", "));
 
-    // Google Sans Flex has no CJK glyphs; Chinese comes from a system Noto Sans TC / CJK TC
-    // (Pi: apt install fonts-noto-cjk), like Android pairs Google Sans with Noto Sans CJK.
-    const QStringList cjk{QStringLiteral("Noto Sans TC"), QStringLiteral("Noto Sans CJK TC"),
-                          QStringLiteral("Microsoft JhengHei UI")};
+    // Google Sans Flex has no CJK glyphs; Chinese comes from a Traditional-Chinese font, like
+    // Android pairs Google Sans with Noto Sans CJK. Preferred names first; fonts dropped into
+    // <exe dir>/fonts are loaded above and found here too. Only families that really exist are
+    // used, and with none we say so (without a CJK font Chinese shows as empty boxes).
+    const QStringList preferred{QStringLiteral("Noto Sans TC"), QStringLiteral("Noto Sans CJK TC"),
+                                QStringLiteral("Microsoft JhengHei UI"), QStringLiteral("WenQuanYi Zen Hei"),
+                                QStringLiteral("WenQuanYi Micro Hei"), QStringLiteral("Droid Sans Fallback"),
+                                QStringLiteral("AR PL UMing TW")};
+    const QStringList installed = QFontDatabase::families();
+    QStringList cjk;
+    for (const QString &family : preferred)
+        if (installed.contains(family))
+            cjk << family;
+    if (cjk.isEmpty())
+        cjk = QFontDatabase::families(QFontDatabase::TraditionalChinese);
+    if (cjk.isEmpty())
+        qWarning() << "no Traditional Chinese font found: Chinese text will not render."
+                      " Pi/Linux: sudo apt install fonts-noto-cjk, or put a Noto Sans TC .ttf in fonts/";
+    else
+        qInfo().noquote() << "CJK fonts:" << cjk.join(QStringLiteral(", "));
     QFont font = app.font();
     font.setFamilies(QStringList{QStringLiteral("Google Sans Flex")} + cjk);
     // Qt lists only the italic named instances of this variable font; pin the slant axis upright
