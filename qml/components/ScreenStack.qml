@@ -110,7 +110,7 @@ Item {
         }
     }
 
-    // Swipe left to go back
+    // Swipe right to go back
     PointHandler {
         id: press
         property bool onBlocker: false
@@ -126,7 +126,8 @@ Item {
                 return
             const dx = centroid.position.x - centroid.pressPosition.x
             const dy = centroid.position.y - centroid.pressPosition.y
-            if (dx <= -80 && Math.abs(dx) > 2 * Math.abs(dy))
+
+            if (dx >= 80 && Math.abs(dx) > 2 * Math.abs(dy))
                 root.back()
         }
     }

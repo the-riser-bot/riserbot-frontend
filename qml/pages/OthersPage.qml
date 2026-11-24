@@ -10,8 +10,8 @@ Item {
     readonly property var entries: [
         { icon: "partly",   label: qsTr("Weather"),  screen: "weather" },
         { icon: "calendar", label: qsTr("Calendar"), screen: "calendar" },
-        { icon: "gear",     label: qsTr("Settings"), screen: "settings" },
-        { icon: "timer",    label: qsTr("Pomodoro"), screen: "pomodoro" }
+        { icon: "timer",    label: qsTr("Pomodoro"), screen: "pomodoro" },
+        { icon: "gear",     label: qsTr("Settings"), screen: "settings" }
     ]
 
     Card {
