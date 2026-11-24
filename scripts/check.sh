@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+# Smoke check for the Pi UI on PC (mock backend): launches the built riserbot-ui over a matrix of
+# pages / themes / languages / accents / dialogs / window sizes, saves screenshots to
+# build/shots/, and fails on any crash or QML warning in the output.
+#   scripts/check.sh            full matrix
+#   scripts/check.sh -q         home + settings, dark/light, zh_TW only
+#   scripts/check.sh -l         also fail on hard-coded colours in qml (outside qml/theme)
+# Build first:  scripts/dev.sh -n        Exit code 0 = pass.
+set -uo pipefail
+. "$(dirname "${BASH_SOURCE[0]}")/_qt.sh"
+quick=0 lint=0
+while getopts "ql" o; do case $o in q) quick=1 ;; l) lint=1 ;; *) exit 2 ;; esac; done
+[[ -x "$exe" ]] || { echo "Not built: $exe  (run scripts/dev.sh -n)" >&2; exit 1; }
+
+shotdir="$src/build/shots"
+rm -rf "$shotdir"; mkdir -p "$shotdir"
+
+bad='TypeError|ReferenceError|is not a type|Binding loop|Cannot assign|unavailable|qrc:/.*(Warning|Error)|font failed|unknown screen'
+failures=()
+count=0
+
+shot() {   # shot <name> <app args...>
+  local name=$1; shift
+  local out="$shotdir/$name.png" code
+  "$exe" --screenshot "$out" "$@" >"$out.log" 2>"$out.err"; code=$?
+  # A debug build can crash at startup now and then; retry a crash (signal) once and note it.
+  if (( code > 128 )); then
+    echo "note: $name crashed (exit $code), retrying once"
+    "$exe" --screenshot "$out" "$@" >"$out.log" 2>"$out.err"; code=$?
+  fi
+  count=$((count + 1))
+  (( code != 0 )) && failures+=("$name: exit code $code")
+  [[ -f "$out" ]] || failures+=("$name: no screenshot")
+  while IFS= read -r line; do
+    failures+=("$name: $line")
+  done < <(cat "$out.log" "$out.err" | grep -E "$bad" || true)
+}
+
+if (( quick )); then langs=(zh_TW); pages=(0 4); else langs=(zh_TW en); pages=(0 1 2 3 4); fi
+for mode in dark light; do
+  for lang in "${langs[@]}"; do
+    for pg in "${pages[@]}"; do
+      shot "p$pg-$mode-$lang" --page "$pg" --theme "$mode" --lang "$lang"
+    done
+  done
+done
+
+if (( ! quick )); then
+  # App screens (opened with --screen)
+  for mode in dark light; do
+    for lang in zh_TW en; do
+      for s in weather calendar settings pomodoro; do
+        shot "screen-$s-$mode-$lang" --screen "$s" --theme "$mode" --lang "$lang"
+      done
+    done
+    shot "screen-weather-$mode-1280x720" --screen weather --theme "$mode" --size 1280x720
+    for sec in 0 1 2 3 4 5; do
+      shot "screen-settings$sec-$mode" --screen settings --section "$sec" --theme "$mode"
+    done
+  done
+  for d in 1 2; do   # picker / confirm over an App screen (they must be drawn above it)
+    shot "screen-settings-dialog$d" --screen settings --section 3 --dialog "$d"
+  done
+  for mode in dark light; do
+    for accent in red orange yellow green blue indigo violet white black; do
+      shot "accent-$accent-$mode" --page 0 --theme "$mode" --accent "$accent" --lang en
+    done
+    for d in 1 2 3 4; do
+      shot "dialog$d-$mode" --page 0 --dialog "$d" --theme "$mode"
+      shot "dialog$d-$mode-1280x720" --page 0 --dialog "$d" --theme "$mode" --size 1280x720
+    done
+    shot "home-$mode-1280x720" --page 0 --theme "$mode" --size 1280x720
+  done
+fi
+
+if (( lint )); then
+  while IFS= read -r f; do
+    n=0
+    while IFS= read -r line; do
+      n=$((n + 1))
+      [[ "$line" =~ //[[:space:]]*allow-lint ]] && continue
+      name=$(basename "$f"); text="${line#"${line%%[![:space:]]*}"}"
+      if [[ "$line" =~ goTo\([[:space:]]*[0-9] || "$line" =~ navigate\([[:space:]]*[0-9] ]]; then
+        failures+=("lint $name:$n: numeric page index: $text")
+      fi
+      if [[ "$line" =~ railW|NavRail ]]; then
+        failures+=("lint $name:$n: leftover nav rail: $text")
+      fi
+      [[ "$line" =~ //[[:space:]]*allow-color ]] && continue
+      if echo "$line" | grep -Eq '#[0-9A-Fa-f]{6,8}\b|Qt\.rgba\('; then
+        failures+=("lint $name:$n: hard-coded colour: $text")
+      fi
+    done < "$f"
+  done < <(find "$src/qml" -name '*.qml' -not -path "$src/qml/theme/*")
+fi
+
+if (( ${#failures[@]} )); then
+  printf 'FAIL %s\n' "${failures[@]}"
+  echo "${#failures[@]} problem(s) in $count run(s)."
+  exit 1
+fi
+echo "ok: $count run(s), screenshots in $shotdir"
