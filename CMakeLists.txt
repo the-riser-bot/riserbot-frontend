@@ -4,7 +4,7 @@ project(riserbot-ui VERSION 0.2 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Quick QuickControls2 LinguistTools)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Quick QuickControls2 Network LinguistTools)
 qt_standard_project_setup(REQUIRES 6.5)
 
 qt_add_executable(riserbot-ui src/main.cpp)
@@ -93,6 +93,8 @@ qt_add_qml_module(riserbot-ui
         src/LocaleManager.cpp
         src/MockBackend.h
         src/MockBackend.cpp
+        src/RiserbotClient.h
+        src/RiserbotClient.cpp
 )
 
 qt_add_translations(riserbot-ui
@@ -106,4 +108,49 @@ add_custom_command(TARGET riserbot-ui POST_BUILD
             ${CMAKE_CURRENT_SOURCE_DIR}/fonts $<TARGET_FILE_DIR:riserbot-ui>/fonts)
 
 target_include_directories(riserbot-ui PRIVATE src)
-target_link_libraries(riserbot-ui PRIVATE Qt6::Quick Qt6::QuickControls2)
+target_link_libraries(riserbot-ui PRIVATE Qt6::Quick Qt6::QuickControls2 Qt6::Network)
+
+# Unit tests (ctest): RiserbotClient against a QLocalServer
+option(RISERBOT_BUILD_TESTS "Build unit tests" OFF)
+if(RISERBOT_BUILD_TESTS)
+    enable_testing()
+    find_package(Qt6 REQUIRED COMPONENTS Test)
+    qt_add_executable(tst_riserbotclient
+        tests/tst_riserbotclient.cpp
+        src/RiserbotClient.cpp
+        src/SettingsViewModel.cpp
+        src/CalendarViewModel.cpp
+        src/ModuleListModel.cpp
+        src/LocaleManager.cpp
+        # header-only ViewModels: listed so AUTOMOC runs on them
+        src/PomodoroViewModel.h
+        src/PcViewModel.h
+        src/LauncherViewModel.h
+        src/WeatherViewModel.h
+        src/NetworkViewModel.h
+    )
+    target_include_directories(tst_riserbotclient PRIVATE src)
+    target_link_libraries(tst_riserbotclient PRIVATE Qt6::Test Qt6::Qml Qt6::Network Qt6::Gui)
+    add_test(NAME tst_riserbotclient COMMAND tst_riserbotclient)
+
+    qt_add_executable(tst_fakeserver
+        tests/tst_fakeserver.cpp
+        tools/fake-riserbotd/FakeServer.cpp
+        tools/fake-riserbotd/FakeServer.h
+    )
+    target_include_directories(tst_fakeserver PRIVATE tools/fake-riserbotd)
+    target_link_libraries(tst_fakeserver PRIVATE Qt6::Test Qt6::Network)
+    add_test(NAME tst_fakeserver COMMAND tst_fakeserver)
+endif()
+
+# Fake riserbotd for trying the UI's --backend socket on a PC (see tools/fake-riserbotd)
+option(RISERBOT_BUILD_FAKE "Build fake-riserbotd" OFF)
+if(RISERBOT_BUILD_FAKE)
+    qt_add_executable(fake-riserbotd
+        tools/fake-riserbotd/main.cpp
+        tools/fake-riserbotd/FakeServer.cpp
+        tools/fake-riserbotd/FakeServer.h
+    )
+    target_include_directories(fake-riserbotd PRIVATE tools/fake-riserbotd)
+    target_link_libraries(fake-riserbotd PRIVATE Qt6::Core Qt6::Network)
+endif()

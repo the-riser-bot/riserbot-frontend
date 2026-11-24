@@ -84,5 +84,5 @@ void ModuleListModel::finishUpdate(int row, const QString &newFwVer)
 
 void ModuleListModel::updateFirmware(int row)
 {
-    emit commandRequested(QStringLiteral("module.update"), {{QStringLiteral("row"), row}});
+    emit commandRequested(QStringLiteral("module.update"), {{QStringLiteral("slot"), row}});
 }

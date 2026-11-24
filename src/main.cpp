@@ -14,6 +14,7 @@
 #include "LocaleManager.h"
 #include "MockBackend.h"
 #include "PomodoroViewModel.h"
+#include "RiserbotClient.h"
 #include "SettingsViewModel.h"
 
 namespace {
@@ -89,13 +90,16 @@ struct DevOptions
                             QStringLiteral("WxH")};
     QCommandLineOption remind{QStringLiteral("remind"), QStringLiteral("Reminder lead time in minutes (this run only)."),
                               QStringLiteral("min")};
+    QCommandLineOption backend{QStringLiteral("backend"),
+                               QStringLiteral("Backend: mock (default) or socket[=name], the riserbotd socket (default /run/riserbot/ui.sock)."),
+                               QStringLiteral("mode"), QStringLiteral("mock")};
     QCommandLineOption lan{QStringLiteral("lan"), QStringLiteral("Mock: Ethernet cable plugged in.")};
     QCommandLineOption offline{QStringLiteral("offline"), QStringLiteral("Mock: PC off and network down.")};
     QCommandLineOption focus{QStringLiteral("focus"), QStringLiteral("Mock: start a pomodoro focus round.")};
 
     void addTo(QCommandLineParser &p)
     {
-        p.addOptions({fullscreen, lang, page, screen, section, dialog, screenshot, theme, accent, size, remind, lan, offline, focus});
+        p.addOptions({fullscreen, lang, page, screen, section, dialog, screenshot, theme, accent, size, remind, backend, lan, offline, focus});
     }
 
     // "WxH" -> window size; anything malformed falls back to the 800x480 default with a warning.
@@ -113,6 +117,21 @@ struct DevOptions
             return fallback;
         }
         return QSize(w, h);
+    }
+
+    // "mock" -> true with no name; "socket" / "socket=name" -> false and the socket name;
+    // anything else -> not valid.
+    struct Backend { bool valid = false; bool mock = true; QString socketName; };
+    Backend backendChoice(const QCommandLineParser &p) const
+    {
+        const QString v = p.value(backend);
+        if (v == QLatin1String("mock"))
+            return {true, true, {}};
+        if (v == QLatin1String("socket"))
+            return {true, false, QStringLiteral("/run/riserbot/ui.sock")};
+        if (v.startsWith(QLatin1String("socket=")) && v.size() > 7)
+            return {true, false, v.mid(7)};
+        return {};
     }
 
     void applyMock(const QCommandLineParser &p) const
@@ -142,7 +161,7 @@ int main(int argc, char *argv[])
     // 4x MSAA keeps Shape-drawn charts and rings smooth.
     QSurfaceFormat fmt;
     fmt.setSamples(4);
-    QSurfaceFormat::setDefaultFormat(fmt);
+    QSurfaceFormat::setDefaultFormat(fmt);  
 
     QGuiApplication app(argc, argv);
     app.setApplicationName(QStringLiteral("riserbot-ui"));
@@ -155,14 +174,33 @@ int main(int argc, char *argv[])
     opt.addTo(parser);
     parser.process(app);
 
+    const auto backend = opt.backendChoice(parser);
+    if (!backend.valid) {
+        qCritical().noquote() << "bad --backend" << parser.value(opt.backend) << "(use mock, socket or socket=<name>)";
+        return 2;
+    }
+
     QQuickStyle::setStyle(QStringLiteral("Material"));
     loadFonts(app);
 
     QQmlApplicationEngine engine;
     LocaleManager::instance()->attach(&engine);
     LocaleManager::instance()->setLocale(parser.value(opt.lang));
-    MockBackend::instance();
-    opt.applyMock(parser);
+    // Exactly one backend feeds the ViewModels: the mock (PC development) or riserbotd over a socket.
+    if (backend.mock) {
+        MockBackend::instance();
+        opt.applyMock(parser);
+    } else {
+        auto *client = new RiserbotClient(backend.socketName, &app);
+        auto *settings = SettingsViewModel::instance();
+        settings->setBackendState(QStringLiteral("offline"));   // 還沒 hello.ack 之前就是離線
+        QObject::connect(client, &RiserbotClient::connectionChanged, settings,
+                        [settings](bool connected) {
+                            settings->setBackendState(connected ? QStringLiteral("online")
+                                                                : QStringLiteral("offline"));
+                        });
+        client->start();   // 先接線再 start，才不會漏掉第一次 connectionChanged
+    }
 
     engine.setInitialProperties({
         {QStringLiteral("startPage"), parser.value(opt.page).toInt()},
@@ -172,6 +210,7 @@ int main(int argc, char *argv[])
         {QStringLiteral("startWidth"), opt.windowSize(parser).width()},
         {QStringLiteral("startHeight"), opt.windowSize(parser).height()},
         {QStringLiteral("fullscreen"), parser.isSet(opt.fullscreen)},
+        {QStringLiteral("mockBackend"), backend.mock},
     });
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,
                      [] { QCoreApplication::exit(-1); }, Qt::QueuedConnection);

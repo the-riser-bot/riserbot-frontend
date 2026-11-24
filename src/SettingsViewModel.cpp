@@ -54,7 +54,7 @@ QVariantMap SettingsViewModel::defaults()
         {"system.nightDim", true},
         {"system.nightFrom", 22},             // hour of day
         {"system.nightTo", 7},
-        {"system.backend", "ws://localhost:8000/ws/ui"},
+        {"system.backend", "/run/riserbot/ui.sock"},
     };
 }
 
@@ -76,6 +76,15 @@ void SettingsViewModel::apply(const QVariantMap &values)
     for (auto it = values.cbegin(); it != values.cend(); ++it)
         m_values.insert(it.key(), it.value());
     emit changed();
+}
+
+void SettingsViewModel::setBackendState(const QString &state)
+{
+    if (m_backendState == state)
+        return; // 避免QML重新算
+
+    m_backendState = state; // 切換狀態
+    emit backendStateChanged();
 }
 
 void SettingsViewModel::set(const QString &key, const QVariant &value)

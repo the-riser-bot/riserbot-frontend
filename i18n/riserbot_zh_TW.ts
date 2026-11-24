@@ -954,6 +954,21 @@
 <context>
     <name>SettingsSystem</name>
     <message>
+        <location filename="../qml/settings/SettingsSystem.qml" line="74"/>
+        <source>Connected</source>
+        <translation>已連線</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsSystem.qml" line="75"/>
+        <source>Offline</source>
+        <translation>離線</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsSystem.qml" line="76"/>
+        <source>Mock</source>
+        <translation>模擬</translation>
+    </message>
+    <message>
         <location filename="../qml/settings/SettingsSystem.qml" line="6"/>
         <source>System</source>
         <translation>系統</translation>

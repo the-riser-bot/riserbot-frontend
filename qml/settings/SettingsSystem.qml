@@ -70,7 +70,10 @@ SettingsDetail {
         width: parent.width
         icon: "server"
         title: qsTr("Backend")
-        valueText: root.s["system.backend"]
+        valueText:    Settings.backendState === "online"  ? qsTr("Connected")
+                    : Settings.backendState === "offline" ? qsTr("Offline")
+                    : qsTr("Mock")
+        summary: root.s["system.backend"]     // 原本的路徑縮成小字（Task 8 之後是 socket 路徑）
         info: true
     }
 

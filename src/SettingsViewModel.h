@@ -18,6 +18,7 @@ class SettingsViewModel : public QObject
 
 public:
     explicit SettingsViewModel(QObject *parent);
+    Q_PROPERTY(QString backendState READ backendState NOTIFY backendStateChanged FINAL)
     RB_SINGLETON(SettingsViewModel)
 
     QVariantMap values() const { return m_values; }
@@ -25,6 +26,10 @@ public:
 
     int intValue(const char *key) const { return m_values.value(QString::fromLatin1(key)).toInt(); }
     bool boolValue(const char *key) const { return m_values.value(QString::fromLatin1(key)).toBool(); }
+
+    // "mock" | "online" | "offline"
+    QString backendState() const { return m_backendState; }
+    void setBackendState(const QString &state);  
 
     // Backend -> UI (config pushed by riserbotd)
     void apply(const QVariantMap &values);
@@ -36,9 +41,11 @@ public:
 
 signals:
     void changed();
+    void backendStateChanged();
     void commandRequested(const QString &type, const QVariantMap &args);
 
 private:
     static QVariantMap defaults();
+    QString m_backendState = QStringLiteral("mock");
     QVariantMap m_values;
 };

@@ -15,6 +15,7 @@ Window {
     property bool fullscreen: false
     property int startWidth: 800              // dev: --size WxH
     property int startHeight: 480
+    property bool mockBackend: true           // false with --backend socket: Dev.* shortcuts do nothing
 
     readonly property real designW: 800
     readonly property real designH: 480
@@ -178,6 +179,38 @@ Window {
             dialog: confirm
         }
 
+        // ---- backend offline banner (bottom, red); only the socket backend ever reports "offline" ----
+        Rectangle {
+            id: offlineBanner
+            readonly property bool shown: Settings.backendState === "offline"
+            z: 80
+            height: 32
+            anchors.left: parent.left
+            anchors.right: parent.right
+            y: shown ? parent.height - height : parent.height
+            visible: y < parent.height
+            color: Theme.error
+
+            Behavior on y { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+
+            Row {
+                anchors.centerIn: parent
+                spacing: 8
+                Icon {
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: "wifi-0"
+                    size: 16
+                    color: "white"
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: qsTr("Backend offline – cannot connect")
+                    color: "white"
+                    font.pixelSize: Theme.bodyM
+                }
+            }
+        }
+
         // ---- overlays ----
         ReminderPopup {
             anchors.fill: parent
@@ -224,10 +257,10 @@ Window {
     Shortcut { sequence: "F11"; onActivated: win.visibility = win.visibility === Window.FullScreen ? Window.Windowed : Window.FullScreen }
     Shortcut { sequence: "Escape"; onActivated: win.visibility = Window.Windowed }
     Shortcut { sequence: "Ctrl+L"; onActivated: LocaleManager.locale = LocaleManager.locale === "en" ? "zh_TW" : "en" }
-    Shortcut { sequence: "Ctrl+O"; onActivated: Dev.toggleOnline() }
-    Shortcut { sequence: "Ctrl+N"; onActivated: Dev.toggleNetwork() }
-    Shortcut { sequence: "Ctrl+M"; onActivated: Dev.toggleModule(0) }
-    Shortcut { sequence: "Ctrl+Shift+M"; onActivated: Dev.toggleModule(1) }
-    Shortcut { sequence: "Ctrl+E"; onActivated: Dev.toggleWired() }
+    Shortcut { sequence: "Ctrl+O"; enabled: win.mockBackend; onActivated: Dev.toggleOnline() }
+    Shortcut { sequence: "Ctrl+N"; enabled: win.mockBackend; onActivated: Dev.toggleNetwork() }
+    Shortcut { sequence: "Ctrl+M"; enabled: win.mockBackend; onActivated: Dev.toggleModule(0) }
+    Shortcut { sequence: "Ctrl+Shift+M"; enabled: win.mockBackend; onActivated: Dev.toggleModule(1) }
+    Shortcut { sequence: "Ctrl+E"; enabled: win.mockBackend; onActivated: Dev.toggleWired() }
     Shortcut { sequence: "Alt+Left"; onActivated: screens.back() }
 }

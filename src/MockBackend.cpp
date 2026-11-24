@@ -148,7 +148,7 @@ void MockBackend::onCommand(const QString &type, const QVariantMap &args)
         publishWeather();
     } else if (type == QLatin1String("module.update")) {
         if (m_fwRow < 0) {
-            m_fwRow = args.value("row").toInt();
+            m_fwRow = args.value("slot").toInt();
             m_fwProgress = 0;
             m_fwTimer.start();
             ModuleListModel::instance()->setUpdating(m_fwRow, 0);
