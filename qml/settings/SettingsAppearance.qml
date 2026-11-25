@@ -30,4 +30,25 @@ SettingsDetail {
         current: root.s["appearance.accent"]
         onPicked: (name) => Settings.set("appearance.accent", name)
     }
+
+    SettingHeader { width: parent.width; text: qsTr("Clock") }
+    Item {   // live preview of the home clock
+        width: parent.width
+        height: 110
+        Rectangle {
+            anchors.fill: parent
+            anchors.leftMargin: Theme.pad
+            anchors.rightMargin: Theme.pad
+            radius: Theme.shapeMd
+            color: Theme.surfaceContainer
+            ClockView {
+                anchors.fill: parent
+                anchors.margins: 8
+                family: root.s["appearance.clockFont"] || "system"
+                layout: root.s["appearance.clockLayout"] || "horizontal"
+                now: Clock.now
+            }
+        }
+    }
+    // TODO(contributor): clock layout and clock font items go here (see the contributor guide).
 }
