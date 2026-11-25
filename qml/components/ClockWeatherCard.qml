@@ -24,31 +24,44 @@ Card {
         font.pixelSize: Theme.labelM
     }
 
-    GridLayout {
+    ColumnLayout {
         anchors.fill: parent
-        columns: root.analog ? 2 : 1
-        rowSpacing: 2
-        columnSpacing: Theme.pad
+        spacing: 2
 
-        ClockView {
-            Layout.fillWidth: !root.analog
-            Layout.fillHeight: true
-            Layout.preferredWidth: root.analog ? height : -1
-            family: Settings.values["appearance.clockFont"] || "system"
-            layout: root.layoutKey
-            now: Clock.now
-        }
-        Text {
+        // Clock + date sit together as one group, centred in the space above the weather line.
+        // Digital layouts: the date goes right under the drawn digits (ClockView.visualHeight), not under its box.
+        // Analog: the dial uses the full height and the date sits beside it.
+        Item {
+            id: stage
             Layout.fillWidth: true
-            Layout.alignment: root.analog ? Qt.AlignVCenter : Qt.AlignHCenter
-            horizontalAlignment: root.analog ? Text.AlignLeft : Text.AlignHCenter
-            text: root.dateLine
-            color: Theme.inkSurfaceVariant
-            font.pixelSize: Theme.bodyM
-            elide: Text.ElideRight
+            Layout.fillHeight: true
+            readonly property real gap: 4
+
+            ClockView {
+                id: clk
+                width: root.analog ? stage.height : stage.width
+                height: root.analog ? stage.height : stage.height - dateText.implicitHeight
+                x: 0
+                y: root.analog ? 0
+                   : (stage.height - (visualHeight + stage.gap + dateText.implicitHeight)) / 2 + visualHeight / 2 - height / 2
+                family: Settings.values["appearance.clockFont"] || "system"
+                layout: root.layoutKey
+                now: Clock.now
+            }
+            Text {
+                id: dateText
+                x: root.analog ? clk.width + Theme.pad : 0
+                width: stage.width - x
+                y: root.analog ? (stage.height - height) / 2 : clk.y + clk.height / 2 + clk.visualHeight / 2 + stage.gap
+                horizontalAlignment: root.analog ? Text.AlignLeft : Text.AlignHCenter
+                text: root.dateLine
+                color: Theme.inkSurfaceVariant
+                font.pixelSize: Theme.bodyL
+                elide: Text.ElideRight
+            }
         }
+
         RowLayout {   // weather summary
-            Layout.columnSpan: root.analog ? 2 : 1
             Layout.fillWidth: true
             spacing: 8
             WeatherIcon { code: Weather.condition; size: 24; Layout.alignment: Qt.AlignVCenter }

@@ -36,6 +36,16 @@ Item {
         return m / 100
     }
     readonly property real colonR: { fm.font; return fm.advanceWidth(":") / 100 }
+    // Where the digits really sit in the text box (measured at 100 px): a font's line box is not centred on its
+    // digits (Press Start 2P, Bentham...), so each Text is shifted by digitShift * fs to centre the digits.
+    readonly property rect digitsBox: { fm.font; return fm.tightBoundingRect("0123456789") }
+    readonly property real digitH: digitsBox.height / 100
+    readonly property real digitShift: {
+        fm.font
+        const digitCentreAboveBaseline = -digitsBox.y - digitsBox.height / 2
+        const boxCentreAboveBaseline = (fm.ascent - fm.descent) / 2
+        return (digitCentreAboveBaseline - boxCentreAboveBaseline) / 100
+    }
 
     // Pixel size that fits the area (then the per-font scale).
     readonly property real fs: {
@@ -45,6 +55,9 @@ Item {
         return Math.min(height * 0.85, width / (4 * cellR + colonR)) * s
     }
     readonly property bool analog: lay === "analog"
+    // Height of what is actually drawn (the digits), so a caller can put something right under them
+    // instead of under the whole box.
+    readonly property real visualHeight: analog ? height : (lay === "vertical" ? 1 + digitH : digitH) * fs
 
     implicitWidth: analog ? implicitHeight : lay === "vertical" ? 2 * cellR * fs : (4 * cellR + colonR) * fs
     implicitHeight: analog ? 120 : lay === "vertical" ? fs * 2 : fs
@@ -63,7 +76,7 @@ Item {
                 Text {
                     anchors.centerIn: parent
                     // some fonts draw the colon lower than the digits' middle (Theme.clockFonts.colonRaise)
-                    anchors.verticalCenterOffset: parent.ch === ":" ? -root.fontEntry.colonRaise * root.fs : 0
+                    anchors.verticalCenterOffset: (root.digitShift - (parent.ch === ":" ? root.fontEntry.colonRaise : 0)) * root.fs
                     text: parent.ch
                     color: root.color
                     font.family: root.fontEntry.family
