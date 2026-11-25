@@ -62,6 +62,8 @@ Item {
                 height: root.fs
                 Text {
                     anchors.centerIn: parent
+                    // some fonts draw the colon lower than the digits' middle (Theme.clockFonts.colonRaise)
+                    anchors.verticalCenterOffset: parent.ch === ":" ? -root.fontEntry.colonRaise * root.fs : 0
                     text: parent.ch
                     color: root.color
                     font.family: root.fontEntry.family
