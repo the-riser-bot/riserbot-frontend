@@ -91,7 +91,7 @@ struct DevOptions
     QCommandLineOption remind{QStringLiteral("remind"), QStringLiteral("Reminder lead time in minutes (this run only)."),
                               QStringLiteral("min")};
     QCommandLineOption backend{QStringLiteral("backend"),
-                               QStringLiteral("Backend: mock (default) or socket[=name], the riserbotd socket (default /run/riserbot/ui.sock)."),
+                               QStringLiteral("Backend: mock (default) or socket[=name], the riserbotd socket (default /run/riserbot/frontend.sock)."),
                                QStringLiteral("mode"), QStringLiteral("mock")};
     QCommandLineOption lan{QStringLiteral("lan"), QStringLiteral("Mock: Ethernet cable plugged in.")};
     QCommandLineOption offline{QStringLiteral("offline"), QStringLiteral("Mock: PC off and network down.")};
@@ -128,7 +128,7 @@ struct DevOptions
         if (v == QLatin1String("mock"))
             return {true, true, {}};
         if (v == QLatin1String("socket"))
-            return {true, false, QStringLiteral("/run/riserbot/ui.sock")};
+            return {true, false, QStringLiteral("/run/riserbot/frontend.sock")};
         if (v.startsWith(QLatin1String("socket=")) && v.size() > 7)
             return {true, false, v.mid(7)};
         return {};
@@ -164,7 +164,7 @@ int main(int argc, char *argv[])
     QSurfaceFormat::setDefaultFormat(fmt);  
 
     QGuiApplication app(argc, argv);
-    app.setApplicationName(QStringLiteral("riserbot-ui"));
+    app.setApplicationName(QStringLiteral("riserbot-frontend"));
     app.setOrganizationName(QStringLiteral("RiserBot"));   // QSettings location
 
     QCommandLineParser parser;

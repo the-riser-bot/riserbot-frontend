@@ -41,7 +41,7 @@ class TstFakeServer : public QObject
     }
     void helloAndSync()
     {
-        send(R"({"type":"hello","proto":1,"client":"riserbot-ui"})");
+        send(R"({"type":"hello","proto":1,"client":"riserbot-frontend"})");
         QCOMPARE(typeOf(readLine()), QStringLiteral("hello.ack"));
         for (;;) {
             const QByteArray l = readLine();
@@ -70,7 +70,7 @@ private slots:
 
     void handshakeOrder()
     {
-        send(R"({"type":"hello","proto":1,"client":"riserbot-ui"})");
+        send(R"({"type":"hello","proto":1,"client":"riserbot-frontend"})");
         QCOMPARE(typeOf(readLine()), QStringLiteral("hello.ack"));
         const auto snapshot = fakeSnapshotLines();
         for (const QByteArray &expected : snapshot)
@@ -80,7 +80,7 @@ private slots:
 
     void rejectsWrongProto()
     {
-        send(R"({"type":"hello","proto":99,"client":"riserbot-ui"})");
+        send(R"({"type":"hello","proto":99,"client":"riserbot-frontend"})");
         QCOMPARE(obj(readLine()), QJsonObject({{"type", "error"}, {"code", "proto_mismatch"}}));
     }
 

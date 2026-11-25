@@ -18,7 +18,7 @@ public:
     static constexpr int kProto = 1;
     static constexpr int kMaxLine = 64 * 1024;   // longer lines close the connection
 
-    // `serverName` is a QLocalSocket name: a socket path on Linux (/run/riserbot/ui.sock)
+    // `serverName` is a QLocalSocket name: a socket path on Linux (/run/riserbot/frontend.sock)
     explicit RiserbotClient(const QString &serverName, QObject *parent = nullptr);
 
     ~RiserbotClient() override;

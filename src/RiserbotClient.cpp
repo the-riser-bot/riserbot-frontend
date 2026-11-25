@@ -80,7 +80,7 @@ void RiserbotClient::start()
 void RiserbotClient::onConnected()
 {
     m_buf.clear();   // back-off resets on hello.ack, not here: a server that accepts and hangs up must not pin 0.5 s
-    write({{"type", "hello"}, {"proto", kProto}, {"client", "riserbot-ui"},
+    write({{"type", "hello"}, {"proto", kProto}, {"client", "riserbot-frontend"},
            {"version", QCoreApplication::applicationVersion()}});
 }
 

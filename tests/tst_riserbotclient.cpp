@@ -94,7 +94,7 @@ private slots:
         const QJsonObject o = QJsonDocument::fromJson(readLine()).object();
         QCOMPARE(o["type"].toString(), QStringLiteral("hello"));
         QCOMPARE(o["proto"].toInt(), 1);
-        QCOMPARE(o["client"].toString(), QStringLiteral("riserbot-ui"));
+        QCOMPARE(o["client"].toString(), QStringLiteral("riserbot-frontend"));
     }
 
     void snapshotUpdatesViewModels()

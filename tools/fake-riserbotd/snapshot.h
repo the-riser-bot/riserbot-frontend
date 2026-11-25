@@ -13,7 +13,7 @@ inline QList<QByteArray> fakeSnapshotLines()
 {
     return {
         // ipc.schema.json
-        R"({"type":"config.snapshot","values":{"locale":"zh_TW","weather.units":"metric","weather.interval":15,"weather.city":"Taipei","weather.lat":25.033,"weather.lon":121.565,"weather.apiKeySet":true,"calendar.google":true,"calendar.outlook":false,"calendar.remind":10,"calendar.sound":true,"calendar.sync":5,"pomodoro.focus":25,"pomodoro.short":5,"pomodoro.long":15,"pomodoro.rounds":4,"pomodoro.autoNext":true,"pomodoro.sound":true,"pc.mac":"AA:BB:CC:DD:EE:FF","pc.confirmPower":true,"pc.wakeRetries":3,"pc.wakeTimeout":90,"appearance.mode":"light","appearance.accent":"blue","system.brightness":80,"system.nightDim":true,"system.nightFrom":22,"system.nightTo":7,"system.backend":"/run/riserbot/ui.sock"}})",
+        R"({"type":"config.snapshot","values":{"locale":"zh_TW","weather.units":"metric","weather.interval":15,"weather.city":"Taipei","weather.lat":25.033,"weather.lon":121.565,"weather.apiKeySet":true,"calendar.google":true,"calendar.outlook":false,"calendar.remind":10,"calendar.sound":true,"calendar.sync":5,"pomodoro.focus":25,"pomodoro.short":5,"pomodoro.long":15,"pomodoro.rounds":4,"pomodoro.autoNext":true,"pomodoro.sound":true,"pc.mac":"AA:BB:CC:DD:EE:FF","pc.confirmPower":true,"pc.wakeRetries":3,"pc.wakeTimeout":90,"appearance.mode":"light","appearance.accent":"blue","system.brightness":80,"system.nightDim":true,"system.nightFrom":22,"system.nightTo":7,"system.backend":"/run/riserbot/frontend.sock"}})",
         // ipc.schema.json
         R"({"type":"network.status","connected":true,"wired":false,"ssid":"WIFI","signal":72})",
         // pc.schema.json

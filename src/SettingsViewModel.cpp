@@ -54,7 +54,7 @@ QVariantMap SettingsViewModel::defaults()
         {"system.nightDim", true},
         {"system.nightFrom", 22},             // hour of day
         {"system.nightTo", 7},
-        {"system.backend", "/run/riserbot/ui.sock"},
+        {"system.backend", "/run/riserbot/frontend.sock"},
     };
 }
 

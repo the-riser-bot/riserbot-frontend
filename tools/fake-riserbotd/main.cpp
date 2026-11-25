@@ -4,16 +4,16 @@
 
 #include "FakeServer.h"
 
-// Fake riserbotd for trying `riserbot-ui --backend socket=<name>` on a PC.
+// Fake riserbotd for trying `riserbot-frontend --backend socket=<name>` on a PC.
 //   fake-riserbotd --name riserbot-dev [--drop-after 10]
 int main(int argc, char *argv[])
 {
     QCoreApplication app(argc, argv);
     QCommandLineParser p;
-    p.setApplicationDescription(QStringLiteral("Fake riserbotd: serves demo state to riserbot-ui over a local socket."));
+    p.setApplicationDescription(QStringLiteral("Fake riserbotd: serves demo state to riserbot-frontend over a local socket."));
     p.addHelpOption();
-    QCommandLineOption name{QStringLiteral("name"), QStringLiteral("Socket name or path (default /run/riserbot/ui.sock)."),
-                            QStringLiteral("name"), QStringLiteral("/run/riserbot/ui.sock")};
+    QCommandLineOption name{QStringLiteral("name"), QStringLiteral("Socket name or path (default /run/riserbot/frontend.sock)."),
+                            QStringLiteral("name"), QStringLiteral("/run/riserbot/frontend.sock")};
     QCommandLineOption drop{QStringLiteral("drop-after"), QStringLiteral("Close each connection N seconds after hello (tests reconnect)."),
                             QStringLiteral("sec"), QStringLiteral("0")};
     p.addOptions({name, drop});

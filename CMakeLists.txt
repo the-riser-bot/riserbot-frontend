@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(riserbot-ui VERSION 0.2 LANGUAGES CXX)
+project(riserbot-frontend VERSION 0.2 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -7,7 +7,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(Qt6 6.5 REQUIRED COMPONENTS Quick QuickControls2 Network LinguistTools)
 qt_standard_project_setup(REQUIRES 6.5)
 
-qt_add_executable(riserbot-ui src/main.cpp)
+qt_add_executable(riserbot-frontend src/main.cpp)
 
 # QML singletons must be flagged before qt_add_qml_module
 set_source_files_properties(
@@ -16,7 +16,7 @@ set_source_files_properties(
     PROPERTIES QT_QML_SINGLETON_TYPE TRUE
 )
 
-qt_add_qml_module(riserbot-ui
+qt_add_qml_module(riserbot-frontend
     URI RiserBot
     VERSION 1.0
     QML_FILES
@@ -97,18 +97,18 @@ qt_add_qml_module(riserbot-ui
         src/RiserbotClient.cpp
 )
 
-qt_add_translations(riserbot-ui
+qt_add_translations(riserbot-frontend
     TS_FILES i18n/riserbot_zh_TW.ts
     RESOURCE_PREFIX /i18n
 )
 
 # Fonts (OFL / freebie licences in fonts/licenses) are loaded from <exe dir>/fonts
-add_custom_command(TARGET riserbot-ui POST_BUILD
+add_custom_command(TARGET riserbot-frontend POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
-            ${CMAKE_CURRENT_SOURCE_DIR}/fonts $<TARGET_FILE_DIR:riserbot-ui>/fonts)
+            ${CMAKE_CURRENT_SOURCE_DIR}/fonts $<TARGET_FILE_DIR:riserbot-frontend>/fonts)
 
-target_include_directories(riserbot-ui PRIVATE src)
-target_link_libraries(riserbot-ui PRIVATE Qt6::Quick Qt6::QuickControls2 Qt6::Network)
+target_include_directories(riserbot-frontend PRIVATE src)
+target_link_libraries(riserbot-frontend PRIVATE Qt6::Quick Qt6::QuickControls2 Qt6::Network)
 
 # Unit tests (ctest): RiserbotClient against a QLocalServer
 option(RISERBOT_BUILD_TESTS "Build unit tests" OFF)

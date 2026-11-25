@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Smoke check for the Pi UI on PC (mock backend): launches the built riserbot-ui over a matrix of
+# Smoke check for the Pi UI on PC (mock backend): launches the built riserbot-frontend over a matrix of
 # pages / themes / languages / accents / dialogs / window sizes, saves screenshots to
 # build/shots/, and fails on any crash or QML warning in the output.
 #   scripts/check.sh            full matrix

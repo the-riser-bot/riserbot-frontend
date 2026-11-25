@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build and run riserbot-ui on Linux (Qt 6 + CMake + Ninja).
+# Build and run riserbot-frontend on Linux (Qt 6 + CMake + Ninja).
 # Usage: scripts/dev.sh [-n|--no-run] [-c|--clean] [-- app args, e.g. --lang en --page 1]
 # Socket backend: run  build/linux/<path>/fake-riserbotd --name /tmp/riserbot-test.sock  in another
 # terminal, then  scripts/dev.sh -- --backend socket=/tmp/riserbot-test.sock
@@ -19,4 +19,4 @@ done
 cmake -S "$src" -B "$build" -G Ninja -DCMAKE_BUILD_TYPE=Debug \
       -DRISERBOT_BUILD_FAKE=ON -DRISERBOT_BUILD_TESTS=ON
 cmake --build "$build"
-if (( run )); then exec "$build/riserbot-ui" "$@"; fi
+if (( run )); then exec "$build/riserbot-frontend" "$@"; fi
