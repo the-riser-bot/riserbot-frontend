@@ -1,6 +1,7 @@
 #include "SettingsViewModel.h"
 
 #include <QDate>
+#include <QFile>
 #include <QSettings>
 #include <QSysInfo>
 #include <QtGlobal>
@@ -45,11 +46,13 @@ QVariantMap SettingsViewModel::defaults()
         {"pc.mac", "AA:BB:CC:DD:EE:FF"},
         {"pc.confirmPower", true},
         {"pc.wakeRetries", 3},
-        {"pc.wakeTimeout", 90},               // seconds
+        {"pc.wakeTimeout", 90},                     // seconds
 
-        {"appearance.mode", "light"},         // dark | light | auto (auto follows the night hours)
-        {"appearance.accent", "blue"},        // red orange yellow green blue indigo violet white black
-
+        {"appearance.mode", "light"},               // dark | light | auto (auto follows the night hours)
+        {"appearance.accent", "blue"},              // red orange yellow green blue indigo violet white black
+        {"appearance.clockFont", "system"},         // system | lcd | pixel | aldrich | bungee (Theme.clockFonts)
+        {"appearance.clockLayout", "horizontal"},   // horizontal | vertical | analog
+        
         {"system.brightness", 80},
         {"system.nightDim", true},
         {"system.nightFrom", 22},             // hour of day
@@ -61,14 +64,22 @@ QVariantMap SettingsViewModel::defaults()
 QVariantMap SettingsViewModel::about() const
 {
     return {
-        {"version", "0.2.0"},
-        {"device", "RiserBot (CM4)"},
+        {"version", QStringLiteral(RISERBOT_VERSION)},
+        {"device", "RiserBot"},
         {"host", QSysInfo::machineHostName()},
         {"os", QSysInfo::prettyProductName()},
         {"qt", QString::fromLatin1(qVersion())},
         {"build", QString::fromLatin1(__DATE__)},
         {"backend", "Mock"},
     };
+}
+
+QString SettingsViewModel::licenseText(const QString &file) const
+{
+    QFile f(QStringLiteral(":/qt/qml/RiserBot/") + file);
+    if (!f.open(QIODevice::ReadOnly | QIODevice::Text))
+        return tr("Licence text not found: %1").arg(file);
+    return QString::fromUtf8(f.readAll());
 }
 
 void SettingsViewModel::apply(const QVariantMap &values)

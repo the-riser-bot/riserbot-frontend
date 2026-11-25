@@ -63,6 +63,19 @@
     </message>
 </context>
 <context>
+    <name>ClockWeatherCard</name>
+    <message>
+        <location filename="../qml/components/ClockWeatherCard.qml" line="9"/>
+        <source>Now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/ClockWeatherCard.qml" line="21"/>
+        <source>Offline · updated %1</source>
+        <translation type="unfinished">離線 · 更新於 %1</translation>
+    </message>
+</context>
+<context>
     <name>ConfirmDialog</name>
     <message>
         <location filename="../qml/components/ConfirmDialog.qml" line="11"/>
@@ -91,27 +104,32 @@
 <context>
     <name>Main</name>
     <message>
-        <location filename="../qml/Main.qml" line="214"/>
+        <location filename="../qml/Main.qml" line="211"/>
+        <source>Backend offline – cannot connect</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="251"/>
         <source>Update interval</source>
         <translation>更新間隔</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="214"/>
+        <location filename="../qml/Main.qml" line="251"/>
         <source>min</source>
         <translation>分鐘</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="216"/>
+        <location filename="../qml/Main.qml" line="253"/>
         <source>Shut down PC?</source>
         <translation>將電腦關機？</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="216"/>
+        <location filename="../qml/Main.qml" line="253"/>
         <source>Unsaved work on the PC may be lost.</source>
         <translation>電腦上未儲存的工作可能會遺失。</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="216"/>
+        <location filename="../qml/Main.qml" line="253"/>
         <source>Shut down</source>
         <translation>關機</translation>
     </message>
@@ -211,12 +229,12 @@
         <translation>日曆</translation>
     </message>
     <message>
-        <location filename="../qml/pages/OthersPage.qml" line="13"/>
+        <location filename="../qml/pages/OthersPage.qml" line="14"/>
         <source>Settings</source>
         <translation>設定</translation>
     </message>
     <message>
-        <location filename="../qml/pages/OthersPage.qml" line="14"/>
+        <location filename="../qml/pages/OthersPage.qml" line="13"/>
         <source>Pomodoro</source>
         <translation>番茄鐘</translation>
     </message>
@@ -623,25 +641,57 @@
         <translation>自動（夜間時段）</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsAppearance.qml" line="16"/>
+        <location filename="../qml/settings/SettingsAppearance.qml" line="17"/>
+        <source>Horizontal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsAppearance.qml" line="18"/>
+        <source>Vertical</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsAppearance.qml" line="19"/>
+        <source>Analog</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsAppearance.qml" line="24"/>
         <source>Theme</source>
         <translation>主題</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsAppearance.qml" line="20"/>
-        <location filename="../qml/settings/SettingsAppearance.qml" line="24"/>
+        <location filename="../qml/settings/SettingsAppearance.qml" line="28"/>
+        <location filename="../qml/settings/SettingsAppearance.qml" line="32"/>
         <source>Theme mode</source>
         <translation>主題模式</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsAppearance.qml" line="22"/>
+        <location filename="../qml/settings/SettingsAppearance.qml" line="30"/>
         <source>Dark during the night hours set in System</source>
         <translation>在「系統」設定的夜間時段使用暗色</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsAppearance.qml" line="27"/>
+        <location filename="../qml/settings/SettingsAppearance.qml" line="35"/>
         <source>Accent color</source>
         <translation>主題色</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsAppearance.qml" line="42"/>
+        <source>Clock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsAppearance.qml" line="65"/>
+        <location filename="../qml/settings/SettingsAppearance.qml" line="67"/>
+        <source>Clock layout</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsAppearance.qml" line="73"/>
+        <location filename="../qml/settings/SettingsAppearance.qml" line="76"/>
+        <source>Clock font</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -723,6 +773,29 @@
         <location filename="../qml/settings/SettingsCalendar.qml" line="67"/>
         <source>Sync interval</source>
         <translation>同步間隔</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsLicenses</name>
+    <message>
+        <location filename="../qml/settings/SettingsLicenses.qml" line="9"/>
+        <source>Licences</source>
+        <translation>授權</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsLicenses.qml" line="38"/>
+        <source>Software</source>
+        <translation>軟體</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsLicenses.qml" line="39"/>
+        <source>Fonts</source>
+        <translation>字型</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsLicenses.qml" line="40"/>
+        <source>Icons</source>
+        <translation>圖標</translation>
     </message>
 </context>
 <context>
@@ -813,6 +886,16 @@
         <location filename="../qml/settings/SettingsList.qml" line="26"/>
         <source>About</source>
         <translation>關於</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsList.qml" line="28"/>
+        <source>Licences</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsList.qml" line="29"/>
+        <source>Open-source software, fonts and icons</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -954,17 +1037,17 @@
 <context>
     <name>SettingsSystem</name>
     <message>
-        <location filename="../qml/settings/SettingsSystem.qml" line="74"/>
+        <location filename="../qml/settings/SettingsSystem.qml" line="73"/>
         <source>Connected</source>
         <translation>已連線</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsSystem.qml" line="75"/>
+        <location filename="../qml/settings/SettingsSystem.qml" line="74"/>
         <source>Offline</source>
         <translation>離線</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsSystem.qml" line="76"/>
+        <location filename="../qml/settings/SettingsSystem.qml" line="75"/>
         <source>Mock</source>
         <translation>模擬</translation>
     </message>
@@ -1038,30 +1121,38 @@
         <translation>後端</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsSystem.qml" line="77"/>
-        <location filename="../qml/settings/SettingsSystem.qml" line="86"/>
+        <location filename="../qml/settings/SettingsSystem.qml" line="80"/>
+        <location filename="../qml/settings/SettingsSystem.qml" line="89"/>
         <source>Reset</source>
         <translation>重設</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsSystem.qml" line="81"/>
+        <location filename="../qml/settings/SettingsSystem.qml" line="84"/>
         <source>Reset all settings</source>
         <translation>重設所有設定</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsSystem.qml" line="82"/>
+        <location filename="../qml/settings/SettingsSystem.qml" line="85"/>
         <source>Restore defaults. Accounts and device info stay.</source>
         <translation>恢復預設值，帳號與裝置資訊不受影響。</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsSystem.qml" line="84"/>
+        <location filename="../qml/settings/SettingsSystem.qml" line="87"/>
         <source>Reset all settings?</source>
         <translation>重設所有設定？</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsSystem.qml" line="85"/>
+        <location filename="../qml/settings/SettingsSystem.qml" line="88"/>
         <source>Every setting returns to its default value.</source>
         <translation>所有設定都會恢復為預設值。</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsViewModel</name>
+    <message>
+        <location filename="../src/SettingsViewModel.cpp" line="81"/>
+        <source>Licence text not found: %1</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -1212,31 +1303,56 @@
         <source>Black</source>
         <translation>黑</translation>
     </message>
+    <message>
+        <location filename="../qml/theme/Theme.qml" line="110"/>
+        <source>System font</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/theme/Theme.qml" line="111"/>
+        <source>LCD dot matrix</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/theme/Theme.qml" line="112"/>
+        <source>Retro console</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/theme/Theme.qml" line="113"/>
+        <source>Aldrich</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/theme/Theme.qml" line="114"/>
+        <source>Bungee</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>WeatherCard</name>
     <message>
-        <location filename="../qml/components/WeatherCard.qml" line="10"/>
+        <location filename="../qml/components/WeatherCard.qml" line="9"/>
         <source>Today&apos;s weather</source>
         <translation>今日天氣</translation>
     </message>
     <message>
-        <location filename="../qml/components/WeatherCard.qml" line="22"/>
+        <location filename="../qml/components/WeatherCard.qml" line="17"/>
         <source>Offline · updated %1</source>
         <translation>離線 · 更新於 %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/WeatherCard.qml" line="67"/>
+        <location filename="../qml/components/WeatherCard.qml" line="58"/>
         <source>High %1 · Low %2</source>
         <translation>最高 %1 · 最低 %2</translation>
     </message>
     <message>
-        <location filename="../qml/components/WeatherCard.qml" line="75"/>
+        <location filename="../qml/components/WeatherCard.qml" line="66"/>
         <source>Feels like %1 · Humidity %2%</source>
         <translation>體感 %1 · 濕度 %2%</translation>
     </message>
     <message>
-        <location filename="../qml/components/WeatherCard.qml" line="91"/>
+        <location filename="../qml/components/WeatherCard.qml" line="80"/>
         <source>Refresh</source>
         <translation>重新整理</translation>
     </message>
@@ -1284,22 +1400,22 @@
         <translation>霧</translation>
     </message>
     <message>
-        <location filename="../qml/pages/WeatherPage.qml" line="45"/>
+        <location filename="../qml/pages/WeatherPage.qml" line="44"/>
         <source>Next 5 days</source>
         <translation>未來 5 天</translation>
     </message>
     <message>
-        <location filename="../qml/pages/WeatherPage.qml" line="54"/>
+        <location filename="../qml/pages/WeatherPage.qml" line="53"/>
         <source>Offline · updated %1</source>
         <translation>離線 · 更新於 %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/WeatherPage.qml" line="55"/>
+        <location filename="../qml/pages/WeatherPage.qml" line="54"/>
         <source>Updated %1</source>
         <translation>更新於 %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/WeatherPage.qml" line="145"/>
+        <location filename="../qml/pages/WeatherPage.qml" line="144"/>
         <source>No forecast data</source>
         <translation>沒有預報資料</translation>
     </message>

@@ -23,9 +23,9 @@ Item {
         return false
     }
 
-    // Category order: 0 weather, 1 calendar, 2 PC, 3 appearance, 4 system, 5 about
+    // Category order: 0 weather, 1 calendar, 2 PC, 3 appearance, 4 system, 5 about, 6 licences
     readonly property var details: [settingsWeather, settingsCalendar,
-                                    settingsPc, settingsAppearance, settingsSystem, settingsAbout]
+                                    settingsPc, settingsAppearance, settingsSystem, settingsAbout, settingsLicenses]
 
     function openSection(i) {
         stack.push(details[i], { picker: root.picker, dialog: root.dialog })
@@ -37,6 +37,7 @@ Item {
     Component { id: settingsAppearance; SettingsAppearance {} }
     Component { id: settingsSystem;   SettingsSystem {} }
     Component { id: settingsAbout;    SettingsAbout {} }
+    Component { id: settingsLicenses; SettingsLicenses {} }
 
     // Back to the list whenever the user leaves this tab
     function reset() { stack.pop(null) }

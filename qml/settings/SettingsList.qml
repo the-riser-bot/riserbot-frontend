@@ -24,7 +24,9 @@ Item {
         { icon: "sliders", title: qsTr("System"),
           summary: (LocaleManager.locale === "en" ? "English" : "繁體中文") + " · " + qsTr("Backlight %1%").arg(s["system.brightness"]) },
         { icon: "info", title: qsTr("About"),
-          summary: "RiserBot " + Settings.about.version }
+          summary: "RiserBot " + Settings.about.version },
+        { icon: "key", title: qsTr("Licences"),
+          summary: qsTr("Open-source software, fonts and icons") }
     ]
 
     Flickable {

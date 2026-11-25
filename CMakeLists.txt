@@ -1,5 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
-project(riserbot-frontend VERSION 0.2 LANGUAGES CXX)
+project(riserbot-frontend VERSION 0.3.0 LANGUAGES CXX)
+add_compile_definitions(RISERBOT_VERSION="${PROJECT_VERSION}")
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -8,6 +9,19 @@ find_package(Qt6 6.5 REQUIRED COMPONENTS Quick QuickControls2 Network LinguistTo
 qt_standard_project_setup(REQUIRES 6.5)
 
 qt_add_executable(riserbot-frontend src/main.cpp)
+
+# Licence texts are embedded (Settings > Licences reads them from the module); aliases drop the folder
+set(RB_LICENSE_FILES
+    licenses/GPL-2.0.txt licenses/GPL-3.0.txt licenses/LGPL-3.0.txt)
+foreach(f Aldrich Bungee GoogleSansFlex NotoSansCJK PressStart2P)
+    list(APPEND RB_LICENSE_FILES fonts/licenses/${f}_OFL.txt)
+endforeach()
+list(APPEND RB_LICENSE_FILES fonts/licenses/TRSMillion_CC0.txt)
+list(APPEND RB_LICENSE_FILES fonts/licenses/MaterialSymbols_Apache2_LICENSE.txt)
+foreach(f ${RB_LICENSE_FILES})
+    get_filename_component(n ${f} NAME)
+    set_source_files_properties(${f} PROPERTIES QT_RESOURCE_ALIAS licenses/${n})
+endforeach()
 
 # QML singletons must be flagged before qt_add_qml_module
 set_source_files_properties(
@@ -80,6 +94,10 @@ qt_add_qml_module(riserbot-frontend
         qml/settings/SettingsAppearance.qml
         qml/settings/SettingsSystem.qml
         qml/settings/SettingsAbout.qml
+        qml/settings/SettingsLicenses.qml
+        qml/settings/LicenseText.qml
+        qml/settings/LicenseData.js
+    RESOURCES ${RB_LICENSE_FILES}
     SOURCES
         src/Singleton.h
         src/PomodoroViewModel.h

@@ -36,6 +36,8 @@ public:
 
     Q_INVOKABLE void set(const QString &key, const QVariant &value);
     Q_INVOKABLE void resetDefaults();
+    // Full text of a bundled licence file, path relative to the QML module root (Settings > Licences)
+    Q_INVOKABLE QString licenseText(const QString &file) const;
     // 27.4 -> "27°C" or "81°F" depending on weather.units (bind together with `Settings.values`)
     Q_INVOKABLE QString tempText(double celsius) const;
 
