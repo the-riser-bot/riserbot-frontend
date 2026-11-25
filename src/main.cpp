@@ -89,7 +89,7 @@ struct DevOptions
     QCommandLineOption size{QStringLiteral("size"), QStringLiteral("Initial window size WxH, e.g. 1280x720 (default 800x480)."),
                             QStringLiteral("WxH")};
     QCommandLineOption clockFont{QStringLiteral("clock-font"),
-                                 QStringLiteral("Home clock font: system | lcd | pixel | bentham | bungee (this run only)."),
+                                 QStringLiteral("Home clock font: system | lcd | pixel | aldrich | bungee (this run only)."),
                                  QStringLiteral("key")};
     QCommandLineOption clockLayout{QStringLiteral("clock-layout"),
                                    QStringLiteral("Home clock layout: horizontal | vertical | analog (this run only)."),

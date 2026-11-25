@@ -26,7 +26,7 @@ Item {
     // other, and binding straight to FontMetrics gave stale numbers when the font was switched at run time.
     //  cellR / colonR: width of the widest digit / of the colon      digitH: height of the digits
     //  digitShift: how far the digits sit above the centre of the text box (a font's line box is not centred on
-    //  its digits, e.g. Press Start 2P, Bentham), so each Text is moved by digitShift * fs to centre the digits.
+    //  its digits, e.g. Press Start 2P), so each Text is moved by digitShift * fs to centre the digits.
     FontMetrics {
         id: fm
         font.family: root.fontEntry.family

@@ -83,7 +83,7 @@ if (( quick )); then
   done
 else
   for layout in horizontal vertical analog; do
-    for font in system lcd pixel bentham bungee; do
+    for font in system lcd pixel aldrich bungee; do
       for lang in zh_TW en; do
         shot "clock-$layout-$font-$lang" --page 0 --clock-layout "$layout" --clock-font "$font" --time 12:34 --lang "$lang"
       done
