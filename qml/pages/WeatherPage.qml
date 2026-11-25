@@ -34,7 +34,6 @@ Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.preferredWidth: 2
-            detailed: true
         }
 
         Card {

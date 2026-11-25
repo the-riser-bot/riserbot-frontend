@@ -24,7 +24,7 @@ Item {
             Layout.preferredHeight: 1
             spacing: Theme.gap
 
-            WeatherCard {
+            ClockWeatherCard {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.preferredWidth: 2
