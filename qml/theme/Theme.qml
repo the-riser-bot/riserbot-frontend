@@ -104,11 +104,11 @@ QtObject {
     // ---- home clock fonts (Settings: appearance.clockFont) ----
     // key = setting value, family = font family name, scale = size factor tuned per font
     // (pixel fonts are wider), weight = the weight of the bundled file, colonRaise = how far (fraction of the
-    // pixel size) the colon is lifted so it sits at the digits' mid height (Doto and Bungee draw it low).
+    // pixel size) the colon is lifted so it sits at the digits' mid height (Pixelify Sans and Bungee draw it low).
     // Files: fonts/, licences: fonts/licenses/.
     readonly property var clockFonts: [
         { key: "system", family: "Google Sans Flex", scale: 1.0, weight: Font.Normal, colonRaise: 0, label: qsTr("System font") },
-        { key: "lcd",    family: "Doto",             scale: 1.0, weight: Font.Normal, colonRaise: 0.10,   label: qsTr("LCD dot matrix") },
+        { key: "lcd",    family: "Pixelify Sans", scale: 1.0, weight: Font.Normal, colonRaise: 0.09,   label: qsTr("LCD dot matrix") },
         { key: "pixel",  family: "Press Start 2P",   scale: 1.0, weight: Font.Normal, colonRaise: 0, label: qsTr("Retro console") },
         { key: "bentham", family: "Bentham",         scale: 1.0, weight: Font.Normal, colonRaise: 0, label: qsTr("Bentham") },
         { key: "bungee", family: "Bungee",           scale: 1.0, weight: Font.Normal, colonRaise: 0.045, label: qsTr("Bungee") }
