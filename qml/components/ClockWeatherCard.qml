@@ -30,19 +30,24 @@ Card {
 
         // Clock + date sit together as one group, centred in the space above the weather line.
         // Digital layouts: the date goes right under the drawn digits (ClockView.visualHeight), not under its box.
-        // Analog: the dial uses the full height and the date sits beside it.
+        // Analog: dial and date sit side by side as one group, centred both ways.
         Item {
             id: stage
             Layout.fillWidth: true
             Layout.fillHeight: true
+            // Layout.alignment: Qt.AlignVCenter
             readonly property real gap: 4
+            // analog only
+            readonly property real dial: height * 0.95
+            readonly property real dateW: Math.min(dateText.implicitWidth, width - dial - Theme.pad)
+            readonly property real groupX: (width - (dial + Theme.pad + dateW)) / 2
 
             ClockView {
                 id: clk
-                width: root.analog ? stage.height : stage.width
-                height: root.analog ? stage.height : stage.height - dateText.implicitHeight
-                x: 0
-                y: root.analog ? 0
+                width: root.analog ? stage.dial : stage.width
+                height: root.analog ? stage.dial : stage.height - dateText.implicitHeight
+                x: root.analog ? stage.groupX : 0
+                y: root.analog ? (stage.height - height) / 2
                    : (stage.height - (visualHeight + stage.gap + dateText.implicitHeight)) / 2 + visualHeight / 2 - height / 2
                 family: Settings.values["appearance.clockFont"] || "system"
                 layout: root.layoutKey
@@ -50,13 +55,13 @@ Card {
             }
             Text {
                 id: dateText
-                x: root.analog ? clk.width + Theme.pad : 0
-                width: stage.width - x
+                x: root.analog ? stage.groupX + stage.dial + Theme.pad : 0
+                width: root.analog ? stage.dateW : stage.width
                 y: root.analog ? (stage.height - height) / 2 : clk.y + clk.height / 2 + clk.visualHeight / 2 + stage.gap
                 horizontalAlignment: root.analog ? Text.AlignLeft : Text.AlignHCenter
                 text: root.dateLine
                 color: Theme.inkSurfaceVariant
-                font.pixelSize: Theme.bodyL
+                font.pixelSize: Theme.bodyM
                 elide: Text.ElideRight
             }
         }
