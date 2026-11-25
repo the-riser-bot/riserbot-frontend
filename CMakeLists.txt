@@ -24,6 +24,7 @@ qt_add_qml_module(riserbot-frontend
         qml/Clock.qml
         qml/theme/Theme.qml
         qml/theme/Palette.js
+        qml/ClockMath.js
         # building blocks
         qml/components/Box.qml
         qml/components/Icon.qml
@@ -42,6 +43,7 @@ qt_add_qml_module(riserbot-frontend
         qml/components/PageDots.qml
         qml/components/LoopPages.qml
         qml/components/WeatherIcon.qml
+        qml/components/ClockDial.qml
         qml/components/DialogSurface.qml
         qml/components/ConfirmDialog.qml
         qml/components/ModuleDialog.qml

@@ -15,6 +15,9 @@ while getopts "ql" o; do case $o in q) quick=1 ;; l) lint=1 ;; *) exit 2 ;; esac
 shotdir="$src/build/shots"
 rm -rf "$shotdir"; mkdir -p "$shotdir"
 
+# Unit tests for the pure-JS helpers (Qt Quick Test); skipped when qmltestrunner is not found.
+qtr=$(command -v qmltestrunner6 || true)
+[[ -z "$qtr" && -n "${CMAKE_PREFIX_PATH:-}" && -x "${CMAKE_PREFIX_PATH%%:*}/bin/qmltestrunner" ]] && qtr="${CMAKE_PREFIX_PATH%%:*}/bin/qmltestrunner"
 bad='TypeError|ReferenceError|is not a type|Binding loop|Cannot assign|unavailable|qrc:/.*(Warning|Error)|font failed|unknown screen'
 failures=()
 count=0
@@ -111,6 +114,12 @@ if (( lint )); then
       fi
     done < "$f"
   done < <(find "$src/qml" -name '*.qml' -not -path "$src/qml/theme/*")
+fi
+
+if [[ -n "$qtr" ]]; then
+  "$qtr" -input "$src/tests" >"$shotdir/qmltest.log" 2>&1 || failures+=("qmltestrunner failed, see $shotdir/qmltest.log")
+else
+  echo "note: qmltestrunner not found, skipping QML unit tests"
 fi
 
 if (( ${#failures[@]} )); then
