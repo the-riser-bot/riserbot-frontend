@@ -44,6 +44,7 @@ qt_add_qml_module(riserbot-frontend
         qml/components/LoopPages.qml
         qml/components/WeatherIcon.qml
         qml/components/ClockDial.qml
+        qml/components/ClockView.qml
         qml/components/DialogSurface.qml
         qml/components/ConfirmDialog.qml
         qml/components/ModuleDialog.qml
