@@ -21,31 +21,34 @@ Item {
     readonly property string hh: ClockMath.pad2(hour)
     readonly property string mm: ClockMath.pad2(minute)
 
-    // Width ratios (advance / pixel size) measured once per font at 100 px.
+    // Font measurements as ratios of the pixel size, taken at 100 px with FontMetrics. They are re-measured
+    // in measure(), queued after FontMetrics has settled: the family and weight are applied one after the
+    // other, and binding straight to FontMetrics gave stale numbers when the font was switched at run time.
+    //  cellR / colonR: width of the widest digit / of the colon      digitH: height of the digits
+    //  digitShift: how far the digits sit above the centre of the text box (a font's line box is not centred on
+    //  its digits, e.g. Press Start 2P, Bentham), so each Text is moved by digitShift * fs to centre the digits.
     FontMetrics {
         id: fm
         font.family: root.fontEntry.family
         font.pixelSize: 100
         font.weight: root.fontEntry.weight
+        onFontChanged: Qt.callLater(root.measure)
     }
-    readonly property real cellR: {
-        fm.font
-        let m = 0
+    property real cellR: 0.6
+    property real colonR: 0.3
+    property real digitH: 0.7
+    property real digitShift: 0
+    function measure() {
+        let widest = 0
         for (const d of "0123456789")
-            m = Math.max(m, fm.advanceWidth(d))
-        return m / 100
+            widest = Math.max(widest, fm.advanceWidth(d))
+        const box = fm.tightBoundingRect("0123456789")
+        cellR = widest / 100
+        colonR = fm.advanceWidth(":") / 100
+        digitH = box.height / 100
+        digitShift = ((-box.y - box.height / 2) - (fm.ascent - fm.descent) / 2) / 100
     }
-    readonly property real colonR: { fm.font; return fm.advanceWidth(":") / 100 }
-    // Where the digits really sit in the text box (measured at 100 px): a font's line box is not centred on its
-    // digits (Press Start 2P, Bentham...), so each Text is shifted by digitShift * fs to centre the digits.
-    readonly property rect digitsBox: { fm.font; return fm.tightBoundingRect("0123456789") }
-    readonly property real digitH: digitsBox.height / 100
-    readonly property real digitShift: {
-        fm.font
-        const digitCentreAboveBaseline = -digitsBox.y - digitsBox.height / 2
-        const boxCentreAboveBaseline = (fm.ascent - fm.descent) / 2
-        return (digitCentreAboveBaseline - boxCentreAboveBaseline) / 100
-    }
+    Component.onCompleted: Qt.callLater(measure)
 
     // Pixel size that fits the area (then the per-font scale).
     readonly property real fs: {
