@@ -73,6 +73,25 @@ if (( ! quick )); then
   done
 fi
 
+# Home clock: layouts x fonts x languages (time frozen so the shots are comparable)
+if (( quick )); then
+  for layout in vertical analog; do
+    shot "clock-$layout-quick" --page 0 --clock-layout "$layout" --time 12:34 --lang zh_TW
+  done
+else
+  for layout in horizontal vertical analog; do
+    for font in system lcd pixel vt323 bungee; do
+      for lang in zh_TW en; do
+        shot "clock-$layout-$font-$lang" --page 0 --clock-layout "$layout" --clock-font "$font" --time 12:34 --lang "$lang"
+      done
+    done
+    for t in 00:05 23:59; do   # hour / day edges
+      shot "clock-$layout-edge-${t/:/}" --page 0 --clock-layout "$layout" --time "$t" --lang en
+    done
+  done
+  shot "clock-vertical-1280x720" --page 0 --clock-layout vertical --time 12:34 --size 1280x720
+fi
+
 if (( lint )); then
   while IFS= read -r f; do
     n=0
