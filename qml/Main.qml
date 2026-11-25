@@ -28,6 +28,8 @@ Window {
     readonly property int pageOthers: 4
     readonly property int settingsSectionSystem: 4
 
+    readonly property int homePage: 0   // first page; its clock card already shows the time
+
     function goTo(page) { pages.go(page) }
 
     // Real panel size 800x480; the 800x480 stage inside maps 1:1 (other sizes scale to fit)
@@ -104,6 +106,8 @@ Window {
             Rectangle { anchors.fill: parent; color: Theme.surface }
 
             Row {
+                // Hidden on the home page (its clock card shows time and date), unless an App screen covers it.
+                visible: pages.currentIndex !== win.homePage || screens.active
                 anchors.left: parent.left
                 anchors.leftMargin: 12
                 anchors.verticalCenter: parent.verticalCenter
