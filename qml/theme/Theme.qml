@@ -101,6 +101,23 @@ QtObject {
     readonly property int titleL: 22
     readonly property int headlineS: 24
 
+    // ---- home clock fonts (Settings: appearance.clockFont) ----
+    // key = setting value, family = font family name, scale = size factor tuned per font
+    // (pixel fonts are wider), weight = the weight of the bundled file. Files: fonts/, licences: fonts/licenses/.
+    readonly property var clockFonts: [
+        { key: "system", family: "Google Sans Flex", scale: 1.0, weight: Font.Normal, label: qsTr("System font") },
+        { key: "lcd",    family: "Doto",             scale: 1.0, weight: Font.Bold,   label: qsTr("LCD dot matrix") },
+        { key: "pixel",  family: "Press Start 2P",   scale: 1.0, weight: Font.Normal, label: qsTr("Retro console") },
+        { key: "vt323",  family: "VT323",            scale: 1.0, weight: Font.Normal, label: qsTr("VT323") },
+        { key: "bungee", family: "Bungee",           scale: 1.0, weight: Font.Normal, label: qsTr("Bungee") }
+    ]
+    // Entry for `key`; an unknown or missing key gives the system font.
+    function clockFont(key) {
+        for (let i = 0; i < clockFonts.length; ++i)
+            if (clockFonts[i].key === key) return clockFonts[i]
+        return clockFonts[0]
+    }
+
     // ---- state layers / motion ----
     readonly property real statePressed: 0.10
     readonly property real stateDisabled: 0.38
