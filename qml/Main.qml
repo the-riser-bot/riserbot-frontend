@@ -85,6 +85,7 @@ Window {
 
         PageDots {
             anchors.right: parent.right
+            anchors.rightMargin: Theme.gap / 2    // centre between the page content and the screen edge
             anchors.top: topBar.bottom
             anchors.bottom: parent.bottom
             width: Theme.dotsW
