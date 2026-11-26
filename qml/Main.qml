@@ -267,5 +267,6 @@ Window {
     Shortcut { sequence: "Ctrl+M"; enabled: win.mockBackend; onActivated: Dev.toggleModule(0) }
     Shortcut { sequence: "Ctrl+Shift+M"; enabled: win.mockBackend; onActivated: Dev.toggleModule(1) }
     Shortcut { sequence: "Ctrl+E"; enabled: win.mockBackend; onActivated: Dev.toggleWired() }
+    Shortcut { sequence: "Ctrl+R"; enabled: win.mockBackend; onActivated: Dev.seedCalendar(5) }
     Shortcut { sequence: "Alt+Left"; onActivated: screens.back() }
 }

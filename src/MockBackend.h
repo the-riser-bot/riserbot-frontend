@@ -21,6 +21,7 @@ public:
     RB_SINGLETON(MockBackend)
 
     // Developer shortcuts (bound in Main.qml)
+    Q_INVOKABLE void seedCalendar(int firstInMin = 40);
     Q_INVOKABLE void toggleOnline();
     Q_INVOKABLE void toggleNetwork();
     Q_INVOKABLE void toggleModule(int slot);
@@ -32,7 +33,6 @@ private slots:
     void firmwareStep();
 
 private:
-    void seedCalendar();
     void publishWeather();
     void publishPomodoro();
     void tickPomodoro();

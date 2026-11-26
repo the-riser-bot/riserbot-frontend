@@ -328,7 +328,7 @@ void MockBackend::publishWeather()
     w->setUpdated(m_weatherAt, !m_networkUp);
 }
 
-void MockBackend::seedCalendar()
+void MockBackend::seedCalendar(int firstInMin)
 {
     using E = CalendarViewModel::Event;
     const QDateTime now = QDateTime::currentDateTime();
@@ -338,7 +338,7 @@ void MockBackend::seedCalendar()
     const qint64 t0 = now.toMSecsSinceEpoch();
 
     QList<E> ev;
-    ev.append({QStringLiteral("Sprint planning"), t0 + 40 * min, t0 + 100 * min, QStringLiteral("google"), false});
+    ev.append({QStringLiteral("Sprint planning"), t0 + firstInMin * min, t0 + (firstInMin + 60) * min, QStringLiteral("google"), false});
     ev.append({QStringLiteral("1:1 with Alex"), t0 + 190 * min, t0 + 220 * min, QStringLiteral("outlook"), false});
     ev.append({QStringLiteral("Prototype demo"), at(today.addDays(1), 9, 30), at(today.addDays(1), 10, 30), QStringLiteral("google"), false});
     ev.append({QStringLiteral("Supplier call"), at(today.addDays(1), 14, 0), at(today.addDays(1), 15, 30), QStringLiteral("outlook"), false});
