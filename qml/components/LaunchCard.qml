@@ -2,7 +2,8 @@ import QtQuick
 import QtQuick.Layouts
 import RiserBot
 
-// First three launcher apps; tap a tile to run it, tap elsewhere to open the Apps page.
+// First three launcher apps plus the power tile; tap a tile to use it, tap elsewhere to open
+// the Apps page.
 Card {
     id: root
     title: qsTr("Quick launch")
@@ -10,24 +11,14 @@ Card {
 
     signal menuRequested()
 
-    headerContent: [
-        IconButton {
-            anchors.verticalCenter: parent.verticalCenter
-            icon: "power"
-            onClicked: root.menuRequested()
-        }
-    ]
-
     RowLayout {
         anchors.fill: parent
-        spacing: 8
-        enabled: Pc.online
-        opacity: Pc.online ? 1 : 0.35
+        spacing: 0
 
         Repeater {
             model: Launcher.apps.slice(0, 3)
 
-            Item {
+            TileButton {
                 id: tile
                 required property var modelData
                 property bool flash: false
@@ -35,50 +26,36 @@ Card {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.preferredWidth: 1
+                enabled: Pc.online
+                icon: modelData.icon
+                label: modelData.name
+                highlighted: flash
+                onClicked: {
+                    Launcher.launch(modelData.id)
+                    flash = true
+                    flashTimer.restart()
+                }
 
-                Box {
-                    anchors.fill: parent
-                    radius: Theme.shapeMd
-                    fillColor: tile.flash ? Theme.primary : (ma.pressed ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh)
-                }
-                Column {
-                    anchors.centerIn: parent
-                    width: parent.width - 10
-                    spacing: 6
-                    Icon {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        name: tile.modelData.icon
-                        size: 32
-                        color: tile.flash ? Theme.inkPrimary : Theme.primary
-                    }
-                    Text {
-                        width: parent.width
-                        text: tile.modelData.name
-                        color: tile.flash ? Theme.inkPrimary : Theme.inkSurface
-                        font.pixelSize: Theme.labelM + 1
-                        horizontalAlignment: Text.AlignHCenter
-                        elide: Text.ElideRight
-                    }
-                }
-                MouseArea {
-                    id: ma
-                    anchors.fill: parent
-                    onClicked: {
-                        Launcher.launch(tile.modelData.id)
-                        tile.flash = true
-                        flashTimer.restart()
-                    }
-                }
                 Timer { id: flashTimer; interval: 600; onTriggered: tile.flash = false }
             }
         }
-    }
 
-    Text {
-        visible: Launcher.count === 0
-        anchors.centerIn: parent
-        text: qsTr("No shortcuts yet")
-        color: Theme.inkSurfaceVariant
-        font.pixelSize: Theme.bodyL
+        Text {
+            visible: Launcher.count === 0
+            Layout.fillWidth: true
+            Layout.preferredWidth: 3
+            text: qsTr("No shortcuts yet")
+            color: Theme.inkSurfaceVariant
+            font.pixelSize: Theme.bodyL
+            horizontalAlignment: Text.AlignHCenter
+            elide: Text.ElideRight
+        }
+
+        PowerTile {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            Layout.preferredWidth: 1
+            onClicked: root.menuRequested()
+        }
     }
 }

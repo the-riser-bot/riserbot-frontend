@@ -44,6 +44,7 @@ qt_add_qml_module(riserbot-frontend
         qml/components/Icon.qml
         qml/components/IconButton.qml
         qml/components/TileButton.qml
+        qml/components/PowerTile.qml
         qml/components/AppScreen.qml
         qml/components/ScreenStack.qml
         qml/components/IconGlyphs.js

@@ -5,16 +5,7 @@ import RiserBot
 Item {
     id: root
 
-    // Overlays living in Main.qml's stage
-    required property var dialog
-
-    // Ask first unless the user turned the confirmation off (Settings > PC)
-    function powerAction(title, message, confirmText, action) {
-        if (Settings.values["pc.confirmPower"])
-            root.dialog.ask(title, message, confirmText, action)
-        else
-            action()
-    }
+    signal openQuickMenu()
 
     RowLayout {
         anchors.fill: parent
@@ -137,81 +128,42 @@ Item {
                     }
                 }
 
-                // six actions fill the space under the sliders: macros on top, power below
+                // macros and the power tile fill the space under the sliders, two per row
                 GridLayout {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     Layout.topMargin: 6
-                    columns: 3
-                    rowSpacing: 6
-                    columnSpacing: 6
+                    columns: 2
+                    rowSpacing: 0
+                    columnSpacing: 0
 
                     Repeater {
                         model: Pc.macros
-                        RbButton {
+                        TileButton {
                             required property var modelData
                             Layout.fillWidth: true
                             Layout.fillHeight: true
                             Layout.preferredWidth: 1
+                            Layout.preferredHeight: 1
                             enabled: Pc.online
                             // mute is a toggle: label and icon show the action the press will do
                             icon: modelData.id === "mute" ? (Pc.muted ? "volume" : "mute")
                                 : modelData.id === "lock" ? "lock" : "camera"
                             // built-in macros are translated here by id; unknown ones show the agent's name
-                            text: modelData.id === "mute" ? (Pc.muted ? qsTr("Unmute") : qsTr("Mute"))
-                                : modelData.id === "screenshot" ? qsTr("Screenshot")
-                                : modelData.id === "lock" ? qsTr("Lock")
-                                : modelData.name
+                            label: modelData.id === "mute" ? (Pc.muted ? qsTr("Unmute") : qsTr("Mute"))
+                                 : modelData.id === "screenshot" ? qsTr("Screenshot")
+                                 : modelData.id === "lock" ? qsTr("Lock")
+                                 : modelData.name
                             onClicked: Pc.runMacro(modelData.id)
                         }
                     }
 
-                    RbButton {
-                        visible: !Pc.online
-                        Layout.columnSpan: 3
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        kind: "primary"
-                        icon: "power"
-                        text: qsTr("Power on")
-                        enabled: !Pc.waking
-                        onClicked: Pc.wake()
-                    }
-                    RbButton {
-                        visible: Pc.online
+                    PowerTile {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         Layout.preferredWidth: 1
-                        kind: "primary"
-                        icon: "moon"
-                        text: qsTr("Sleep")
-                        onClicked: root.powerAction(qsTr("Put PC to sleep?"),
-                                                    qsTr("The PC will go to sleep. You can wake it with Power on."),
-                                                    qsTr("Sleep"), function () { Pc.sleep() })
-                    }
-                    RbButton {
-                        visible: Pc.online
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        Layout.preferredWidth: 1
-                        kind: "warn"
-                        icon: "restart"
-                        text: qsTr("Restart")
-                        onClicked: root.powerAction(qsTr("Restart PC?"),
-                                                    qsTr("Unsaved work on the PC may be lost."),
-                                                    qsTr("Restart"), function () { Pc.reboot() })
-                    }
-                    RbButton {
-                        visible: Pc.online
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        Layout.preferredWidth: 1
-                        kind: "danger"
-                        icon: "power"
-                        text: qsTr("Shut down")
-                        onClicked: root.powerAction(qsTr("Shut down PC?"),
-                                                    qsTr("Unsaved work on the PC may be lost."),
-                                                    qsTr("Shut down"), function () { Pc.shutdown() })
+                        Layout.preferredHeight: 1
+                        onClicked: root.openQuickMenu()
                     }
                 }
             }

@@ -2,8 +2,8 @@ import QtQuick
 import QtQuick.Layouts
 import RiserBot
 
-// PC power menu (power on, shut down, restart, log out, lock), opened from the Quick launch
-// cards. A centred M3 dialog over a dimmed scrim; rows are 52 px with a leading icon.
+// PC power menu (power on, shut down, restart, sleep, log out, lock), opened from the power
+// tile (PowerTile) on the home, PC and Apps pages. A centred M3 dialog over a dimmed scrim; rows are 52 px with a leading icon.
 Item {
     id: root
 
@@ -33,6 +33,9 @@ Item {
                                  qsTr("Shut down"), function () { Pc.shutdown() }); break
         case "reboot":   guarded(qsTr("Restart PC?"), qsTr("Unsaved work on the PC may be lost."),
                                  qsTr("Restart"), function () { Pc.reboot() }); break
+        case "sleep":    guarded(qsTr("Put PC to sleep?"),
+                                 qsTr("The PC will go to sleep. You can wake it with Power on."),
+                                 qsTr("Sleep"), function () { Pc.sleep() }); break
         case "logout":   guarded(qsTr("Log out of PC?"), qsTr("Unsaved work on the PC may be lost."),
                                  qsTr("Log out"), function () { Pc.logout() }); break
         }
@@ -48,6 +51,7 @@ Item {
                 { id: "wake",     icon: "wake",    label: qsTr("Power on") },
                 { id: "shutdown", icon: "power",   label: qsTr("Shut down"), danger: true },
                 { id: "reboot",   icon: "restart", label: qsTr("Restart") },
+                { id: "sleep",    icon: "moon",    label: qsTr("Sleep") },
                 { id: "logout",   icon: "logout",  label: qsTr("Log out") },
                 { id: "lock",     icon: "lock",    label: qsTr("Lock") }
             ]

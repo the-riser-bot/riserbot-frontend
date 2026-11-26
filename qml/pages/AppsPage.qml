@@ -16,11 +16,6 @@ Item {
         title: qsTr("Quick launch")
 
         headerContent: [
-            IconButton {
-                anchors.verticalCenter: parent.verticalCenter
-                icon: "power"
-                onClicked: root.openQuickMenu()
-            },
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: Pc.online ? qsTr("Opens on your PC") : qsTr("PC is off")
@@ -29,39 +24,53 @@ Item {
             }
         ]
 
-        GridView {
-            id: grid
+        Flickable {
+            id: flick
             anchors.fill: parent
             clip: true
             interactive: contentHeight > height
-            enabled: Pc.online
-            opacity: Pc.online ? 1 : 0.35
-            model: Launcher.apps
+            contentHeight: grid.height
 
-            readonly property int columns: 5
-            cellWidth: Math.floor(width / columns)
-            cellHeight: 104
+            Grid {
+                id: grid
+                width: flick.width
+                columns: 5
 
-            delegate: TileButton {
-                id: cell
-                required property var modelData
-                property bool flash: false
+                readonly property int cellWidth: Math.floor(width / columns)
+                readonly property int cellHeight: 104
 
-                width: grid.cellWidth
-                height: grid.cellHeight
-                icon: modelData.icon
-                label: modelData.name
-                highlighted: flash
-                onClicked: {
-                    Launcher.launch(modelData.id)
-                    flash = true
-                    flashTimer.restart()
+                Repeater {
+                    model: Launcher.apps
+
+                    TileButton {
+                        id: cell
+                        required property var modelData
+                        property bool flash: false
+
+                        width: grid.cellWidth
+                        height: grid.cellHeight
+                        enabled: Pc.online
+                        icon: modelData.icon
+                        label: modelData.name
+                        highlighted: flash
+                        onClicked: {
+                            Launcher.launch(modelData.id)
+                            flash = true
+                            flashTimer.restart()
+                        }
+
+                        Timer {
+                            id: flashTimer
+                            interval: 600
+                            onTriggered: cell.flash = false
+                        }
+                    }
                 }
 
-                Timer {
-                    id: flashTimer
-                    interval: 600
-                    onTriggered: cell.flash = false
+                PowerTile {
+                    width: grid.cellWidth
+                    height: grid.cellHeight
+                    onClicked: root.openQuickMenu()
                 }
             }
         }

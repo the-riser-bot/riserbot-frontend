@@ -9,22 +9,22 @@
         <translation>快速開啟</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppsPage.qml" line="26"/>
+        <location filename="../qml/pages/AppsPage.qml" line="21"/>
         <source>Opens on your PC</source>
         <translation>在電腦上開啟</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppsPage.qml" line="26"/>
+        <location filename="../qml/pages/AppsPage.qml" line="21"/>
         <source>PC is off</source>
         <translation>電腦已關機</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppsPage.qml" line="75"/>
+        <location filename="../qml/pages/AppsPage.qml" line="84"/>
         <source>No shortcuts yet</source>
         <translation>尚未加入捷徑</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppsPage.qml" line="81"/>
+        <location filename="../qml/pages/AppsPage.qml" line="90"/>
         <source>Add apps in the RiserBot desktop app.</source>
         <translation>請在 RiserBot 桌面端加入應用程式。</translation>
     </message>
@@ -91,12 +91,12 @@
 <context>
     <name>LaunchCard</name>
     <message>
-        <location filename="../qml/components/LaunchCard.qml" line="8"/>
+        <location filename="../qml/components/LaunchCard.qml" line="9"/>
         <source>Quick launch</source>
         <translation>快速啟動</translation>
     </message>
     <message>
-        <location filename="../qml/components/LaunchCard.qml" line="80"/>
+        <location filename="../qml/components/LaunchCard.qml" line="47"/>
         <source>No shortcuts yet</source>
         <translation>尚無捷徑</translation>
     </message>
@@ -104,32 +104,32 @@
 <context>
     <name>Main</name>
     <message>
-        <location filename="../qml/Main.qml" line="211"/>
+        <location filename="../qml/Main.qml" line="212"/>
         <source>Backend offline – cannot connect</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="251"/>
+        <location filename="../qml/Main.qml" line="252"/>
         <source>Update interval</source>
         <translation>更新間隔</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="251"/>
+        <location filename="../qml/Main.qml" line="252"/>
         <source>min</source>
         <translation>分鐘</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="253"/>
+        <location filename="../qml/Main.qml" line="254"/>
         <source>Shut down PC?</source>
         <translation>將電腦關機？</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="253"/>
+        <location filename="../qml/Main.qml" line="254"/>
         <source>Unsaved work on the PC may be lost.</source>
         <translation>電腦上未儲存的工作可能會遺失。</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="253"/>
+        <location filename="../qml/Main.qml" line="254"/>
         <source>Shut down</source>
         <translation>關機</translation>
     </message>
@@ -306,134 +306,85 @@
 <context>
     <name>PcPage</name>
     <message>
-        <location filename="../qml/pages/PcPage.qml" line="161"/>
+        <location filename="../qml/pages/PcPage.qml" line="153"/>
         <source>Mute</source>
         <translation>靜音</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PcPage.qml" line="161"/>
+        <location filename="../qml/pages/PcPage.qml" line="153"/>
         <source>Unmute</source>
         <translation>取消靜音</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PcPage.qml" line="31"/>
+        <location filename="../qml/pages/PcPage.qml" line="22"/>
         <source>Status</source>
         <translation>狀態</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PcPage.qml" line="37"/>
+        <location filename="../qml/pages/PcPage.qml" line="28"/>
         <source>Waking…</source>
         <translation>開機中…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PcPage.qml" line="37"/>
+        <location filename="../qml/pages/PcPage.qml" line="28"/>
         <source>Online</source>
         <translation>在線</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PcPage.qml" line="37"/>
+        <location filename="../qml/pages/PcPage.qml" line="28"/>
         <source>Offline</source>
         <translation>離線</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PcPage.qml" line="70"/>
+        <location filename="../qml/pages/PcPage.qml" line="61"/>
         <source>RAM</source>
         <translation>記憶體</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PcPage.qml" line="76"/>
+        <location filename="../qml/pages/PcPage.qml" line="67"/>
         <source>Disk</source>
         <translation>磁碟</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PcPage.qml" line="88"/>
+        <location filename="../qml/pages/PcPage.qml" line="79"/>
         <source>Waking up the PC…</source>
         <translation>正在喚醒電腦…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PcPage.qml" line="88"/>
+        <location filename="../qml/pages/PcPage.qml" line="79"/>
         <source>PC is off</source>
         <translation>電腦已關機</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PcPage.qml" line="99"/>
+        <location filename="../qml/pages/PcPage.qml" line="90"/>
         <source>Controls</source>
         <translation>控制</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PcPage.qml" line="57"/>
+        <location filename="../qml/pages/PcPage.qml" line="48"/>
         <source>CPU</source>
         <translation>CPU</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PcPage.qml" line="59"/>
-        <location filename="../qml/pages/PcPage.qml" line="65"/>
+        <location filename="../qml/pages/PcPage.qml" line="50"/>
+        <location filename="../qml/pages/PcPage.qml" line="56"/>
         <source>%1°C</source>
         <translation>%1°C</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PcPage.qml" line="63"/>
+        <location filename="../qml/pages/PcPage.qml" line="54"/>
         <source>GPU</source>
         <translation>GPU</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PcPage.qml" line="162"/>
+        <location filename="../qml/pages/PcPage.qml" line="154"/>
         <source>Screenshot</source>
         <translation>截圖</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PcPage.qml" line="163"/>
+        <location filename="../qml/pages/PcPage.qml" line="155"/>
         <source>Lock</source>
         <translation>鎖定</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/PcPage.qml" line="176"/>
-        <source>Power on</source>
-        <translation>開機</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/PcPage.qml" line="187"/>
-        <location filename="../qml/pages/PcPage.qml" line="190"/>
-        <source>Sleep</source>
-        <translation>睡眠</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/PcPage.qml" line="188"/>
-        <source>Put PC to sleep?</source>
-        <translation>讓電腦睡眠？</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/PcPage.qml" line="189"/>
-        <source>The PC will go to sleep. You can wake it with Power on.</source>
-        <translation>電腦將進入睡眠，可用「開機」喚醒。</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/PcPage.qml" line="199"/>
-        <location filename="../qml/pages/PcPage.qml" line="202"/>
-        <source>Restart</source>
-        <translation>重新啟動</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/PcPage.qml" line="200"/>
-        <source>Restart PC?</source>
-        <translation>重新啟動電腦？</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/PcPage.qml" line="201"/>
-        <location filename="../qml/pages/PcPage.qml" line="213"/>
-        <source>Unsaved work on the PC may be lost.</source>
-        <translation>電腦上未儲存的工作可能會遺失。</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/PcPage.qml" line="211"/>
-        <location filename="../qml/pages/PcPage.qml" line="214"/>
-        <source>Shut down</source>
-        <translation>關機</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/PcPage.qml" line="212"/>
-        <source>Shut down PC?</source>
-        <translation>將電腦關機？</translation>
     </message>
 </context>
 <context>
@@ -490,6 +441,14 @@
     </message>
 </context>
 <context>
+    <name>PowerTile</name>
+    <message>
+        <location filename="../qml/components/PowerTile.qml" line="8"/>
+        <source>Power</source>
+        <translation>電源</translation>
+    </message>
+</context>
+<context>
     <name>QuickMenu</name>
     <message>
         <location filename="../qml/components/QuickMenu.qml" line="32"/>
@@ -499,13 +458,13 @@
     <message>
         <location filename="../qml/components/QuickMenu.qml" line="32"/>
         <location filename="../qml/components/QuickMenu.qml" line="34"/>
-        <location filename="../qml/components/QuickMenu.qml" line="36"/>
+        <location filename="../qml/components/QuickMenu.qml" line="39"/>
         <source>Unsaved work on the PC may be lost.</source>
         <translation>電腦上未儲存的工作可能會遺失。</translation>
     </message>
     <message>
         <location filename="../qml/components/QuickMenu.qml" line="33"/>
-        <location filename="../qml/components/QuickMenu.qml" line="49"/>
+        <location filename="../qml/components/QuickMenu.qml" line="52"/>
         <source>Shut down</source>
         <translation>關機</translation>
     </message>
@@ -516,28 +475,44 @@
     </message>
     <message>
         <location filename="../qml/components/QuickMenu.qml" line="35"/>
-        <location filename="../qml/components/QuickMenu.qml" line="50"/>
+        <location filename="../qml/components/QuickMenu.qml" line="53"/>
         <source>Restart</source>
         <translation>重新啟動</translation>
     </message>
     <message>
         <location filename="../qml/components/QuickMenu.qml" line="36"/>
+        <source>Put PC to sleep?</source>
+        <translation>讓電腦睡眠？</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/QuickMenu.qml" line="37"/>
+        <source>The PC will go to sleep. You can wake it with Power on.</source>
+        <translation>電腦將進入睡眠，可用「開機」喚醒。</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/QuickMenu.qml" line="38"/>
+        <location filename="../qml/components/QuickMenu.qml" line="54"/>
+        <source>Sleep</source>
+        <translation>睡眠</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/QuickMenu.qml" line="39"/>
         <source>Log out of PC?</source>
         <translation>登出電腦？</translation>
     </message>
     <message>
-        <location filename="../qml/components/QuickMenu.qml" line="37"/>
-        <location filename="../qml/components/QuickMenu.qml" line="51"/>
+        <location filename="../qml/components/QuickMenu.qml" line="40"/>
+        <location filename="../qml/components/QuickMenu.qml" line="55"/>
         <source>Log out</source>
         <translation>登出</translation>
     </message>
     <message>
-        <location filename="../qml/components/QuickMenu.qml" line="48"/>
+        <location filename="../qml/components/QuickMenu.qml" line="51"/>
         <source>Power on</source>
         <translation>開機</translation>
     </message>
     <message>
-        <location filename="../qml/components/QuickMenu.qml" line="52"/>
+        <location filename="../qml/components/QuickMenu.qml" line="56"/>
         <source>Lock</source>
         <translation>鎖定</translation>
     </message>

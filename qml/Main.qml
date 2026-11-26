@@ -77,7 +77,7 @@ Window {
                 onOpenQuickMenu: quickMenu.open()
                 onOpenScreen: name => screens.open(name, {})
             }
-            PcPage { dialog: confirm }
+            PcPage { onOpenQuickMenu: quickMenu.open() }
             AppsPage { onOpenQuickMenu: quickMenu.open() }
             ModulesPage { dialog: moduleDialog }
             OthersPage { onOpenScreen: name => screens.open(name, {}) }

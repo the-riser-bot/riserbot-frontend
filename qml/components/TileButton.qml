@@ -2,7 +2,7 @@ import QtQuick
 import RiserBot
 
 // Launcher tile: rounded container with an icon over a label. `highlighted` is the short
-// "just launched" flash.
+// "just launched" flash; a disabled tile is dimmed.
 Item {
     id: root
 
@@ -10,6 +10,8 @@ Item {
     property string label: ""
     property bool highlighted: false
     signal clicked()
+
+    opacity: enabled ? 1 : Theme.stateDisabled
 
     Box {
         anchors.fill: parent
