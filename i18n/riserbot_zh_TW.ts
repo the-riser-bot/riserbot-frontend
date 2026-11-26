@@ -210,8 +210,8 @@
 <context>
     <name>NetSpeed</name>
     <message>
-        <location filename="../qml/components/NetSpeed.qml" line="11"/>
-        <location filename="../qml/components/NetSpeed.qml" line="19"/>
+        <location filename="../qml/components/NetSpeed.qml" line="34"/>
+        <location filename="../qml/components/NetSpeed.qml" line="55"/>
         <source>%1 MB/s</source>
         <translation>%1 MB/s</translation>
     </message>

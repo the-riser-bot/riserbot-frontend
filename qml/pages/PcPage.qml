@@ -79,7 +79,7 @@ Item {
                         color: Theme.tertiary
                     }
                 }
-                NetSpeed {}
+                NetSpeed { Layout.fillWidth: true }
             }
 
             Text {

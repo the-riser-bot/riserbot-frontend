@@ -7,6 +7,7 @@
 
 #include "LocaleManager.h"
 #include "NetworkViewModel.h"
+#include "PcViewModel.h"
 #include "PomodoroViewModel.h"
 #include "RiserbotClient.h"
 
@@ -218,6 +219,30 @@ private slots:
         QCOMPARE(RiserbotClient::backoffMs(2), 2000);
         QCOMPARE(RiserbotClient::backoffMs(3), 5000);
         QCOMPARE(RiserbotClient::backoffMs(9), 5000);
+    }
+
+    void netScaleTracksRecentPeak()
+    {
+        auto *pc = PcViewModel::instance();
+        const auto sample = [pc](double down, double up) {
+            pc->setStats(0, 0, 0, 0, 0, 0, 0, 0, down, up);
+        };
+        pc->setConnection(false, false);
+        pc->setConnection(true, false);
+        QCOMPARE(pc->netScaleMBs(), 1.0);
+        sample(0.2, 0.1);
+        QCOMPARE(pc->netScaleMBs(), 1.0);          // floor
+        sample(2.0, 8.0);
+        QCOMPARE(pc->netScaleMBs(), 8.0);          // shared by down and up
+        for (int i = 0; i < 59; ++i)
+            sample(3.0, 0.0);
+        QCOMPARE(pc->netScaleMBs(), 8.0);          // still inside the 60 samples
+        sample(3.0, 0.0);
+        QCOMPARE(pc->netScaleMBs(), 3.0);          // peak dropped out
+        pc->setConnection(false, false);
+        QCOMPARE(pc->netScaleMBs(), 1.0);          // cleared when offline
+        pc->setConnection(true, false);
+        QCOMPARE(pc->netScaleMBs(), 1.0);
     }
 };
 

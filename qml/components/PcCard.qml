@@ -47,7 +47,7 @@ Card {
                 subText: Pc.ramText
             }
         }
-        NetSpeed {}
+        NetSpeed { Layout.fillWidth: true }
     }
 
     ColumnLayout {

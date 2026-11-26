@@ -1,9 +1,11 @@
 #pragma once
+#include <QList>
 #include <QObject>
 #include <QString>
 #include <QVariantList>
 #include <QVariantMap>
 #include <QtQml/qqmlregistration.h>
+#include <algorithm>
 #include "Singleton.h"
 
 class PcViewModel : public QObject
@@ -23,6 +25,7 @@ class PcViewModel : public QObject
     Q_PROPERTY(int gpuTemp READ gpuTemp NOTIFY changed FINAL)
     Q_PROPERTY(double netDownMBs READ netDownMBs NOTIFY changed FINAL)
     Q_PROPERTY(double netUpMBs READ netUpMBs NOTIFY changed FINAL)
+    Q_PROPERTY(double netScaleMBs READ netScaleMBs NOTIFY changed FINAL)
     Q_PROPERTY(int volume READ volume NOTIFY changed FINAL)
     Q_PROPERTY(int brightness READ brightness NOTIFY changed FINAL)
     Q_PROPERTY(bool muted READ muted NOTIFY changed FINAL)
@@ -46,6 +49,9 @@ public:
     int gpuTemp() const { return m_gpuTemp; }
     double netDownMBs() const { return m_down; }
     double netUpMBs() const { return m_up; }
+    // 網速進度條的滿格值：最近樣本中 Rx / Tx 的最大值，最小 1 MB/s
+    double netScaleMBs() const
+    { return m_netPeaks.isEmpty() ? 1.0 : std::max(1.0, *std::max_element(m_netPeaks.cbegin(), m_netPeaks.cend())); }
     int volume() const { return m_volume; }
     int brightness() const { return m_brightness; }
     bool muted() const { return m_muted || m_volume == 0; }   // volume 0 counts as muted
@@ -54,7 +60,12 @@ public:
     QVariantList macros() const { return m_macros; }
 
     // Backend -> UI
-    void setConnection(bool online, bool waking) { m_online = online; m_waking = waking; emit changed(); }
+    void setConnection(bool online, bool waking)
+    {
+        m_online = online; m_waking = waking;
+        if (!online) m_netPeaks.clear();   // 重新上線不沿用舊峰值
+        emit changed();
+    }
     void setStats(double cpu, double gpu, double ramUsedGB, double ramTotalGB,
                   double diskUsedGB, double diskTotalGB,
                   int cpuTemp, int gpuTemp, double down, double up)
@@ -65,6 +76,8 @@ public:
         m_diskUsedGB = diskUsedGB; m_diskTotalGB = diskTotalGB;   // all disks summed
         m_disk = diskTotalGB > 0 ? diskUsedGB * 100.0 / diskTotalGB : 0;
         m_cpuTemp = cpuTemp; m_gpuTemp = gpuTemp; m_down = down; m_up = up;
+        m_netPeaks.append(std::max(down, up));
+        if (m_netPeaks.size() > kNetSamples) m_netPeaks.removeFirst();
         emit changed();
     }
     void setHistory(const QVariantList &cpu, const QVariantList &gpu)
@@ -124,6 +137,8 @@ private:
     }
     bool m_online = false, m_waking = false, m_muted = false;
     int m_lastVolume = 30;
+    static constexpr int kNetSamples = 60;   // 約 60 秒（pc.stats 每秒一次）
+    QList<double> m_netPeaks;                // 每筆樣本的 max(down, up)
     double m_cpu = 0, m_gpu = 0, m_ram = 0, m_ramUsedGB = 0, m_ramTotalGB = 0, m_diskUsedGB = 0, m_diskTotalGB = 0, m_disk = 0, m_down = 0, m_up = 0;
     int m_cpuTemp = 0, m_gpuTemp = 0, m_volume = 0, m_brightness = 0;
     QVariantList m_cpuHist, m_gpuHist, m_macros;
