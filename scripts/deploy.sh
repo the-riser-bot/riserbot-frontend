@@ -5,7 +5,7 @@
 #   --debug: 在 Pi 啟動 gdbserver（port GDB_PORT，預設 2345），把帶符號的執行檔 rsync 回 PC，等 VS Code「Pi: riserbot-frontend」(F5)
 #   PI_HOST (default riserbot.local)  PI_USER (default pi)  PI_DIR (default riserbot-frontend，位於 ~ 下)
 #   BUILD_TYPE (default Debug)  UI_BACKEND (default socket=/tmp/frontend.sock)  UI_ENV（額外環境變數，例如 QT_QPA_EGLFS_DEBUG=1）
-# 前置：先跑一次 scripts/setup-pi.sh。
+# 前置：先跑一次 device/scripts/setup-pi.sh。
 # 流程：
 #   rsync 原始碼(排除 build) -> Pi 上 cmake/ninja 增量建置 -> [--debug: 取回執行檔] -> --run / gdbserver
 set -euo pipefail
@@ -47,5 +47,5 @@ elif [ $debug = 1 ]; then
   mkdir -p "$src/build/pi"
   rsync -av "$target:$dir/build/riserbot-frontend" "$src/build/pi/"
   echo "gdbserver on $PI_HOST:$port - press F5 in VS Code (Pi: riserbot-frontend). Ctrl+C to stop."
-  ssh -t "$target" "command -v gdbserver >/dev/null || { echo 'Pi: run setup-pi.sh' >&2; exit 1; }; cd ~/$dir && $env gdbserver :$port $exe $args"
+  ssh -t "$target" "command -v gdbserver >/dev/null || { echo 'Pi: run device/scripts/setup-pi.sh' >&2; exit 1; }; cd ~/$dir && $env gdbserver :$port $exe $args"
 fi
