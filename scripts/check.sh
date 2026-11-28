@@ -68,7 +68,7 @@ if (( ! quick )); then
     for accent in red orange yellow green blue indigo violet white black; do
       shot "accent-$accent-$mode" --page 0 --theme "$mode" --accent "$accent" --lang en
     done
-    for d in 1 2 3 4; do
+    for d in 1 2 3; do
       shot "dialog$d-$mode" --page 0 --dialog "$d" --theme "$mode"
       shot "dialog$d-$mode-1280x720" --page 0 --dialog "$d" --theme "$mode" --size 1280x720
     done

@@ -2,7 +2,7 @@
 
 int ModuleListModel::rowCount(const QModelIndex &parent) const
 {
-    return parent.isValid() ? 0 : int(m_modules.size());   // always SlotCount rows
+    return parent.isValid() ? 0 : int(m_modules.size());
 }
 
 QVariant ModuleListModel::data(const QModelIndex &index, int role) const
@@ -11,11 +11,11 @@ QVariant ModuleListModel::data(const QModelIndex &index, int role) const
         return {};
     const Module &m = m_modules.at(index.row());
     switch (role) {
+    case IdRole:       return m.id;
     case TypeRole:     return m.type;
     case FwVerRole:    return m.fwVer;
-    case StateRole:    return int(m.state);
+    case FwStateRole:  return int(m.state);
     case ProgressRole: return m.progress;
-    case PresentRole:  return m.present;
     }
     return {};
 }
@@ -23,66 +23,74 @@ QVariant ModuleListModel::data(const QModelIndex &index, int role) const
 QHash<int, QByteArray> ModuleListModel::roleNames() const
 {
     return {
-        {TypeRole, "type"}, {FwVerRole, "fwVer"},
-        {StateRole, "state"}, {ProgressRole, "progress"}, {PresentRole, "present"},
+        {IdRole, "moduleId"}, {TypeRole, "type"}, {FwVerRole, "fwVer"},
+        {FwStateRole, "fwState"}, {ProgressRole, "progress"},
     };
 }
 
 int ModuleListModel::count() const
 {
-    int n = 0;
-    for (const Module &m : m_modules)
-        n += m.present;
-    return n;
+    return int(m_modules.size());
 }
 
-QVariantMap ModuleListModel::get(int row) const
+int ModuleListModel::indexOf(const QString &id) const
 {
-    if (row < 0 || row >= m_modules.size())
-        return {};
-    const Module &m = m_modules.at(row);
-    return {{"present", m.present}, {"type", m.type}, {"fwVer", m.fwVer},
-            {"state", int(m.state)}, {"progress", m.progress}};
+    for (int i = 0; i < m_modules.size(); ++i)
+        if (m_modules.at(i).id == id)
+            return i;
+    return -1;
 }
 
-void ModuleListModel::attach(int slot, const QString &type, const QString &fwVer)
+void ModuleListModel::attach(const QString &id, const QString &type, const QString &fwVer)
 {
-    if (slot < 0 || slot >= m_modules.size())
+    if (id.isEmpty())
         return;
-    m_modules[slot] = {true, type, fwVer, Ready, 0};
-    emit dataChanged(index(slot), index(slot));
+    const Module m{id, type, fwVer, Ready, 0};
+    const int row = indexOf(id);
+    if (row >= 0) {   // snapshot resent: replace in place
+        m_modules[row] = m;
+        emit dataChanged(index(row), index(row));
+        return;
+    }
+    beginInsertRows({}, int(m_modules.size()), int(m_modules.size()));
+    m_modules.append(m);
+    endInsertRows();
     emit countChanged();
 }
 
-void ModuleListModel::detach(int slot)
+void ModuleListModel::detach(const QString &id)
 {
-    if (slot < 0 || slot >= m_modules.size() || !m_modules[slot].present)
+    const int row = indexOf(id);
+    if (row < 0)
         return;
-    m_modules[slot] = {};
-    emit dataChanged(index(slot), index(slot));
+    beginRemoveRows({}, row, row);
+    m_modules.removeAt(row);
+    endRemoveRows();
     emit countChanged();
 }
 
-void ModuleListModel::setUpdating(int row, int progress)
+void ModuleListModel::setUpdating(const QString &id, int progress)
 {
-    if (row < 0 || row >= m_modules.size() || !m_modules[row].present)
+    const int row = indexOf(id);
+    if (row < 0)
         return;
     m_modules[row].state = Updating;
     m_modules[row].progress = progress;
-    emit dataChanged(index(row), index(row), {StateRole, ProgressRole});
+    emit dataChanged(index(row), index(row), {FwStateRole, ProgressRole});
 }
 
-void ModuleListModel::finishUpdate(int row, const QString &newFwVer)
+void ModuleListModel::finishUpdate(const QString &id, const QString &newFwVer)
 {
-    if (row < 0 || row >= m_modules.size() || !m_modules[row].present)
+    const int row = indexOf(id);
+    if (row < 0)
         return;
     m_modules[row].state = Ready;
     m_modules[row].progress = 0;
     m_modules[row].fwVer = newFwVer;
-    emit dataChanged(index(row), index(row), {FwVerRole, StateRole, ProgressRole});
+    emit dataChanged(index(row), index(row), {FwVerRole, FwStateRole, ProgressRole});
 }
 
-void ModuleListModel::updateFirmware(int row)
+void ModuleListModel::updateFirmware(const QString &id)
 {
-    emit commandRequested(QStringLiteral("module.update"), {{QStringLiteral("slot"), row}});
+    emit commandRequested(QStringLiteral("module.update"), {{QStringLiteral("id"), id}});
 }

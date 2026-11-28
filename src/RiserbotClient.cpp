@@ -249,14 +249,14 @@ void RiserbotClient::dispatch(const QString &type, const QJsonObject &m)
     } else if (type == QLatin1String("launcher.catalog")) {
         LauncherViewModel::instance()->setApps(m.value(QStringLiteral("apps")).toArray().toVariantList());
     } else if (type == QLatin1String("module.attached")) {
-        ModuleListModel::instance()->attach(integer("slot"), str("moduleType"), str("fwVer"));
+        ModuleListModel::instance()->attach(str("id"), str("moduleType"), str("fwVer"));
     } else if (type == QLatin1String("module.detached")) {
-        ModuleListModel::instance()->detach(integer("slot"));
+        ModuleListModel::instance()->detach(str("id"));
     } else if (type == QLatin1String("module.update.progress")) {
-        ModuleListModel::instance()->setUpdating(integer("slot"), integer("progress"));
+        ModuleListModel::instance()->setUpdating(str("id"), integer("progress"));
     } else if (type == QLatin1String("module.update.result")) {
         if (flag("ok"))
-            ModuleListModel::instance()->finishUpdate(integer("slot"), str("fwVer"));
+            ModuleListModel::instance()->finishUpdate(str("id"), str("fwVer"));
         else   // ModuleListModel has no error state setter yet
             qWarning() << "riserbotd: module update failed:" << str("error");
     } else {

@@ -2,117 +2,186 @@ import QtQuick
 import QtQuick.Layouts
 import RiserBot
 
+// Master-detail (Android settings style): connected modules on the left (2), the selected one on the right (3).
 Item {
     id: root
 
-    required property var dialog      // ModuleDialog
-
-    Card {
+    RowLayout {
         anchors.fill: parent
         anchors.margins: Theme.gap
         anchors.topMargin: Theme.insetTop
         anchors.bottomMargin: Theme.insetBottom
-        title: qsTr("Expansion modules")
+        spacing: Theme.gap
 
-        headerContent: [
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: qsTr("%n connected", "", Modules.count)
-                color: Theme.inkSurfaceVariant
-                font.pixelSize: Theme.labelM
-            }
-        ]
+        // ---- list of connected modules ----
+        Card {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            Layout.preferredWidth: 2
+            title: qsTr("Expansion modules")
 
-        // Two big buttons: left module / right module. Empty slot = not pressable.
-        RowLayout {
-            anchors.fill: parent
-            spacing: 12
+            headerContent: [
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: qsTr("%n connected", "", Modules.count)
+                    color: Theme.inkSurfaceVariant
+                    font.pixelSize: Theme.labelM
+                }
+            ]
 
-            Repeater {
+            ListView {
+                id: list
+                anchors.fill: parent
+                clip: true
                 model: Modules
+                boundsBehavior: Flickable.StopAtBounds
 
                 delegate: Item {
-                    id: slotBtn
+                    id: row
                     required property int index
-                    required property bool present
+                    required property string moduleId
                     required property string type
                     required property string fwVer
-                    required property int state
+                    required property int fwState
                     required property int progress
 
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    Layout.preferredWidth: 1
-                    opacity: present ? 1 : 0.5
-                    scale: ma.pressed ? 0.98 : 1
-                    Behavior on scale { NumberAnimation { duration: 70 } }
+                    width: ListView.view.width
+                    height: item.implicitHeight
 
-                    Box {
+                    Rectangle {
                         anchors.fill: parent
                         radius: Theme.shapeLg
-                        fillColor: slotBtn.present && ma.pressed ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh
-                        strokeColor: slotBtn.present ? Theme.primary : Theme.outlineVariant
-                        strokeWidth: slotBtn.present ? 2 : 1
+                        color: Theme.secondaryContainer
+                        visible: row.ListView.isCurrentItem
                     }
-
-                    Text {
-                        x: 14
-                        y: 12
-                        text: slotBtn.index === 0 ? qsTr("Left module") : qsTr("Right module")
-                        color: Theme.inkSurfaceVariant
-                        font.pixelSize: Theme.bodyM
+                    SettingItem {
+                        id: item
+                        width: parent.width
+                        icon: "module"
+                        title: row.type
+                        summary: row.fwState === Modules.Updating
+                                 ? qsTr("Updating… %1%").arg(row.progress)
+                                 : qsTr("Firmware v%1").arg(row.fwVer)
+                        chevron: true
+                        onClicked: list.currentIndex = row.index
                     }
+                }
+            }
+        }
 
-                    Column {
-                        anchors.centerIn: parent
-                        width: parent.width - 32
-                        spacing: 10
+        // ---- details of the selected module ----
+        Card {
+            id: detail
 
-                        Box {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            width: 72
-                            height: 72
-                            radius: Theme.shapeLg
-                            fillColor: slotBtn.present ? Theme.primaryContainer : Theme.surfaceContainer
-                            Icon {
-                                anchors.centerIn: parent
-                                name: "module"
-                                size: 40
-                                color: slotBtn.present ? Theme.inkPrimaryContainer : Theme.outline
-                            }
+            readonly property var cur: list.currentItem
+            readonly property bool updating: cur !== null && cur.fwState === Modules.Updating
+
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            Layout.preferredWidth: 3
+            title: qsTr("Details")
+
+            ColumnLayout {
+                anchors.fill: parent
+                spacing: 14
+                visible: detail.cur !== null
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 14
+
+                    Box {
+                        Layout.preferredWidth: 56
+                        Layout.preferredHeight: 56
+                        radius: Theme.shapeLg
+                        fillColor: Theme.primaryContainer
+                        Icon {
+                            anchors.centerIn: parent
+                            name: "module"
+                            size: 30
+                            color: Theme.inkPrimaryContainer
                         }
+                    }
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 4
                         Text {
-                            width: parent.width
-                            horizontalAlignment: Text.AlignHCenter
-                            text: slotBtn.present ? slotBtn.type : qsTr("Not connected")
-                            color: slotBtn.present ? Theme.inkSurface : Theme.inkSurfaceVariant
-                            font.pixelSize: Theme.headlineS - 2
+                            Layout.fillWidth: true
+                            text: detail.cur ? detail.cur.type : ""
+                            color: Theme.inkSurface
+                            font.pixelSize: Theme.titleL
                             elide: Text.ElideRight
                         }
                         Text {
-                            width: parent.width
-                            horizontalAlignment: Text.AlignHCenter
-                            visible: slotBtn.present && slotBtn.state !== Modules.Updating
-                            text: qsTr("Firmware v%1").arg(slotBtn.fwVer)
+                            Layout.fillWidth: true
+                            text: qsTr("Firmware v%1").arg(detail.cur ? detail.cur.fwVer : "")
                             color: Theme.inkSurfaceVariant
                             font.pixelSize: Theme.bodyM
-                        }
-                        Text {
-                            width: parent.width
-                            horizontalAlignment: Text.AlignHCenter
-                            visible: slotBtn.present && slotBtn.state === Modules.Updating
-                            text: qsTr("Updating… %1%").arg(slotBtn.progress)
-                            color: Theme.primary
-                            font.pixelSize: Theme.bodyM
+                            elide: Text.ElideRight
                         }
                     }
+                }
 
-                    MouseArea {
-                        id: ma
-                        anchors.fill: parent
-                        enabled: slotBtn.present
-                        onClicked: root.dialog.open(slotBtn.index)
+                Text {
+                    Layout.fillWidth: true
+                    text: qsTr("ID: %1").arg(detail.cur ? detail.cur.moduleId : "")
+                    color: Theme.inkSurfaceVariant
+                    font.pixelSize: Theme.bodyM
+                    elide: Text.ElideRight
+                }
+
+                // progress while updating
+                ColumnLayout {
+                    visible: detail.updating
+                    Layout.fillWidth: true
+                    spacing: 6
+                    Item {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 6
+                        Rectangle { anchors.fill: parent; radius: height / 2; color: Theme.secondaryContainer }
+                        Rectangle {
+                            width: parent.width * (detail.cur ? detail.cur.progress : 0) / 100
+                            height: parent.height
+                            radius: height / 2
+                            color: Theme.primary
+                        }
                     }
+                    Text {
+                        text: qsTr("Updating… %1%").arg(detail.cur ? detail.cur.progress : 0)
+                        color: Theme.primary
+                        font.pixelSize: Theme.labelM
+                    }
+                }
+
+                Item { Layout.fillHeight: true }
+
+                RbButton {
+                    Layout.alignment: Qt.AlignRight
+                    kind: "primary"
+                    icon: "sync"
+                    text: qsTr("Update firmware")
+                    enabled: detail.cur !== null && detail.cur.fwState === Modules.Ready
+                    onClicked: Modules.updateFirmware(detail.cur.moduleId)
+                }
+            }
+
+            // nothing plugged in
+            ColumnLayout {
+                anchors.centerIn: parent
+                spacing: 10
+                visible: detail.cur === null
+
+                Icon {
+                    Layout.alignment: Qt.AlignHCenter
+                    name: "module"
+                    size: 40
+                    color: Theme.outline
+                }
+                Text {
+                    Layout.alignment: Qt.AlignHCenter
+                    text: qsTr("No module connected")
+                    color: Theme.inkSurfaceVariant
+                    font.pixelSize: Theme.bodyL
                 }
             }
         }

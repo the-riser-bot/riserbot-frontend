@@ -76,7 +76,9 @@ MockBackend::MockBackend(QObject *parent) : QObject(parent)
     pc->setConnection(m_online, false);
     tickPc();
 
-    ModuleListModel::instance()->attach(0, QStringLiteral("Sensor hub"), QStringLiteral("1.0.3"));
+    addModule();
+    addModule();
+    addModule();
     seedCalendar();
     publishWeather();
     publishPomodoro();
@@ -147,11 +149,11 @@ void MockBackend::onCommand(const QString &type, const QVariantMap &args)
             m_weatherAt = QDateTime::currentMSecsSinceEpoch();
         publishWeather();
     } else if (type == QLatin1String("module.update")) {
-        if (m_fwRow < 0) {
-            m_fwRow = args.value("slot").toInt();
+        if (m_fwId.isEmpty()) {
+            m_fwId = args.value("id").toString();
             m_fwProgress = 0;
             m_fwTimer.start();
-            ModuleListModel::instance()->setUpdating(m_fwRow, 0);
+            ModuleListModel::instance()->setUpdating(m_fwId, 0);
         }
     } else {
         qInfo().noquote() << "[mock] command" << type << args;
@@ -249,10 +251,10 @@ void MockBackend::firmwareStep()
     auto *mods = ModuleListModel::instance();
     if (m_fwProgress >= 100) {
         m_fwTimer.stop();
-        mods->finishUpdate(m_fwRow, QStringLiteral("1.1.0"));
-        m_fwRow = -1;
+        mods->finishUpdate(m_fwId, QStringLiteral("1.1.0"));
+        m_fwId.clear();
     } else {
-        mods->setUpdating(m_fwRow, m_fwProgress);
+        mods->setUpdating(m_fwId, m_fwProgress);
     }
 }
 
@@ -280,14 +282,19 @@ void MockBackend::toggleWired()
     tickWifi();
 }
 
-void MockBackend::toggleModule(int slot)
+void MockBackend::addModule()
 {
-    auto *mods = ModuleListModel::instance();
-    if (mods->get(slot).value("present").toBool())
-        mods->detach(slot);
-    else
-        mods->attach(slot, slot == 0 ? QStringLiteral("Sensor hub") : QStringLiteral("Light bar"),
-                     QStringLiteral("1.0.3"));
+    static const char *const kTypes[] = {"Sensor hub", "Light bar", "Audio dock", "Fan hub", "Key pad", "Display dock"};
+    const int n = m_modSeq++;
+    m_modIds.append(QStringLiteral("usb-1.%1").arg(n + 1));
+    ModuleListModel::instance()->attach(m_modIds.last(), QString::fromLatin1(kTypes[n % 6]),
+                                        QStringLiteral("1.0.3"));
+}
+
+void MockBackend::removeModule()
+{
+    if (!m_modIds.isEmpty())
+        ModuleListModel::instance()->detach(m_modIds.takeLast());
 }
 
 // ---- weather / calendar -------------------------------------------------------

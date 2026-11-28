@@ -1,6 +1,7 @@
 #pragma once
 #include <QList>
 #include <QObject>
+#include <QStringList>
 #include <QTimer>
 #include <QVariantMap>
 #include <QtQml/qqmlregistration.h>
@@ -24,7 +25,8 @@ public:
     Q_INVOKABLE void seedCalendar(int firstInMin = 40);
     Q_INVOKABLE void toggleOnline();
     Q_INVOKABLE void toggleNetwork();
-    Q_INVOKABLE void toggleModule(int slot);
+    Q_INVOKABLE void addModule();
+    Q_INVOKABLE void removeModule();
     Q_INVOKABLE void toggleWired();
 
 private slots:
@@ -61,5 +63,8 @@ private:
     qint64 m_weatherAt = 0;
 
     // modules
-    int m_fwRow = -1, m_fwProgress = 0;
+    QString m_fwId;
+    int m_fwProgress = 0;
+    int m_modSeq = 0;
+    QStringList m_modIds;   // mock modules in attach order, for removeModule()
 };
