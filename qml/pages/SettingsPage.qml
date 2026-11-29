@@ -9,6 +9,7 @@ Item {
     // Overlays living in Main.qml's stage
     required property var dialog
     required property var picker
+    property var wifiDialog: null
     property int startSection: -1
 
     // App-screen contract (see ScreenStack)
@@ -23,14 +24,15 @@ Item {
         return false
     }
 
-    // Category order: 0 weather, 1 calendar, 2 PC, 3 appearance, 4 system, 5 about, 6 licences
-    readonly property var details: [settingsWeather, settingsCalendar,
+    // Category order: 0 network, 1 weather, 2 calendar, 3 PC, 4 appearance, 5 system, 6 about, 7 licences
+    readonly property var details: [settingsNetwork, settingsWeather, settingsCalendar,
                                     settingsPc, settingsAppearance, settingsSystem, settingsAbout, settingsLicenses]
 
     function openSection(i) {
-        stack.push(details[i], { picker: root.picker, dialog: root.dialog })
+        stack.push(details[i], { picker: root.picker, dialog: root.dialog, wifiDialog: root.wifiDialog })
     }
 
+    Component { id: settingsNetwork;  SettingsNetwork {} }
     Component { id: settingsWeather;  SettingsWeather {} }
     Component { id: settingsCalendar; SettingsCalendar {} }
     Component { id: settingsPc;       SettingsPc {} }

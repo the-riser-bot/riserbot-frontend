@@ -10,6 +10,7 @@ Item {
     // Overlays handed in by SettingsPage
     property var picker: null
     property var dialog: null
+    property var wifiDialog: null
 
     // App-screen contract (see ScreenStack)
     readonly property string screenTitle: title

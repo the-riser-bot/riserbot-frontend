@@ -16,6 +16,8 @@ Item {
 
     required property var picker
     required property var dialog
+    property var wifiDialog: null
+    property bool swipeLocked: false          // true while a full-screen overlay is open
 
     // name: "weather" | "calendar" | "settings" | "pomodoro"   params: { section: int } (settings only)
     function open(name, params) {
@@ -55,7 +57,7 @@ Item {
 
     Component { id: weatherC;  WeatherPage {} }
     Component { id: calendarC; CalendarPage {} }
-    Component { id: settingsC;  SettingsPage { picker: root.picker; dialog: root.dialog } }
+    Component { id: settingsC;  SettingsPage { picker: root.picker; dialog: root.dialog; wifiDialog: root.wifiDialog } }
     Component { id: pomodoroC;  SettingsPomodoro { picker: root.picker; dialog: root.dialog } }
 
     // True when the press point lies on an item that wants its own horizontal drags.
@@ -120,7 +122,7 @@ Item {
         id: swipe
         target: null
         yAxis.enabled: false
-        enabled: root.shown && !press.onBlocker
+        enabled: root.shown && !press.onBlocker && !root.swipeLocked
         onActiveChanged: {
             if (active)
                 return

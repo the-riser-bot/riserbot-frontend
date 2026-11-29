@@ -57,13 +57,20 @@ if (( ! quick )); then
       done
     done
     shot "screen-weather-$mode-1280x720" --screen weather --theme "$mode" --size 1280x720
-    for sec in 0 1 2 3 4 5; do
+    for sec in 0 1 2 3 4 5 6 7; do
       shot "screen-settings$sec-$mode" --screen settings --section "$sec" --theme "$mode"
     done
   done
   for d in 1 2; do   # picker / confirm over an App screen (they must be drawn above it)
-    shot "screen-settings-dialog$d" --screen settings --section 3 --dialog "$d"
+    shot "screen-settings-dialog$d" --screen settings --section 4 --dialog "$d"
   done
+  for mode in dark light; do   # Wi-Fi password entry over the network page
+    for lang in zh_TW en; do
+      shot "wifi-password-$mode-$lang" --screen settings --section 0 --dialog 4 --theme "$mode" --lang "$lang"
+    done
+  done
+  shot "network-offline" --screen settings --section 0 --offline
+  shot "network-lan" --screen settings --section 0 --lan
   for mode in dark light; do
     for accent in red orange yellow green blue indigo violet white black; do
       shot "accent-$accent-$mode" --page 0 --theme "$mode" --accent "$accent" --lang en

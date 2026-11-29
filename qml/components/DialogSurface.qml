@@ -48,6 +48,7 @@ Item {
                 visible: root.title !== ""
                 Layout.fillWidth: true
                 text: root.title
+                textFormat: Text.PlainText
                 color: Theme.inkSurface
                 font.pixelSize: Theme.headlineS
                 wrapMode: Text.WordWrap

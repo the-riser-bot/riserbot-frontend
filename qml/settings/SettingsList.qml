@@ -10,6 +10,8 @@ Item {
     readonly property var s: Settings.values
 
     readonly property var sections: [
+        { icon: "wifi", title: qsTr("Network"),
+          summary: Network.wired ? qsTr("Ethernet (LAN)") : Network.connected ? Network.ssid : qsTr("Not connected") },
         { icon: "cloud", title: qsTr("Weather"),
           summary: s["weather.city"] + " · " + (s["weather.units"] === "imperial" ? "°F" : "°C")
                    + " · " + qsTr("every %1 min").arg(s["weather.interval"]) },

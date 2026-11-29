@@ -11,7 +11,7 @@ Window {
     property int startPage: pageHome
     property int startSection: -1
     property string startScreen: ""           // dev: --screen weather|calendar|settings|pomodoro
-    property int startDialog: 0           // dev: 1 = picker, 2 = confirm, 3 = quick menu
+    property int startDialog: 0           // dev: 1 = picker, 2 = confirm, 3 = quick menu, 4 = Wi-Fi password
     property bool fullscreen: false
     property int startWidth: 800              // dev: --size WxH
     property int startHeight: 480
@@ -26,7 +26,7 @@ Window {
     readonly property int pageApps: 2
     readonly property int pageModules: 3
     readonly property int pageOthers: 4
-    readonly property int settingsSectionSystem: 4
+    readonly property int settingsSectionNetwork: 0
 
     readonly property int homePage: 0   // first page; its clock card already shows the time
 
@@ -134,7 +134,7 @@ Window {
                 anchors.rightMargin: 6
                 anchors.verticalCenter: parent.verticalCenter
 
-                // Wi-Fi / LAN -> Settings > System
+                // Wi-Fi / LAN -> Settings > Network
                 Item {
                     width: 38
                     height: topBar.height
@@ -145,7 +145,7 @@ Window {
                         color: Network.level === 1 && !Network.wired ? Theme.orange : Theme.inkSurface
                         opacity: Network.level === 0 && !Network.wired ? 0.4 : 1
                     }
-                    MouseArea { anchors.fill: parent; onClicked: screens.open("settings", { section: win.settingsSectionSystem }) }
+                    MouseArea { anchors.fill: parent; onClicked: screens.open("settings", { section: win.settingsSectionNetwork }) }
                 }
                 // PC state: bright = online, blinking = waking, dim = off -> PC page
                 Item {
@@ -182,6 +182,8 @@ Window {
             z: 50
             picker: picker
             dialog: confirm
+            wifiDialog: wifiPassword
+            swipeLocked: wifiPassword.shown
         }
 
         // ---- backend offline banner (bottom, red); only the socket backend ever reports "offline" ----
@@ -233,6 +235,11 @@ Window {
             anchors.fill: parent
             z: 100
         }
+        WifiPasswordDialog {
+            id: wifiPassword
+            anchors.fill: parent
+            z: 103
+        }
         ConfirmDialog {
             id: confirm
             anchors.fill: parent
@@ -249,6 +256,8 @@ Window {
             confirm.ask(qsTr("Shut down PC?"), qsTr("Unsaved work on the PC may be lost."), qsTr("Shut down"), function () {})
         else if (startDialog === 3)
             quickMenu.open()
+        else if (startDialog === 4)
+            wifiPassword.open("Cafe", function () {})
     }
 
     // ---- dev shortcuts (mock backend only) ----
@@ -261,5 +270,5 @@ Window {
     Shortcut { sequence: "Ctrl+Shift+M"; enabled: win.mockBackend; onActivated: Dev.removeModule() }
     Shortcut { sequence: "Ctrl+E"; enabled: win.mockBackend; onActivated: Dev.toggleWired() }
     Shortcut { sequence: "Ctrl+R"; enabled: win.mockBackend; onActivated: Dev.seedCalendar(5) }
-    Shortcut { sequence: "Alt+Left"; onActivated: screens.back() }
+    Shortcut { sequence: "Alt+Left"; onActivated: wifiPassword.shown ? wifiPassword.close() : screens.back() }
 }

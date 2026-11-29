@@ -14,6 +14,8 @@ Item {
     property bool checked: false
     property bool chevron: false
     property bool info: false           // read-only fact: no press feedback, dim value
+    property bool clickable: false      // press feedback without a value, switch or chevron
+    property color summaryColor: Theme.inkSurfaceVariant
     default property alias trailing: trail.data
 
     signal clicked()
@@ -31,7 +33,7 @@ Item {
     MouseArea {
         id: ma
         anchors.fill: parent
-        enabled: !root.info && (root.isSwitch || root.chevron || root.valueText !== "")
+        enabled: !root.info && (root.clickable || root.isSwitch || root.chevron || root.valueText !== "")
         onClicked: root.isSwitch ? root.toggled(!root.checked) : root.clicked()
     }
 
@@ -56,6 +58,7 @@ Item {
         Text {
             width: parent.width
             text: root.title
+            textFormat: Text.PlainText
             color: Theme.inkSurface
             font.pixelSize: Theme.bodyL
             elide: Text.ElideRight
@@ -64,7 +67,7 @@ Item {
             visible: root.summary !== ""
             width: parent.width
             text: root.summary
-            color: Theme.inkSurfaceVariant
+            color: root.summaryColor
             font.pixelSize: Theme.bodyM
             elide: Text.ElideRight
         }
@@ -83,6 +86,7 @@ Item {
             visible: root.valueText !== ""
             anchors.verticalCenter: parent.verticalCenter
             text: root.valueText
+            textFormat: Text.PlainText
             color: root.info ? Theme.inkSurfaceVariant : Theme.primary
             font.pixelSize: Theme.bodyM
         }

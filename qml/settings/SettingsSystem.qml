@@ -60,14 +60,6 @@ SettingsDetail {
     SettingHeader { width: parent.width; text: qsTr("Connection") }
     SettingItem {
         width: parent.width
-        icon: Network.wired ? "lan" : "wifi-" + Network.level
-        title: qsTr("Network")
-        valueText: Network.wired ? qsTr("Ethernet (LAN)")
-                 : Network.connected ? Network.ssid + " · " + Network.signal + "%" : qsTr("Not connected")
-        info: true
-    }
-    SettingItem {
-        width: parent.width
         icon: "server"
         title: qsTr("Backend")
         valueText:    Settings.backendState === "online"  ? qsTr("Connected")

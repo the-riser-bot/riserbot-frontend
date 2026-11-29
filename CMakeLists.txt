@@ -39,6 +39,7 @@ qt_add_qml_module(riserbot-frontend
         qml/theme/Theme.qml
         qml/theme/Palette.js
         qml/ClockMath.js
+        qml/KeyboardLayout.js
         # building blocks
         qml/components/Box.qml
         qml/components/Icon.qml
@@ -67,6 +68,8 @@ qt_add_qml_module(riserbot-frontend
         qml/components/ReminderPopup.qml
         qml/components/QuickMenu.qml
         qml/components/ColorSwatches.qml
+        qml/components/OnScreenKeyboard.qml
+        qml/components/WifiPasswordDialog.qml
         # home cards
         qml/components/WeatherCard.qml
         qml/components/PomodoroCard.qml
@@ -87,6 +90,7 @@ qt_add_qml_module(riserbot-frontend
         qml/settings/SliderItem.qml
         qml/settings/SettingsDetail.qml
         qml/settings/SettingsList.qml
+        qml/settings/SettingsNetwork.qml
         qml/settings/SettingsWeather.qml
         qml/settings/SettingsCalendar.qml
         qml/settings/SettingsPomodoro.qml

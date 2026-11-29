@@ -76,9 +76,9 @@ struct DevOptions
                             QStringLiteral("n"), QStringLiteral("0")};
     QCommandLineOption screen{QStringLiteral("screen"), QStringLiteral("Open an App screen on start: weather, calendar, settings or pomodoro."),
                               QStringLiteral("name")};
-    QCommandLineOption section{QStringLiteral("section"), QStringLiteral("Open settings category 0-6 on start."),
+    QCommandLineOption section{QStringLiteral("section"), QStringLiteral("Open settings category 0-7 on start."),
                                QStringLiteral("n"), QStringLiteral("-1")};
-    QCommandLineOption dialog{QStringLiteral("dialog"), QStringLiteral("Open a sample overlay (1 picker, 2 confirm, 3 quick menu)."),
+    QCommandLineOption dialog{QStringLiteral("dialog"), QStringLiteral("Open a sample overlay (1 picker, 2 confirm, 3 quick menu, 4 Wi-Fi password)."),
                               QStringLiteral("n"), QStringLiteral("0")};
     QCommandLineOption screenshot{QStringLiteral("screenshot"), QStringLiteral("Save a PNG and exit."),
                                   QStringLiteral("file")};

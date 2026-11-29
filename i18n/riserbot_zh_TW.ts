@@ -104,32 +104,32 @@
 <context>
     <name>Main</name>
     <message>
-        <location filename="../qml/Main.qml" line="212"/>
+        <location filename="../qml/Main.qml" line="214"/>
         <source>Backend offline – cannot connect</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="252"/>
+        <location filename="../qml/Main.qml" line="254"/>
         <source>Update interval</source>
         <translation>更新間隔</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="252"/>
+        <location filename="../qml/Main.qml" line="254"/>
         <source>min</source>
         <translation>分鐘</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="254"/>
+        <location filename="../qml/Main.qml" line="256"/>
         <source>Shut down PC?</source>
         <translation>將電腦關機？</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="254"/>
+        <location filename="../qml/Main.qml" line="256"/>
         <source>Unsaved work on the PC may be lost.</source>
         <translation>電腦上未儲存的工作可能會遺失。</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="254"/>
+        <location filename="../qml/Main.qml" line="256"/>
         <source>Shut down</source>
         <translation>關機</translation>
     </message>
@@ -137,72 +137,85 @@
 <context>
     <name>ModuleDialog</name>
     <message>
-        <location filename="../qml/components/ModuleDialog.qml" line="40"/>
         <source>Left module</source>
-        <translation>左側模組</translation>
+        <translation type="vanished">左側模組</translation>
     </message>
     <message>
-        <location filename="../qml/components/ModuleDialog.qml" line="40"/>
         <source>Right module</source>
-        <translation>右側模組</translation>
+        <translation type="vanished">右側模組</translation>
     </message>
     <message>
-        <location filename="../qml/components/ModuleDialog.qml" line="71"/>
         <source>Firmware v%1</source>
-        <translation>韌體 v%1</translation>
+        <translation type="vanished">韌體 v%1</translation>
     </message>
     <message>
-        <location filename="../qml/components/ModuleDialog.qml" line="96"/>
         <source>Updating… %1%</source>
-        <translation>更新中… %1%</translation>
+        <translation type="vanished">更新中… %1%</translation>
     </message>
     <message>
-        <location filename="../qml/components/ModuleDialog.qml" line="110"/>
         <source>Close</source>
-        <translation>關閉</translation>
+        <translation type="vanished">關閉</translation>
     </message>
     <message>
-        <location filename="../qml/components/ModuleDialog.qml" line="117"/>
         <source>Update firmware</source>
-        <translation>更新韌體</translation>
+        <translation type="vanished">更新韌體</translation>
     </message>
 </context>
 <context>
     <name>ModulesPage</name>
     <message>
-        <location filename="../qml/pages/ModulesPage.qml" line="15"/>
+        <location filename="../qml/pages/ModulesPage.qml" line="21"/>
         <source>Expansion modules</source>
         <translation>擴充模組</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/pages/ModulesPage.qml" line="20"/>
+        <location filename="../qml/pages/ModulesPage.qml" line="26"/>
         <source>%n connected</source>
         <translation>
             <numerusform>已連接 %n 個</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../qml/pages/ModulesPage.qml" line="61"/>
+        <location filename="../qml/pages/ModulesPage.qml" line="82"/>
+        <source>Details</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/ModulesPage.qml" line="127"/>
+        <source>ID: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/ModulesPage.qml" line="162"/>
+        <source>Update firmware</source>
+        <translation type="unfinished">更新韌體</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/ModulesPage.qml" line="182"/>
+        <source>No module connected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Left module</source>
-        <translation>左側模組</translation>
+        <translation type="vanished">左側模組</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ModulesPage.qml" line="61"/>
         <source>Right module</source>
-        <translation>右側模組</translation>
+        <translation type="vanished">右側模組</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ModulesPage.qml" line="87"/>
         <source>Not connected</source>
-        <translation>未連接</translation>
+        <translation type="vanished">未連接</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ModulesPage.qml" line="96"/>
+        <location filename="../qml/pages/ModulesPage.qml" line="64"/>
+        <location filename="../qml/pages/ModulesPage.qml" line="117"/>
         <source>Firmware v%1</source>
         <translation>韌體 v%1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ModulesPage.qml" line="104"/>
+        <location filename="../qml/pages/ModulesPage.qml" line="63"/>
+        <location filename="../qml/pages/ModulesPage.qml" line="150"/>
         <source>Updating… %1%</source>
         <translation>更新中… %1%</translation>
     </message>
@@ -777,106 +790,230 @@
     <name>SettingsList</name>
     <message>
         <location filename="../qml/settings/SettingsList.qml" line="13"/>
+        <source>Network</source>
+        <translation>網路</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsList.qml" line="14"/>
+        <source>Ethernet (LAN)</source>
+        <translation>有線網路 (LAN)</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsList.qml" line="14"/>
+        <source>Not connected</source>
+        <translation>未連線</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsList.qml" line="15"/>
         <source>Weather</source>
         <translation>天氣</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsList.qml" line="15"/>
+        <location filename="../qml/settings/SettingsList.qml" line="17"/>
         <source>every %1 min</source>
         <translation>每 %1 分鐘</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsList.qml" line="16"/>
+        <location filename="../qml/settings/SettingsList.qml" line="18"/>
         <source>Calendar &amp; notifications</source>
         <translation>日曆與通知</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsList.qml" line="17"/>
+        <location filename="../qml/settings/SettingsList.qml" line="19"/>
         <source>Remind %1 min before</source>
         <translation>提前 %1 分鐘提醒</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsList.qml" line="17"/>
+        <location filename="../qml/settings/SettingsList.qml" line="19"/>
         <source>Reminders off</source>
         <translation>提醒已關閉</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/settings/SettingsList.qml" line="18"/>
+        <location filename="../qml/settings/SettingsList.qml" line="20"/>
         <source>%n account(s)</source>
         <translation>
             <numerusform>%n 個帳號</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsList.qml" line="19"/>
+        <location filename="../qml/settings/SettingsList.qml" line="21"/>
         <source>PC</source>
         <translation>電腦</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsList.qml" line="20"/>
+        <location filename="../qml/settings/SettingsList.qml" line="22"/>
         <source>Confirm power actions</source>
         <translation>確認電源操作</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsList.qml" line="20"/>
+        <location filename="../qml/settings/SettingsList.qml" line="22"/>
         <source>No confirmation for power actions</source>
         <translation>電源操作不需確認</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsList.qml" line="21"/>
+        <location filename="../qml/settings/SettingsList.qml" line="23"/>
         <source>Appearance</source>
         <translation>外觀</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsList.qml" line="22"/>
+        <location filename="../qml/settings/SettingsList.qml" line="24"/>
         <source>Light</source>
         <translation>亮色</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsList.qml" line="22"/>
+        <location filename="../qml/settings/SettingsList.qml" line="24"/>
         <source>Auto (night hours)</source>
         <translation>自動（夜間時段）</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsList.qml" line="22"/>
+        <location filename="../qml/settings/SettingsList.qml" line="24"/>
         <source>Dark</source>
         <translation>暗色</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsList.qml" line="23"/>
+        <location filename="../qml/settings/SettingsList.qml" line="25"/>
         <source>Accent: %1</source>
         <translation>主題色：%1</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsList.qml" line="24"/>
+        <location filename="../qml/settings/SettingsList.qml" line="26"/>
         <source>System</source>
         <translation>系統</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsList.qml" line="25"/>
+        <location filename="../qml/settings/SettingsList.qml" line="27"/>
         <source>Backlight %1%</source>
         <translation>背光 %1%</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsList.qml" line="26"/>
+        <location filename="../qml/settings/SettingsList.qml" line="28"/>
         <source>About</source>
         <translation>關於</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsList.qml" line="28"/>
+        <location filename="../qml/settings/SettingsList.qml" line="30"/>
         <source>Licences</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">授權</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsList.qml" line="29"/>
+        <location filename="../qml/settings/SettingsList.qml" line="31"/>
         <source>Open-source software, fonts and icons</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
+    <name>SettingsNetwork</name>
+    <message>
+        <location filename="../qml/settings/SettingsNetwork.qml" line="7"/>
+        <source>Network</source>
+        <translation>網路</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsNetwork.qml" line="18"/>
+        <source>Wrong password</source>
+        <translation>密碼錯誤</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsNetwork.qml" line="19"/>
+        <source>Network not found</source>
+        <translation>找不到網路</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsNetwork.qml" line="20"/>
+        <source>Could not get an IP address</source>
+        <translation>無法取得 IP 位址</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsNetwork.qml" line="21"/>
+        <source>Timed out</source>
+        <translation>連線逾時</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsNetwork.qml" line="22"/>
+        <source>Another operation is in progress</source>
+        <translation>另一個操作進行中</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsNetwork.qml" line="23"/>
+        <source>Wi-Fi is not available</source>
+        <translation>無法使用 Wi-Fi</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsNetwork.qml" line="24"/>
+        <source>Operation failed</source>
+        <translation>操作失敗</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsNetwork.qml" line="29"/>
+        <source>Connecting…</source>
+        <translation>連線中…</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsNetwork.qml" line="33"/>
+        <source>Not supported</source>
+        <translation>不支援</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsNetwork.qml" line="35"/>
+        <source>Connected</source>
+        <translation>已連線</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsNetwork.qml" line="36"/>
+        <source>Saved</source>
+        <translation>已儲存</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsNetwork.qml" line="55"/>
+        <source>Forget %1?</source>
+        <translation>要忘記 %1 嗎？</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsNetwork.qml" line="56"/>
+        <source>RiserBot disconnects from this network immediately.</source>
+        <translation>RiserBot 會立即與此網路中斷連線。</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsNetwork.qml" line="57"/>
+        <source>The saved password is removed.</source>
+        <translation>已儲存的密碼會被刪除。</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsNetwork.qml" line="58"/>
+        <location filename="../qml/settings/SettingsNetwork.qml" line="145"/>
+        <source>Forget</source>
+        <translation>忘記</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsNetwork.qml" line="86"/>
+        <source>Current connection</source>
+        <translation>目前連線</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsNetwork.qml" line="87"/>
+        <source>Ethernet (LAN)</source>
+        <translation>有線網路 (LAN)</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsNetwork.qml" line="88"/>
+        <source>Not connected</source>
+        <translation>未連線</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsNetwork.qml" line="96"/>
+        <source>Available networks</source>
+        <translation>可用網路</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsNetwork.qml" line="105"/>
+        <source>Scanning…</source>
+        <translation>掃描中…</translation>
+    </message>
+</context>
+<context>
     <name>SettingsPage</name>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="16"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="17"/>
         <source>Settings</source>
         <translation>設定</translation>
     </message>
@@ -1012,17 +1149,17 @@
 <context>
     <name>SettingsSystem</name>
     <message>
-        <location filename="../qml/settings/SettingsSystem.qml" line="73"/>
+        <location filename="../qml/settings/SettingsSystem.qml" line="65"/>
         <source>Connected</source>
         <translation>已連線</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsSystem.qml" line="74"/>
+        <location filename="../qml/settings/SettingsSystem.qml" line="66"/>
         <source>Offline</source>
         <translation>離線</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsSystem.qml" line="75"/>
+        <location filename="../qml/settings/SettingsSystem.qml" line="67"/>
         <source>Mock</source>
         <translation>模擬</translation>
     </message>
@@ -1076,48 +1213,45 @@
         <translation>連線</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsSystem.qml" line="64"/>
         <source>Network</source>
-        <translation>網路</translation>
+        <translation type="vanished">網路</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsSystem.qml" line="65"/>
         <source>Ethernet (LAN)</source>
-        <translation>有線網路 (LAN)</translation>
+        <translation type="vanished">有線網路 (LAN)</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsSystem.qml" line="66"/>
         <source>Not connected</source>
-        <translation>未連線</translation>
+        <translation type="vanished">未連線</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsSystem.qml" line="72"/>
+        <location filename="../qml/settings/SettingsSystem.qml" line="64"/>
         <source>Backend</source>
         <translation>後端</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsSystem.qml" line="80"/>
-        <location filename="../qml/settings/SettingsSystem.qml" line="89"/>
+        <location filename="../qml/settings/SettingsSystem.qml" line="72"/>
+        <location filename="../qml/settings/SettingsSystem.qml" line="81"/>
         <source>Reset</source>
         <translation>重設</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsSystem.qml" line="84"/>
+        <location filename="../qml/settings/SettingsSystem.qml" line="76"/>
         <source>Reset all settings</source>
         <translation>重設所有設定</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsSystem.qml" line="85"/>
+        <location filename="../qml/settings/SettingsSystem.qml" line="77"/>
         <source>Restore defaults. Accounts and device info stay.</source>
         <translation>恢復預設值，帳號與裝置資訊不受影響。</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsSystem.qml" line="87"/>
+        <location filename="../qml/settings/SettingsSystem.qml" line="79"/>
         <source>Reset all settings?</source>
         <translation>重設所有設定？</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsSystem.qml" line="88"/>
+        <location filename="../qml/settings/SettingsSystem.qml" line="80"/>
         <source>Every setting returns to its default value.</source>
         <translation>所有設定都會恢復為預設值。</translation>
     </message>
@@ -1393,6 +1527,39 @@
         <location filename="../qml/pages/WeatherPage.qml" line="144"/>
         <source>No forecast data</source>
         <translation>沒有預報資料</translation>
+    </message>
+</context>
+<context>
+    <name>WifiPasswordDialog</name>
+    <message>
+        <location filename="../qml/components/WifiPasswordDialog.qml" line="60"/>
+        <source>Password for %1</source>
+        <translation>%1 的密碼</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/WifiPasswordDialog.qml" line="96"/>
+        <source>Hide</source>
+        <translation>隱藏</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/WifiPasswordDialog.qml" line="96"/>
+        <source>Show</source>
+        <translation>顯示</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/WifiPasswordDialog.qml" line="106"/>
+        <source>8 to 63 characters</source>
+        <translation>8 到 63 個字元</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/WifiPasswordDialog.qml" line="113"/>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/WifiPasswordDialog.qml" line="118"/>
+        <source>Connect</source>
+        <translation>連接</translation>
     </message>
 </context>
 </TS>
