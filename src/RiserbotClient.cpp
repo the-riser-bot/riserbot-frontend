@@ -1,3 +1,14 @@
+// riserbotd 的用戶端：Unix socket + NDJSON。
+//
+//   start ──> 連線 ──失敗或斷線──> 清掉等待中的狀態 ──> 退避後重連
+//     |成功
+//     v
+//   送 hello ──> 收 hello.ack（可以送指令了）──> 快照 ──> sync.done
+//     |
+//     v
+//   收到一行 ──> 依 type 寫進對應的 ViewModel
+//   ViewModel 發 commandRequested ──> 包成 JSON 送出
+//
 #include "RiserbotClient.h"
 #include "CalendarViewModel.h"
 #include "LauncherViewModel.h"
@@ -50,6 +61,7 @@ RiserbotClient::RiserbotClient(const QString &serverName, QObject *parent)
     };
     wire(PomodoroViewModel::instance());
     wire(PcViewModel::instance());
+    wire(NetworkViewModel::instance());
     wire(LauncherViewModel::instance());
     wire(WeatherViewModel::instance());
     wire(ModuleListModel::instance());
@@ -88,6 +100,7 @@ void RiserbotClient::onDisconnected()
 {
     m_buf.clear();
     m_synced = false;
+    NetworkViewModel::instance()->resetPending();   // 進行中的掃描／連線不會再有回應
     if (m_ready) {
         m_ready = false;
         emit connectionChanged(false);
@@ -184,6 +197,7 @@ void RiserbotClient::dispatch(const QString &type, const QJsonObject &m)
         }
         m_ready = true;
         m_attempt = 0;
+        NetworkViewModel::instance()->resetPending();   // 離線時按的指令沒送出去
         emit connectionChanged(true);
     } else if (type == QLatin1String("sync.done")) {
         m_synced = true;
@@ -196,6 +210,11 @@ void RiserbotClient::dispatch(const QString &type, const QJsonObject &m)
             LocaleManager::instance()->setLocale(values.value(QStringLiteral("locale")).toString());
     } else if (type == QLatin1String("network.status")) {
         NetworkViewModel::instance()->setStatus(flag("connected"), flag("wired"), str("ssid"), integer("signal"));
+    } else if (type == QLatin1String("network.list")) {
+        NetworkViewModel::instance()->setList(flag("scanning"),
+                                              m.value(QStringLiteral("networks")).toArray().toVariantList());
+    } else if (type == QLatin1String("network.result")) {
+        NetworkViewModel::instance()->setResult(str("op"), str("ssid"), flag("ok"), str("code"));
     } else if (type == QLatin1String("pc.connection")) {
         PcViewModel::instance()->setConnection(flag("online"), flag("waking"));
     } else if (type == QLatin1String("pc.stats")) {

@@ -1,6 +1,7 @@
 #include "FakeServer.h"
 #include "snapshot.h"
 
+#include <QJsonArray>
 #include <QJsonDocument>
 
 FakeServer::FakeServer(const QString &name, int dropAfterSec, QObject *parent)
@@ -123,6 +124,9 @@ void FakeServer::handleCommand(const QString &type, const QJsonObject &msg)
     } else if (type == QLatin1String("pc.brightness")) {
         m_brightness = qBound(0, msg.value(QStringLiteral("value")).toInt(), 100);
         sendLevels();
+    } else if (type == QLatin1String("network.scan") || type == QLatin1String("network.connect")
+               || type == QLatin1String("network.forget")) {
+        sendNetwork(type.mid(type.indexOf(QLatin1Char('.')) + 1), msg.value(QStringLiteral("ssid")).toString());
     } else if (type == QLatin1String("config.set")) {
         send({{"type", "config.changed"}, {"values", msg.value(QStringLiteral("values"))}});
     } else {
@@ -134,6 +138,19 @@ void FakeServer::sendPomodoro()
 {
     send({{"type", "pomodoro.state"}, {"state", m_state}, {"remaining", m_remaining}, {"total", m_total},
           {"round", m_round}, {"today", m_today}});
+}
+
+// 固定回覆：一律成功，清單只有兩筆。
+void FakeServer::sendNetwork(const QString &op, const QString &ssid)
+{
+    QJsonObject result{{"type", "network.result"}, {"op", op}, {"ok", true}, {"code", "ok"}};
+    if (op != QLatin1String("scan"))
+        result.insert(QStringLiteral("ssid"), ssid);
+    send(result);
+    const QJsonArray networks{
+        QJsonObject{{"ssid", "Home-5G"}, {"signal", 72}, {"security", "psk"}, {"saved", true}, {"active", true}},
+        QJsonObject{{"ssid", "Cafe"}, {"signal", 48}, {"security", "psk"}, {"saved", false}, {"active", false}}};
+    send({{"type", "network.list"}, {"scanning", false}, {"networks", networks}});
 }
 
 void FakeServer::sendLevels()

@@ -119,6 +119,21 @@ private slots:
         QCOMPARE(obj(readLine()), (QJsonObject{{"type", "pc.connection"}, {"online", true}, {"waking", false}}));
     }
 
+    void networkCommandsAnswerResultAndList()
+    {
+        helloAndSync();
+        send(R"({"type":"network.scan"})");
+        QCOMPARE(obj(readLine()), (QJsonObject{{"type", "network.result"}, {"op", "scan"}, {"ok", true}, {"code", "ok"}}));
+        QCOMPARE(typeOf(readLine()), QStringLiteral("network.list"));
+        send(R"({"type":"network.connect","ssid":"Cafe","password":"password9"})");
+        QCOMPARE(obj(readLine()), (QJsonObject{{"type", "network.result"}, {"op", "connect"}, {"ssid", "Cafe"},
+                                               {"ok", true}, {"code", "ok"}}));
+        QCOMPARE(typeOf(readLine()), QStringLiteral("network.list"));
+        send(R"({"type":"network.forget","ssid":"Cafe"})");
+        QCOMPARE(obj(readLine())["op"].toString(), QStringLiteral("forget"));
+        QCOMPARE(typeOf(readLine()), QStringLiteral("network.list"));
+    }
+
     void badJsonGetsBadJsonError()
     {
         send("garbage");

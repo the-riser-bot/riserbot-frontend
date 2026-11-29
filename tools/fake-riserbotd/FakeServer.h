@@ -29,6 +29,7 @@ private:
     void sendError(const char *code);
     void sendPomodoro();
     void sendLevels();
+    void sendNetwork(const QString &op, const QString &ssid);
     void tick();
 
     QString m_name;

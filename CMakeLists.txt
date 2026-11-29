@@ -104,6 +104,7 @@ qt_add_qml_module(riserbot-frontend
         src/WeatherViewModel.h
         src/PcViewModel.h
         src/NetworkViewModel.h
+        src/NetworkViewModel.cpp
         src/LauncherViewModel.h
         src/SettingsViewModel.h
         src/SettingsViewModel.cpp
@@ -144,12 +145,12 @@ if(RISERBOT_BUILD_TESTS)
         src/CalendarViewModel.cpp
         src/ModuleListModel.cpp
         src/LocaleManager.cpp
+        src/NetworkViewModel.cpp
         # header-only ViewModels: listed so AUTOMOC runs on them
         src/PomodoroViewModel.h
         src/PcViewModel.h
         src/LauncherViewModel.h
         src/WeatherViewModel.h
-        src/NetworkViewModel.h
     )
     target_include_directories(tst_riserbotclient PRIVATE src)
     target_link_libraries(tst_riserbotclient PRIVATE Qt6::Test Qt6::Qml Qt6::Network Qt6::Gui)

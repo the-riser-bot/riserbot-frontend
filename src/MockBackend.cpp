@@ -1,3 +1,9 @@
+// 假後端：啟動時填好所有 ViewModel，之後每秒更新一次模擬值。
+//
+//   建構 ──> 填入假資料（PC、行事曆、天氣、Wi-Fi 清單…）──> 每秒 tick
+//   ViewModel 指令 ──> onCommand ──> 改模擬狀態 ──> 寫回 ViewModel
+//   network.* ──> networkCommand：延遲 1.5 秒後回清單與結果（密碼 00000000 = 密碼錯誤）
+//
 #include "MockBackend.h"
 #include "CalendarViewModel.h"
 #include "LauncherViewModel.h"
@@ -14,6 +20,12 @@
 
 namespace {
 constexpr int kHistory = 60;
+constexpr int kNetworkDelayMs = 1500;
+
+QVariantMap network(const char *ssid, int signal, const char *security, bool saved, bool active)
+{
+    return {{"ssid", ssid}, {"signal", signal}, {"security", security}, {"saved", saved}, {"active", active}};
+}
 
 double clampd(double v, double lo, double hi) { return std::max(lo, std::min(hi, v)); }
 double rnd(double lo, double hi) { return lo + QRandomGenerator::global()->generateDouble() * (hi - lo); }
@@ -82,6 +94,12 @@ MockBackend::MockBackend(QObject *parent) : QObject(parent)
     seedCalendar();
     publishWeather();
     publishPomodoro();
+    m_ssid = QStringLiteral("Home-5G");
+    m_networks = {network("Home-5G", 72, "psk", true, true), network("Office", 60, "psk", true, false),
+                  network("Cafe", 48, "psk", false, false), network("Guest", 30, "open", false, false),
+                  network("Corp", 25, "unsupported", false, false)};
+    connect(NetworkViewModel::instance(), &NetworkViewModel::commandRequested, this, &MockBackend::onCommand);
+    publishNetworks();
     tickWifi();
 
     m_timer.setInterval(1000);
@@ -107,7 +125,9 @@ void MockBackend::onCommand(const QString &type, const QVariantMap &args)
 {
     auto *pc = PcViewModel::instance();
 
-    if (type == QLatin1String("pomodoro.start") && m_state == PomodoroViewModel::Idle) {
+    if (type.startsWith(QLatin1String("network."))) {   // 要在下面的 qInfo 之前：不能把密碼寫進 log
+        networkCommand(type, args);
+    } else if (type == QLatin1String("pomodoro.start") && m_state == PomodoroViewModel::Idle) {
         m_state = PomodoroViewModel::Focus;
         m_total = m_remaining = minutes("focus") * 60;
         publishPomodoro();
@@ -176,12 +196,66 @@ void MockBackend::tickWifi()
         net->setStatus(true, true, QString(), 100);
         return;
     }
-    if (!m_networkUp) {
+    if (!m_networkUp || m_ssid.isEmpty()) {
         net->setStatus(false, false, QString(), 0);
         return;
     }
     m_wifi = clampd(m_wifi + rnd(-5, 5), 30, 95);
-    net->setStatus(true, false, QStringLiteral("Home-5G"), int(m_wifi));
+    net->setStatus(true, false, m_ssid, int(m_wifi));
+}
+
+void MockBackend::publishNetworks()
+{
+    NetworkViewModel::instance()->setList(false, m_networks);
+}
+
+void MockBackend::networkCommand(const QString &type, const QVariantMap &args)
+{
+    const QString op = type.mid(type.indexOf(QLatin1Char('.')) + 1);
+    const QString ssid = args.value(QStringLiteral("ssid")).toString();
+    const QString password = args.value(QStringLiteral("password")).toString();
+    QTimer::singleShot(kNetworkDelayMs, this, [this, op, ssid, password] {
+        QString code = m_networkUp || op != QLatin1String("connect") ? QStringLiteral("ok")
+                                                                     : QStringLiteral("timeout");
+        if (op != QLatin1String("scan") && code == QLatin1String("ok")) {
+            int found = -1;
+            for (int i = 0; i < m_networks.size(); ++i)
+                if (m_networks.at(i).toMap().value(QStringLiteral("ssid")).toString() == ssid)
+                    found = i;
+            QVariantMap entry = m_networks.value(found).toMap();
+            if (found < 0) {
+                code = QStringLiteral("not_found");
+            } else if (op == QLatin1String("forget")) {
+                entry[QStringLiteral("saved")] = false;
+                entry[QStringLiteral("active")] = false;
+                m_networks[found] = entry;
+                if (m_ssid == ssid)
+                    m_ssid.clear();
+            } else if (password == QLatin1String("00000000")
+                       || (password.isEmpty() && !entry.value(QStringLiteral("saved")).toBool()
+                           && entry.value(QStringLiteral("security")).toString() == QLatin1String("psk"))) {
+                code = QStringLiteral("auth_failed");
+                if (!password.isEmpty()) {   // 同 riserbotd：帶新密碼失敗，舊設定已刪掉
+                    entry[QStringLiteral("saved")] = false;
+                    m_networks[found] = entry;
+                }
+            } else {
+                for (QVariant &v : m_networks) {
+                    QVariantMap other = v.toMap();
+                    other[QStringLiteral("active")] = false;
+                    v = other;
+                }
+                entry[QStringLiteral("saved")] = true;
+                entry[QStringLiteral("active")] = true;
+                m_networks[found] = entry;
+                m_ssid = ssid;
+                m_wifi = entry.value(QStringLiteral("signal")).toDouble();
+            }
+        }
+        NetworkViewModel::instance()->setResult(op, ssid, code == QLatin1String("ok"), code);
+        publishNetworks();
+        tickWifi();
+    });
 }
 
 void MockBackend::tickPc()

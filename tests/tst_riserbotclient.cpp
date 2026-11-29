@@ -76,6 +76,7 @@ private slots:
         m_name = QStringLiteral("riserbot-test-%1").arg(QCoreApplication::applicationPid());
         QLocalServer::removeServer(m_name);
         QVERIFY(m_server.listen(m_name));
+        NetworkViewModel::instance()->resetPending();   // singleton：清掉上一個測試留下的狀態
         m_client = new RiserbotClient(m_name, this);
     }
 
@@ -219,6 +220,100 @@ private slots:
         QCOMPARE(RiserbotClient::backoffMs(2), 2000);
         QCOMPARE(RiserbotClient::backoffMs(3), 5000);
         QCOMPARE(RiserbotClient::backoffMs(9), 5000);
+    }
+
+    void sendsNetworkCommands()
+    {
+        handshake();
+        auto *net = NetworkViewModel::instance();
+        const QString password = QStringLiteral("a\"b\\c 1234");
+        net->connectTo(QStringLiteral("Cafe"), password);
+        QJsonObject o = QJsonDocument::fromJson(readLine()).object();
+        QCOMPARE(o, (QJsonObject{{"type", "network.connect"}, {"ssid", "Cafe"}, {"password", password}}));
+        QVERIFY(net->busy());
+        QCOMPARE(net->busySsid(), QStringLiteral("Cafe"));
+        net->resetPending();
+        net->connectTo(QStringLiteral("Guest"));
+        o = QJsonDocument::fromJson(readLine()).object();
+        QCOMPARE(o, (QJsonObject{{"type", "network.connect"}, {"ssid", "Guest"}}));
+        net->resetPending();
+        net->forget(QStringLiteral("Guest"));
+        o = QJsonDocument::fromJson(readLine()).object();
+        QCOMPARE(o, (QJsonObject{{"type", "network.forget"}, {"ssid", "Guest"}}));
+        net->resetPending();
+        net->scan();
+        QCOMPARE(readLine(), QByteArray(R"({"type":"network.scan"})"));
+        QVERIFY(net->scanning());
+    }
+
+    void appliesNetworkListAndResult()
+    {
+        handshake();
+        auto *net = NetworkViewModel::instance();
+        QSignalSpy auth(net, &NetworkViewModel::authFailed);
+        net->scan();
+        sendLine(R"({"type":"network.result","op":"scan","ok":true,"code":"ok"})");
+        sendLine(R"({"type":"network.list","scanning":false,"networks":[{"ssid":"Cafe","signal":48,"security":"psk","saved":false,"active":false}]})");
+        QTRY_COMPARE(net->networks().size(), 1);
+        QVERIFY(!net->scanning());
+        QCOMPARE(net->networks().at(0).toMap().value("ssid").toString(), QStringLiteral("Cafe"));
+        // scanning: true 只設旗標，清單保留
+        sendLine(R"({"type":"network.list","scanning":true,"networks":[]})");
+        QTRY_VERIFY(net->scanning());
+        QCOMPARE(net->networks().size(), 1);
+        net->resetPending();
+
+        net->connectTo(QStringLiteral("Cafe"), QStringLiteral("wrongpass"));
+        sendLine(R"({"type":"network.result","op":"connect","ssid":"Cafe","ok":false,"code":"auth_failed"})");
+        QTRY_VERIFY(!net->busy());
+        QCOMPARE(net->errorCode(), QStringLiteral("auth_failed"));
+        QCOMPARE(net->errorSsid(), QStringLiteral("Cafe"));
+        QCOMPARE(auth.size(), 1);
+        QCOMPARE(auth.at(0).at(0).toString(), QStringLiteral("Cafe"));
+        net->scan();   // 下一個指令清掉錯誤
+        QVERIFY(net->errorCode().isEmpty() && net->errorSsid().isEmpty());
+    }
+
+    void ignoresCommandsWhileBusy()
+    {
+        handshake();
+        auto *net = NetworkViewModel::instance();
+        net->connectTo(QStringLiteral("Cafe"), QStringLiteral("password9"));
+        QVERIFY(!readLine().isEmpty());
+        net->scan();
+        net->connectTo(QStringLiteral("Guest"));
+        net->forget(QStringLiteral("Home"));
+        QVERIFY(readLine(200).isEmpty());
+        QCOMPARE(net->busySsid(), QStringLiteral("Cafe"));
+    }
+
+    void clearsPendingOnDisconnect()
+    {
+        handshake();
+        auto *net = NetworkViewModel::instance();
+        net->connectTo(QStringLiteral("Cafe"), QStringLiteral("password9"));
+        QVERIFY(net->busy());
+        m_peer->disconnectFromServer();
+        QTRY_VERIFY(!net->busy());
+        // 離線時按下的指令送不出去，重新連上後不能卡在「掃描中」
+        net->scan();
+        QTRY_VERIFY_WITH_TIMEOUT(m_server.hasPendingConnections(), 3000);   // 重連計時器要靠事件迴圈
+        QVERIFY(accept());
+        QVERIFY(!readLine().isEmpty());
+        sendLine(R"({"type":"hello.ack","proto":1})");
+        QTRY_VERIFY(!net->scanning());
+    }
+
+    void validatesPassword()
+    {
+        auto *net = NetworkViewModel::instance();
+        QVERIFY(!net->validPassword(QString(7, 'a')));
+        QVERIFY(net->validPassword(QString(8, 'a')));
+        QVERIFY(net->validPassword(QString(63, 'z')));
+        QVERIFY(net->validPassword(QString(64, 'F')));
+        QVERIFY(!net->validPassword(QString(64, 'z')));
+        QVERIFY(!net->validPassword(QString(65, 'a')));
+        QVERIFY(!net->validPassword(QStringLiteral("密碼密碼密碼密碼")));
     }
 
     void netScaleTracksRecentPeak()

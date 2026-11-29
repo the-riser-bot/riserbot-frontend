@@ -1,4 +1,7 @@
-#pragma once
+// PC 開發用的假後端：用模擬資料餵 ViewModel，並回應它們的指令。
+#ifndef RISERBOT_FRONTEND_MOCKBACKEND_H_
+#define RISERBOT_FRONTEND_MOCKBACKEND_H_
+
 #include <QList>
 #include <QObject>
 #include <QStringList>
@@ -40,6 +43,8 @@ private:
     void tickPomodoro();
     void tickPc();
     void tickWifi();
+    void networkCommand(const QString &type, const QVariantMap &args);
+    void publishNetworks();
     int minutes(const char *key) const;
 
     QTimer m_timer;
@@ -59,6 +64,8 @@ private:
     // weather
     bool m_networkUp = true;
     double m_wifi = 72;
+    QString m_ssid;                  // 目前連上的 Wi-Fi，空字串 = 沒連
+    QVariantList m_networks;         // 假的掃描清單（鍵同 network.list）
     bool m_wired = false;
     qint64 m_weatherAt = 0;
 
@@ -68,3 +75,5 @@ private:
     int m_modSeq = 0;
     QStringList m_modIds;   // mock modules in attach order, for removeModule()
 };
+
+#endif  // RISERBOT_FRONTEND_MOCKBACKEND_H_
