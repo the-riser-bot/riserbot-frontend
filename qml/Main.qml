@@ -79,7 +79,7 @@ Window {
             }
             PcPage { onOpenQuickMenu: quickMenu.open() }
             AppsPage { onOpenQuickMenu: quickMenu.open() }
-            ModulesPage { dialog: moduleDialog }
+            ModulesPage {}
             OthersPage { onOpenScreen: name => screens.open(name, {}) }
         }
 
@@ -233,11 +233,6 @@ Window {
             anchors.fill: parent
             z: 100
         }
-        ModuleDialog {
-            id: moduleDialog
-            anchors.fill: parent
-            z: 105
-        }
         ConfirmDialog {
             id: confirm
             anchors.fill: parent
@@ -254,8 +249,6 @@ Window {
             confirm.ask(qsTr("Shut down PC?"), qsTr("Unsaved work on the PC may be lost."), qsTr("Shut down"), function () {})
         else if (startDialog === 3)
             quickMenu.open()
-        else if (startDialog === 4)
-            moduleDialog.open(0)
     }
 
     // ---- dev shortcuts (mock backend only) ----
@@ -264,8 +257,8 @@ Window {
     Shortcut { sequence: "Ctrl+L"; onActivated: LocaleManager.locale = LocaleManager.locale === "en" ? "zh_TW" : "en" }
     Shortcut { sequence: "Ctrl+O"; enabled: win.mockBackend; onActivated: Dev.toggleOnline() }
     Shortcut { sequence: "Ctrl+N"; enabled: win.mockBackend; onActivated: Dev.toggleNetwork() }
-    Shortcut { sequence: "Ctrl+M"; enabled: win.mockBackend; onActivated: Dev.toggleModule(0) }
-    Shortcut { sequence: "Ctrl+Shift+M"; enabled: win.mockBackend; onActivated: Dev.toggleModule(1) }
+    Shortcut { sequence: "Ctrl+M"; enabled: win.mockBackend; onActivated: Dev.addModule() }
+    Shortcut { sequence: "Ctrl+Shift+M"; enabled: win.mockBackend; onActivated: Dev.removeModule() }
     Shortcut { sequence: "Ctrl+E"; enabled: win.mockBackend; onActivated: Dev.toggleWired() }
     Shortcut { sequence: "Ctrl+R"; enabled: win.mockBackend; onActivated: Dev.seedCalendar(5) }
     Shortcut { sequence: "Alt+Left"; onActivated: screens.back() }

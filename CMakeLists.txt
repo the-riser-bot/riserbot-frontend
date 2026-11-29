@@ -63,7 +63,6 @@ qt_add_qml_module(riserbot-frontend
         qml/components/ClockWeatherCard.qml
         qml/components/DialogSurface.qml
         qml/components/ConfirmDialog.qml
-        qml/components/ModuleDialog.qml
         qml/components/PickerDialog.qml
         qml/components/ReminderPopup.qml
         qml/components/QuickMenu.qml

@@ -1,11 +1,13 @@
 #pragma once
 #include <QAbstractListModel>
 #include <QList>
+#include <QString>
 #include <QVariantMap>
 #include <QtQml/qqmlregistration.h>
 #include "Singleton.h"
 
-// Two fixed expansion-module slots: row 0 = left module, row 1 = right module.
+// Expansion modules that are plugged in, one row each, in the order they attached.
+// A module is named by a string id (see module.schema.json), not by a position.
 class ModuleListModel : public QAbstractListModel
 {
     Q_OBJECT
@@ -16,27 +18,25 @@ class ModuleListModel : public QAbstractListModel
 public:
     enum State { Ready, Updating, Error };
     Q_ENUM(State)
-    enum Role { TypeRole = Qt::UserRole + 1, FwVerRole, StateRole, ProgressRole, PresentRole };
-    static constexpr int SlotCount = 2;
+    enum Role { IdRole = Qt::UserRole + 1, TypeRole, FwVerRole, FwStateRole, ProgressRole };
 
-    explicit ModuleListModel(QObject *parent) : QAbstractListModel(parent), m_modules(SlotCount) {}
+    explicit ModuleListModel(QObject *parent) : QAbstractListModel(parent) {}
     RB_SINGLETON(ModuleListModel)
 
     int rowCount(const QModelIndex &parent = {}) const override;
     QVariant data(const QModelIndex &index, int role) const override;
     QHash<int, QByteArray> roleNames() const override;
 
-    int count() const;   // slots with a module plugged in
-    Q_INVOKABLE QVariantMap get(int row) const;
+    int count() const;
 
     // Backend -> UI
-    void attach(int slot, const QString &type, const QString &fwVer);
-    void detach(int slot);
-    void setUpdating(int row, int progress);
-    void finishUpdate(int row, const QString &newFwVer);
+    void attach(const QString &id, const QString &type, const QString &fwVer);
+    void detach(const QString &id);
+    void setUpdating(const QString &id, int progress);
+    void finishUpdate(const QString &id, const QString &newFwVer);
 
     // UI -> backend
-    Q_INVOKABLE void updateFirmware(int row);
+    Q_INVOKABLE void updateFirmware(const QString &id);
 
 signals:
     void countChanged();
@@ -44,11 +44,13 @@ signals:
 
 private:
     struct Module {
-        bool present = false;
+        QString id;
         QString type;
         QString fwVer;
         State state = Ready;
         int progress = 0;
     };
+    int indexOf(const QString &id) const;
+
     QList<Module> m_modules;
 };
