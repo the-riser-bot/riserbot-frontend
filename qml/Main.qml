@@ -104,7 +104,17 @@ Window {
             anchors.right: parent.right
             anchors.top: parent.top
 
-            Rectangle { anchors.fill: parent; color: Theme.surface }
+            Rectangle {   // darker than the pages below
+                anchors.fill: parent
+                color: Qt.darker(Theme.surface, Theme.dark ? 1.35 : 1.05)
+            }
+            Rectangle {   // separator under the status bar
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                height: 1
+                color: Theme.outlineVariant
+            }
 
             Row {
                 // Hidden on the home page (its clock card shows time and date), unless an App screen covers it.
