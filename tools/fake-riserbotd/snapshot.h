@@ -19,7 +19,7 @@ inline QList<QByteArray> fakeSnapshotLines()
         // pc.schema.json
         R"({"type":"pc.connection","online":true,"waking":false})",
         // pc.schema.json
-        R"({"type":"pc.levels","volume":40,"brightness":70,"muted":false})",
+        R"({"type":"pc.levels","volume":40,"brightness":70,"muted":false,"mic":60,"micMuted":false})",
         // pc.schema.json
         R"({"type":"pc.macros","macros":[{"id":"work","name":"Work mode"},{"id":"game","name":"Game mode"},{"id":"meeting","name":"Meeting"},{"id":"night","name":"Night"}]})",
         // pc.schema.json

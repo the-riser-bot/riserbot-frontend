@@ -24,6 +24,8 @@
   "lock": "lock",
   "logout": "logout",
   "menu": "menu",
+  "mic": "mic",
+  "mic-off": "mic_off",
   "module": "electrical_services",
   "monitor": "desktop_windows",
   "moon": "dark_mode",

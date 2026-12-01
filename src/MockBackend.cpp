@@ -83,7 +83,7 @@ MockBackend::MockBackend(QObject *parent) : QObject(parent)
         QVariantMap{{"id", "notepad"}, {"name", "Notepad"},    {"icon", "note"}},
         QVariantMap{{"id", "spotify"}, {"name", "Spotify"},    {"icon", "music"}},
     });
-    pc->setLevels(45, 70);
+    pc->setLevels(45, 70, false, 60);
     pc->setHistory(toVariant(m_cpuHist), toVariant(m_gpuHist));
     pc->setConnection(m_online, false);
     tickPc();

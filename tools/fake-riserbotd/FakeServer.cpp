@@ -121,6 +121,14 @@ void FakeServer::handleCommand(const QString &type, const QJsonObject &msg)
     } else if (type == QLatin1String("pc.volume")) {
         m_volume = qBound(0, msg.value(QStringLiteral("value")).toInt(), 100);
         sendLevels();
+    } else if (type == QLatin1String("pc.mic")) {
+        m_mic = qBound(0, msg.value(QStringLiteral("value")).toInt(), 100);
+        if (m_mic > 0)
+            m_micMuted = false;
+        sendLevels();
+    } else if (type == QLatin1String("pc.micMute")) {
+        m_micMuted = msg.value(QStringLiteral("muted")).toBool();
+        sendLevels();
     } else if (type == QLatin1String("pc.brightness")) {
         m_brightness = qBound(0, msg.value(QStringLiteral("value")).toInt(), 100);
         sendLevels();
@@ -155,7 +163,8 @@ void FakeServer::sendNetwork(const QString &op, const QString &ssid)
 
 void FakeServer::sendLevels()
 {
-    send({{"type", "pc.levels"}, {"volume", m_volume}, {"brightness", m_brightness}, {"muted", m_muted}});
+    send({{"type", "pc.levels"}, {"volume", m_volume}, {"brightness", m_brightness}, {"muted", m_muted},
+          {"mic", m_mic}, {"micMuted", m_micMuted}});
 }
 
 void FakeServer::tick()

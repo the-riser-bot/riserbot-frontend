@@ -93,40 +93,7 @@ Item {
                 anchors.fill: parent
                 spacing: 2
 
-                RowLayout {
-                    Layout.fillWidth: true
-                    enabled: Pc.online
-                    Icon { name: Pc.muted ? "mute" : "volume"; size: 22; color: Theme.primary }
-                    RbSlider {
-                        Layout.fillWidth: true
-                        value: Pc.volume
-                        onMoved: Pc.setVolume(Math.round(value))
-                    }
-                    Text {
-                        Layout.preferredWidth: 34
-                        text: Pc.volume
-                        color: Theme.inkSurface
-                        font.pixelSize: Theme.bodyM
-                        horizontalAlignment: Text.AlignRight
-                    }
-                }
-                RowLayout {
-                    Layout.fillWidth: true
-                    enabled: Pc.online
-                    Icon { name: "sun"; size: 22; color: Theme.primary }
-                    RbSlider {
-                        Layout.fillWidth: true
-                        value: Pc.brightness
-                        onMoved: Pc.setBrightness(Math.round(value))
-                    }
-                    Text {
-                        Layout.preferredWidth: 34
-                        text: Pc.brightness
-                        color: Theme.inkSurface
-                        font.pixelSize: Theme.bodyM
-                        horizontalAlignment: Text.AlignRight
-                    }
-                }
+                PcLevelSliders { Layout.fillWidth: true }
 
                 // macros and the power tile fill the space under the sliders, two per row
                 GridLayout {

@@ -46,4 +46,6 @@ private:
     // pc
     int m_volume = 45, m_brightness = 70;
     bool m_muted = false;
+    int m_mic = 60;
+    bool m_micMuted = false;
 };

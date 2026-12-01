@@ -339,6 +339,37 @@ private slots:
         pc->setConnection(true, false);
         QCOMPARE(pc->netScaleMBs(), 1.0);
     }
+
+    void appliesMicLevels()
+    {
+        handshake();
+        auto *pc = PcViewModel::instance();
+        sendLine(R"({"type":"pc.levels","volume":40,"brightness":70,"muted":false,"mic":55,"micMuted":true})");
+        QTRY_COMPARE(pc->mic(), 55);
+        QVERIFY(pc->micMuted());
+    }
+
+    void sendsMicCommands()
+    {
+        handshake();
+        auto *pc = PcViewModel::instance();
+        pc->setLevels(40, 70, false, 55, false);
+        auto next = [this] { return QJsonDocument::fromJson(readLine()).object(); };
+
+        pc->toggleMicMute();
+        QVERIFY(pc->micMuted());
+        QCOMPARE(next(), (QJsonObject{{"type", "pc.micMute"}, {"muted", true}}));
+        pc->setMic(20);                       // moving the slider unmutes
+        QVERIFY(!pc->micMuted());
+        QCOMPARE(next(), (QJsonObject{{"type", "pc.mic"}, {"value", 20}}));
+        pc->setMic(0);
+        QVERIFY(pc->micMuted());              // level 0 counts as muted
+        QCOMPARE(next(), (QJsonObject{{"type", "pc.mic"}, {"value", 0}}));
+        pc->toggleMicMute();                  // unmute from 0 restores the last level
+        QCOMPARE(pc->mic(), 20);
+        QVERIFY(!pc->micMuted());
+        QCOMPARE(next(), (QJsonObject{{"type", "pc.mic"}, {"value", 20}}));
+    }
 };
 
 QTEST_GUILESS_MAIN(TstRiserbotClient)

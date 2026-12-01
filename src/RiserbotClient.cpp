@@ -227,7 +227,8 @@ void RiserbotClient::dispatch(const QString &type, const QJsonObject &m)
         PcViewModel::instance()->setHistory(numbers(m.value(QStringLiteral("cpu")).toArray()),
                                             numbers(m.value(QStringLiteral("gpu")).toArray()));
     } else if (type == QLatin1String("pc.levels")) {
-        PcViewModel::instance()->setLevels(integer("volume"), integer("brightness"), flag("muted"));
+        PcViewModel::instance()->setLevels(integer("volume"), integer("brightness"), flag("muted"),
+                                           integer("mic"), flag("micMuted"));
     } else if (type == QLatin1String("pc.macros")) {
         PcViewModel::instance()->setMacros(m.value(QStringLiteral("macros")).toArray().toVariantList());
     } else if (type == QLatin1String("pomodoro.state")) {
