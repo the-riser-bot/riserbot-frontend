@@ -6,6 +6,7 @@ import RiserBot
 Item {
     id: root
 
+    property int startCardPage: 0      // dev: --card, page of the top-right card
     signal openPc()
     signal openApps()
     signal openQuickMenu()
@@ -34,7 +35,9 @@ Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.preferredWidth: 3
-                onClicked: root.openPc()
+                startPage: root.startCardPage
+                onOpenPc: root.openPc()
+                onOpenCalendar: root.openScreen("calendar")
             }
         }
         RowLayout {

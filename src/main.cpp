@@ -80,6 +80,9 @@ struct DevOptions
                                QStringLiteral("n"), QStringLiteral("-1")};
     QCommandLineOption dialog{QStringLiteral("dialog"), QStringLiteral("Open a sample overlay (1 picker, 2 confirm, 3 quick menu, 4 Wi-Fi password)."),
                               QStringLiteral("n"), QStringLiteral("0")};
+    QCommandLineOption card{QStringLiteral("card"),
+                            QStringLiteral("Home top-right card page 0-2 (0 calendar, 1 PC status, 2 PC controls)."),
+                            QStringLiteral("n"), QStringLiteral("0")};
     QCommandLineOption screenshot{QStringLiteral("screenshot"), QStringLiteral("Save a PNG and exit."),
                                   QStringLiteral("file")};
     QCommandLineOption theme{QStringLiteral("theme"), QStringLiteral("dark | light | auto (this run only)."),
@@ -109,7 +112,7 @@ struct DevOptions
 
     void addTo(QCommandLineParser &p)
     {
-        p.addOptions({fullscreen, lang, page, screen, section, dialog, screenshot, theme, accent, clockFont, clockLayout, fixedTime, size, remind, backend, lan, offline, focus});
+        p.addOptions({fullscreen, lang, page, screen, section, dialog, screenshot, theme, accent, clockFont, clockLayout, fixedTime, size, remind, backend, lan, offline, focus, card});
     }
 
     // "WxH" -> window size; anything malformed falls back to the 800x480 default with a warning.
@@ -220,6 +223,7 @@ int main(int argc, char *argv[])
         {QStringLiteral("startPage"), parser.value(opt.page).toInt()},
         {QStringLiteral("startSection"), parser.value(opt.section).toInt()},
         {QStringLiteral("startDialog"), parser.value(opt.dialog).toInt()},
+        {QStringLiteral("startCard"), parser.value(opt.card).toInt()},
         {QStringLiteral("startScreen"), parser.value(opt.screen)},
         {QStringLiteral("startWidth"), opt.windowSize(parser).width()},
         {QStringLiteral("startHeight"), opt.windowSize(parser).height()},

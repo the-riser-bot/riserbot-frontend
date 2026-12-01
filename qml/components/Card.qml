@@ -17,6 +17,7 @@ Item {
     // Tap the card background to open its page (inner buttons keep working: they sit above).
     signal clicked()
     property bool clickable: false
+    property bool held: false           // content that handles the press itself shows it here
 
     Rectangle {
         anchors.fill: parent
@@ -27,7 +28,7 @@ Item {
             anchors.fill: parent
             radius: parent.radius
             color: Theme.inkSurface
-            opacity: root.clickable && bgTap.pressed ? Theme.statePressed : 0
+            opacity: root.clickable && (bgTap.pressed || root.held) ? Theme.statePressed : 0
         }
     }
     MouseArea {

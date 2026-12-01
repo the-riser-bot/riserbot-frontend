@@ -11,6 +11,12 @@ Item {
     property real pos: 0                  // unbounded page position, animated while snapping
     readonly property int count: holder.children.length
 
+    // The pager hides clicks from items stacked below it, so a nested pager reports taps itself
+    // (taps on the pages' own buttons and sliders are not included).
+    property bool tappable: false
+    readonly property alias pressed: tap.pressed
+    signal tapped()
+
     function wrap(i) { return count > 0 ? ((i % count) + count) % count : 0 }
 
     // Jump to a page by the shortest way round.
@@ -47,6 +53,8 @@ Item {
     Component.onCompleted: { pos = currentIndex; layout() }
 
     clip: true
+
+    MouseArea { id: tap; anchors.fill: parent; enabled: root.tappable; onClicked: root.tapped() }
 
     Item { id: holder; anchors.fill: parent }
 

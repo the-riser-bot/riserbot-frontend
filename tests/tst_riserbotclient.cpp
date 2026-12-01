@@ -5,6 +5,7 @@
 #include <QSignalSpy>
 #include <QtTest>
 
+#include "CalendarViewModel.h"
 #include "LocaleManager.h"
 #include "NetworkViewModel.h"
 #include "PcViewModel.h"
@@ -369,6 +370,19 @@ private slots:
         QCOMPARE(pc->mic(), 20);
         QVERIFY(!pc->micMuted());
         QCOMPARE(next(), (QJsonObject{{"type", "pc.mic"}, {"value", 20}}));
+    }
+
+    void listsUpcomingEvents()
+    {
+        auto *cal = CalendarViewModel::instance();
+        cal->setEvents({{"past", 0, 10, "google", false}, {"a", 20, 200, "google", false},
+                        {"b", 30, 300, "outlook", false}, {"c", 40, 400, "google", false},
+                        {"d", 50, 500, "google", false}});
+        const QVariantList list = cal->upcomingEvents(100, 3);
+        QCOMPARE(list.size(), 3);
+        QCOMPARE(list.first().toMap()["title"].toString(), QStringLiteral("a"));
+        QCOMPARE(list.last().toMap()["title"].toString(), QStringLiteral("c"));
+        QVERIFY(cal->upcomingEvents(1000, 3).isEmpty());
     }
 };
 

@@ -1,6 +1,7 @@
 #pragma once
 #include <QAbstractListModel>
 #include <QList>
+#include <QVariantList>
 #include <QVariantMap>
 #include <QtQml/qqmlregistration.h>
 #include "Singleton.h"
@@ -33,6 +34,8 @@ public:
 
     // First event that has not ended at nowMs: {valid, title, startMs, endMs, source, allDay}
     Q_INVOKABLE QVariantMap nextEvent(qint64 nowMs) const;
+    // Up to `max` events that have not ended at nowMs, same keys as nextEvent without `valid`
+    Q_INVOKABLE QVariantList upcomingEvents(qint64 nowMs, int max) const;
 
 private:
     QList<Event> m_events;

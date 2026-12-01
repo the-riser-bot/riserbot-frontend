@@ -30,6 +30,29 @@
     </message>
 </context>
 <context>
+    <name>CalendarGlance</name>
+    <message>
+        <location filename="../qml/components/CalendarGlance.qml" line="1"/>
+        <source>Today</source>
+        <translation>今天</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/CalendarGlance.qml" line="1"/>
+        <source>Tomorrow</source>
+        <translation>明天</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/CalendarGlance.qml" line="1"/>
+        <source>All day</source>
+        <translation>全天</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/CalendarGlance.qml" line="1"/>
+        <source>No upcoming events</source>
+        <translation>沒有即將到來的行程</translation>
+    </message>
+</context>
+<context>
     <name>CalendarPage</name>
     <message>
         <location filename="../qml/pages/CalendarPage.qml" line="10"/>
@@ -260,11 +283,6 @@
 <context>
     <name>PcCard</name>
     <message>
-        <location filename="../qml/components/PcCard.qml" line="7"/>
-        <source>PC</source>
-        <translation>電腦</translation>
-    </message>
-    <message>
         <location filename="../qml/components/PcCard.qml" line="14"/>
         <source>Waking…</source>
         <translation>開機中…</translation>
@@ -301,17 +319,35 @@
         <translation>記憶體</translation>
     </message>
     <message>
-        <location filename="../qml/components/PcCard.qml" line="60"/>
+        <location filename="../qml/components/PcCard.qml" line="1"/>
+        <source>Calendar</source>
+        <translation>日曆</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PcCard.qml" line="1"/>
+        <source>PC status</source>
+        <translation>電腦狀態</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PcCard.qml" line="1"/>
+        <source>PC controls</source>
+        <translation>電腦控制</translation>
+    </message>
+</context>
+<context>
+    <name>PcOffline</name>
+    <message>
+        <location filename="../qml/components/PcOffline.qml" line="1"/>
         <source>Waking up the PC…</source>
         <translation>正在喚醒電腦…</translation>
     </message>
     <message>
-        <location filename="../qml/components/PcCard.qml" line="60"/>
+        <location filename="../qml/components/PcOffline.qml" line="1"/>
         <source>PC is off</source>
         <translation>電腦已關機</translation>
     </message>
     <message>
-        <location filename="../qml/components/PcCard.qml" line="68"/>
+        <location filename="../qml/components/PcOffline.qml" line="1"/>
         <source>Power on</source>
         <translation>開機</translation>
     </message>

@@ -48,3 +48,17 @@ QVariantMap CalendarViewModel::nextEvent(qint64 nowMs) const
     }
     return {{"valid", false}};
 }
+
+QVariantList CalendarViewModel::upcomingEvents(qint64 nowMs, int max) const
+{
+    QVariantList out;
+    for (const Event &e : m_events) {
+        if (out.size() >= max)
+            break;
+        if (e.endMs > nowMs) {
+            out.append(QVariantMap{{"title", e.title},   {"startMs", e.startMs}, {"endMs", e.endMs},
+                                   {"source", e.source}, {"allDay", e.allDay}});
+        }
+    }
+    return out;
+}
