@@ -102,6 +102,7 @@ qt_add_qml_module(riserbot-frontend
         qml/settings/LicenseText.qml
         qml/settings/LicenseData.js
     RESOURCES ${RB_LICENSE_FILES}
+        images/riserbot-logo.svg        # copy of 00_Image/logo (deploy.sh only uploads this folder)
     SOURCES
         src/Singleton.h
         src/PomodoroViewModel.h
