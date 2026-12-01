@@ -90,12 +90,12 @@
     <message>
         <location filename="../qml/components/ClockWeatherCard.qml" line="9"/>
         <source>Now</source>
-        <translation type="unfinished"></translation>
+        <translation>現在</translation>
     </message>
     <message>
         <location filename="../qml/components/ClockWeatherCard.qml" line="21"/>
         <source>Offline · updated %1</source>
-        <translation type="unfinished">離線 · 更新於 %1</translation>
+        <translation>離線 · 更新於 %1</translation>
     </message>
 </context>
 <context>
@@ -129,7 +129,7 @@
     <message>
         <location filename="../qml/Main.qml" line="214"/>
         <source>Backend offline – cannot connect</source>
-        <translation type="unfinished"></translation>
+        <translation>後端離線，無法連線</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="254"/>
@@ -201,22 +201,22 @@
     <message>
         <location filename="../qml/pages/ModulesPage.qml" line="82"/>
         <source>Details</source>
-        <translation type="unfinished"></translation>
+        <translation>詳細資料</translation>
     </message>
     <message>
         <location filename="../qml/pages/ModulesPage.qml" line="127"/>
         <source>ID: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>ID：%1</translation>
     </message>
     <message>
         <location filename="../qml/pages/ModulesPage.qml" line="162"/>
         <source>Update firmware</source>
-        <translation type="unfinished">更新韌體</translation>
+        <translation>更新韌體</translation>
     </message>
     <message>
         <location filename="../qml/pages/ModulesPage.qml" line="182"/>
         <source>No module connected</source>
-        <translation type="unfinished"></translation>
+        <translation>沒有連接模組</translation>
     </message>
     <message>
         <source>Left module</source>
@@ -667,17 +667,17 @@
     <message>
         <location filename="../qml/settings/SettingsAppearance.qml" line="17"/>
         <source>Horizontal</source>
-        <translation type="unfinished"></translation>
+        <translation>橫排</translation>
     </message>
     <message>
         <location filename="../qml/settings/SettingsAppearance.qml" line="18"/>
         <source>Vertical</source>
-        <translation type="unfinished"></translation>
+        <translation>直排</translation>
     </message>
     <message>
         <location filename="../qml/settings/SettingsAppearance.qml" line="19"/>
         <source>Analog</source>
-        <translation type="unfinished"></translation>
+        <translation>類比</translation>
     </message>
     <message>
         <location filename="../qml/settings/SettingsAppearance.qml" line="24"/>
@@ -703,19 +703,19 @@
     <message>
         <location filename="../qml/settings/SettingsAppearance.qml" line="42"/>
         <source>Clock</source>
-        <translation type="unfinished"></translation>
+        <translation>時鐘</translation>
     </message>
     <message>
         <location filename="../qml/settings/SettingsAppearance.qml" line="65"/>
         <location filename="../qml/settings/SettingsAppearance.qml" line="67"/>
         <source>Clock layout</source>
-        <translation type="unfinished"></translation>
+        <translation>時鐘排版</translation>
     </message>
     <message>
         <location filename="../qml/settings/SettingsAppearance.qml" line="73"/>
         <location filename="../qml/settings/SettingsAppearance.qml" line="76"/>
         <source>Clock font</source>
-        <translation type="unfinished"></translation>
+        <translation>時鐘字體</translation>
     </message>
 </context>
 <context>
@@ -1187,7 +1187,7 @@
     <message>
         <location filename="../src/SettingsViewModel.cpp" line="81"/>
         <source>Licence text not found: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>找不到授權全文：%1</translation>
     </message>
 </context>
 <context>
@@ -1341,27 +1341,27 @@
     <message>
         <location filename="../qml/theme/Theme.qml" line="110"/>
         <source>System font</source>
-        <translation type="unfinished"></translation>
+        <translation>系統字體</translation>
     </message>
     <message>
         <location filename="../qml/theme/Theme.qml" line="111"/>
         <source>LCD dot matrix</source>
-        <translation type="unfinished"></translation>
+        <translation>LCD 點矩陣</translation>
     </message>
     <message>
         <location filename="../qml/theme/Theme.qml" line="112"/>
         <source>Retro console</source>
-        <translation type="unfinished"></translation>
+        <translation>復古遊戲機</translation>
     </message>
     <message>
         <location filename="../qml/theme/Theme.qml" line="113"/>
         <source>Aldrich</source>
-        <translation type="unfinished"></translation>
+        <translation>Aldrich</translation>
     </message>
     <message>
         <location filename="../qml/theme/Theme.qml" line="114"/>
         <source>Bungee</source>
-        <translation type="unfinished"></translation>
+        <translation>Bungee</translation>
     </message>
 </context>
 <context>
