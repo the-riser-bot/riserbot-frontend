@@ -787,121 +787,6 @@
     </message>
 </context>
 <context>
-    <name>SettingsList</name>
-    <message>
-        <location filename="../qml/settings/SettingsList.qml" line="13"/>
-        <source>Network</source>
-        <translation>網路</translation>
-    </message>
-    <message>
-        <location filename="../qml/settings/SettingsList.qml" line="14"/>
-        <source>Ethernet (LAN)</source>
-        <translation>有線網路 (LAN)</translation>
-    </message>
-    <message>
-        <location filename="../qml/settings/SettingsList.qml" line="14"/>
-        <source>Not connected</source>
-        <translation>未連線</translation>
-    </message>
-    <message>
-        <location filename="../qml/settings/SettingsList.qml" line="15"/>
-        <source>Weather</source>
-        <translation>天氣</translation>
-    </message>
-    <message>
-        <location filename="../qml/settings/SettingsList.qml" line="17"/>
-        <source>every %1 min</source>
-        <translation>每 %1 分鐘</translation>
-    </message>
-    <message>
-        <location filename="../qml/settings/SettingsList.qml" line="18"/>
-        <source>Calendar &amp; notifications</source>
-        <translation>日曆與通知</translation>
-    </message>
-    <message>
-        <location filename="../qml/settings/SettingsList.qml" line="19"/>
-        <source>Remind %1 min before</source>
-        <translation>提前 %1 分鐘提醒</translation>
-    </message>
-    <message>
-        <location filename="../qml/settings/SettingsList.qml" line="19"/>
-        <source>Reminders off</source>
-        <translation>提醒已關閉</translation>
-    </message>
-    <message numerus="yes">
-        <location filename="../qml/settings/SettingsList.qml" line="20"/>
-        <source>%n account(s)</source>
-        <translation>
-            <numerusform>%n 個帳號</numerusform>
-        </translation>
-    </message>
-    <message>
-        <location filename="../qml/settings/SettingsList.qml" line="21"/>
-        <source>PC</source>
-        <translation>電腦</translation>
-    </message>
-    <message>
-        <location filename="../qml/settings/SettingsList.qml" line="22"/>
-        <source>Confirm power actions</source>
-        <translation>確認電源操作</translation>
-    </message>
-    <message>
-        <location filename="../qml/settings/SettingsList.qml" line="22"/>
-        <source>No confirmation for power actions</source>
-        <translation>電源操作不需確認</translation>
-    </message>
-    <message>
-        <location filename="../qml/settings/SettingsList.qml" line="23"/>
-        <source>Appearance</source>
-        <translation>外觀</translation>
-    </message>
-    <message>
-        <location filename="../qml/settings/SettingsList.qml" line="24"/>
-        <source>Light</source>
-        <translation>亮色</translation>
-    </message>
-    <message>
-        <location filename="../qml/settings/SettingsList.qml" line="24"/>
-        <source>Auto (night hours)</source>
-        <translation>自動（夜間時段）</translation>
-    </message>
-    <message>
-        <location filename="../qml/settings/SettingsList.qml" line="24"/>
-        <source>Dark</source>
-        <translation>暗色</translation>
-    </message>
-    <message>
-        <location filename="../qml/settings/SettingsList.qml" line="25"/>
-        <source>Accent: %1</source>
-        <translation>主題色：%1</translation>
-    </message>
-    <message>
-        <location filename="../qml/settings/SettingsList.qml" line="26"/>
-        <source>System</source>
-        <translation>系統</translation>
-    </message>
-    <message>
-        <location filename="../qml/settings/SettingsList.qml" line="27"/>
-        <source>Backlight %1%</source>
-        <translation>背光 %1%</translation>
-    </message>
-    <message>
-        <location filename="../qml/settings/SettingsList.qml" line="28"/>
-        <source>About</source>
-        <translation>關於</translation>
-    </message>
-    <message>
-        <location filename="../qml/settings/SettingsList.qml" line="30"/>
-        <source>Licences</source>
-        <translation type="unfinished">授權</translation>
-    </message>
-    <message>
-        <location filename="../qml/settings/SettingsList.qml" line="31"/>
-        <source>Open-source software, fonts and icons</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
     <name>SettingsNetwork</name>
     <message>
         <location filename="../qml/settings/SettingsNetwork.qml" line="7"/>
@@ -1013,7 +898,12 @@
 <context>
     <name>SettingsPage</name>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="17"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="19"/>
+        <source>Settings - %1</source>
+        <translation>設定 - %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="20"/>
         <source>Settings</source>
         <translation>設定</translation>
     </message>
