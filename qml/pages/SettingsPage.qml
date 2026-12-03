@@ -60,10 +60,9 @@ Item {
         spacing: Theme.gap
 
         // ---- categories ----
-        Box {
+        Surface {
             Layout.preferredWidth: 64
             Layout.fillHeight: true
-            radius: Theme.shapeMd
 
             SettingsList {
                 anchors.fill: parent

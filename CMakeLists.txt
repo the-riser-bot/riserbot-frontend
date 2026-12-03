@@ -51,6 +51,7 @@ qt_add_qml_module(riserbot-frontend
         qml/components/IconGlyphs.js
         qml/components/NetSpeed.qml
         qml/components/Card.qml
+        qml/components/Surface.qml
         qml/components/RbButton.qml
         qml/components/RbSlider.qml
         qml/components/RbSwitch.qml

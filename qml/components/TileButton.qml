@@ -9,14 +9,17 @@ Item {
     property string icon: ""
     property string label: ""
     property bool highlighted: false
+    property int iconSize: 36            // the home quick-launch strip uses smaller contents
+    property int labelSize: Theme.bodyM
     signal clicked()
 
     opacity: enabled ? 1 : Theme.stateDisabled
 
-    Box {
+    Surface {
         anchors.fill: parent
         anchors.margins: 5
-        radius: Theme.shapeLg
+        radius: Theme.shapeSm
+        elevation: 0.4
         fillColor: root.highlighted ? Theme.primary : (ma.pressed ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh)
     }
 
@@ -28,14 +31,14 @@ Item {
         Icon {
             anchors.horizontalCenter: parent.horizontalCenter
             name: root.icon
-            size: 36
+            size: root.iconSize
             color: root.highlighted ? Theme.inkPrimary : Theme.primary
         }
         Text {
             width: parent.width
             text: root.label
             color: root.highlighted ? Theme.inkPrimary : Theme.inkSurface
-            font.pixelSize: Theme.bodyM
+            font.pixelSize: root.labelSize
             horizontalAlignment: Text.AlignHCenter
             elide: Text.ElideRight
         }

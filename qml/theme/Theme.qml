@@ -70,6 +70,8 @@ QtObject {
     readonly property color surface: roles.surface
     readonly property color surfaceContainerLow: roles.surfaceContainerLow
     readonly property color surfaceContainer: roles.surfaceContainer
+    // Card and surface fill: plain white in the light theme (Fluent style), the tonal container in dark.
+    readonly property color cardFill: dark ? roles.surfaceContainer : "#ffffff"
     readonly property color surfaceContainerHigh: roles.surfaceContainerHigh
     readonly property color surfaceContainerHighest: roles.surfaceContainerHighest
     readonly property color inkSurface: roles.onSurface

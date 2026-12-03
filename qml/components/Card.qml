@@ -1,14 +1,14 @@
 import QtQuick
 import RiserBot
 
-// M3 filled card with a title (titleM, medium weight) at the top left.
+// M3 filled card with a title (labelL) at the top left on a `Surface`.
 Item {
     id: root
 
     property string title: ""
     property color titleColor: Theme.inkSurfaceVariant
-    property color fillColor: Theme.surfaceContainer
-    property int radius: Theme.shapeMd
+    property color fillColor: Theme.cardFill
+    property int radius: Theme.shapeSm
     // Right-aligned header content (status text, timestamps)
     property alias headerContent: hdr.data
     default property alias content: body.data
@@ -19,17 +19,11 @@ Item {
     property bool clickable: false
     property bool held: false           // content that handles the press itself shows it here
 
-    Rectangle {
+    Surface {
         anchors.fill: parent
+        fillColor: root.fillColor
         radius: root.radius
-        color: root.fillColor
-
-        Rectangle {   // state layer
-            anchors.fill: parent
-            radius: parent.radius
-            color: Theme.inkSurface
-            opacity: root.clickable && (bgTap.pressed || root.held) ? Theme.statePressed : 0
-        }
+        pressedOpacity: root.clickable && (bgTap.pressed || root.held) ? Theme.statePressed : 0
     }
     MouseArea {
         id: bgTap
@@ -47,7 +41,7 @@ Item {
         verticalAlignment: Text.AlignVCenter
         text: root.title
         color: root.titleColor
-        font.pixelSize: Theme.titleM
+        font.pixelSize: Theme.labelL
     }
 
     Row {
