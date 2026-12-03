@@ -60,7 +60,6 @@ qt_add_qml_module(riserbot-frontend
         qml/components/PageDots.qml
         qml/components/LoopPages.qml
         qml/components/WeatherIcon.qml
-        qml/components/ClockDial.qml
         qml/components/ClockView.qml
         qml/components/ClockWeatherCard.qml
         qml/components/DialogSurface.qml

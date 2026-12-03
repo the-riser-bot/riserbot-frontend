@@ -675,21 +675,6 @@
         <translation>自動（夜間時段）</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsAppearance.qml" line="17"/>
-        <source>Horizontal</source>
-        <translation>橫排</translation>
-    </message>
-    <message>
-        <location filename="../qml/settings/SettingsAppearance.qml" line="18"/>
-        <source>Vertical</source>
-        <translation>直排</translation>
-    </message>
-    <message>
-        <location filename="../qml/settings/SettingsAppearance.qml" line="19"/>
-        <source>Analog</source>
-        <translation>類比</translation>
-    </message>
-    <message>
         <location filename="../qml/settings/SettingsAppearance.qml" line="24"/>
         <source>Theme</source>
         <translation>主題</translation>
@@ -714,12 +699,6 @@
         <location filename="../qml/settings/SettingsAppearance.qml" line="42"/>
         <source>Clock</source>
         <translation>時鐘</translation>
-    </message>
-    <message>
-        <location filename="../qml/settings/SettingsAppearance.qml" line="65"/>
-        <location filename="../qml/settings/SettingsAppearance.qml" line="67"/>
-        <source>Clock layout</source>
-        <translation>時鐘排版</translation>
     </message>
     <message>
         <location filename="../qml/settings/SettingsAppearance.qml" line="73"/>

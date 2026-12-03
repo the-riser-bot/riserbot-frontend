@@ -91,9 +91,6 @@ struct DevOptions
     QCommandLineOption clockFont{QStringLiteral("clock-font"),
                                  QStringLiteral("Home clock font: system | lcd | pixel | aldrich | bungee (this run only)."),
                                  QStringLiteral("key")};
-    QCommandLineOption clockLayout{QStringLiteral("clock-layout"),
-                                   QStringLiteral("Home clock layout: horizontal | vertical | analog (this run only)."),
-                                   QStringLiteral("key")};
     // Read by Clock.qml (from Qt.application.arguments); declared here so the parser accepts it.
     QCommandLineOption fixedTime{QStringLiteral("time"),
                                  QStringLiteral("Freeze the clock at today's HH:mm (for screenshots)."),
@@ -109,7 +106,7 @@ struct DevOptions
 
     void addTo(QCommandLineParser &p)
     {
-        p.addOptions({fullscreen, lang, page, screen, section, dialog, screenshot, theme, accent, clockFont, clockLayout, fixedTime, size, remind, backend, lan, offline, focus});
+        p.addOptions({fullscreen, lang, page, screen, section, dialog, screenshot, theme, accent, clockFont, fixedTime, size, remind, backend, lan, offline, focus});
     }
 
     // "WxH" -> window size; anything malformed falls back to the 800x480 default with a warning.
@@ -153,8 +150,6 @@ struct DevOptions
             settings->apply({{QStringLiteral("appearance.accent"), p.value(accent)}});
         if (p.isSet(clockFont))
             settings->apply({{QStringLiteral("appearance.clockFont"), p.value(clockFont)}});
-        if (p.isSet(clockLayout))
-            settings->apply({{QStringLiteral("appearance.clockLayout"), p.value(clockLayout)}});
         if (p.isSet(remind))
             settings->apply({{QStringLiteral("calendar.remind"), p.value(remind).toInt()}});
         if (p.isSet(offline)) {

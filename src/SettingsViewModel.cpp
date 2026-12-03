@@ -51,7 +51,6 @@ QVariantMap SettingsViewModel::defaults()
         {"appearance.mode", "light"},               // dark | light | auto (auto follows the night hours)
         {"appearance.accent", "blue"},              // red orange yellow green blue indigo violet white black
         {"appearance.clockFont", "system"},         // system | lcd | pixel | aldrich | bungee (Theme.clockFonts)
-        {"appearance.clockLayout", "horizontal"},   // horizontal | vertical | analog
         
         {"system.brightness", 80},
         {"system.nightDim", true},
