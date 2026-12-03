@@ -8,6 +8,7 @@ Card {
     id: root
     title: qsTr("Now")
     clickable: true
+    fillColor: "transparent"
 
     readonly property bool analog: layoutKey === "analog"
     readonly property string layoutKey: Settings.values["appearance.clockLayout"] || "horizontal"

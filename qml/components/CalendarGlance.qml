@@ -1,11 +1,11 @@
 import QtQuick
 import RiserBot
 
-// The next three events that have not ended yet, one row each.
+// The next `rows` events that have not ended yet, one row each.
 Item {
     id: root
 
-    readonly property int rows: 3
+    property int rows: 3
     property int revision: 0            // upcomingEvents() is a call, so a model reset must re-run it
     readonly property var events: { revision; return Calendar.upcomingEvents(Clock.now, rows) }
 

@@ -281,57 +281,67 @@
     </message>
 </context>
 <context>
-    <name>PcCard</name>
+    <name>PcStatusCard</name>
     <message>
-        <location filename="../qml/components/PcCard.qml" line="14"/>
-        <source>Waking…</source>
-        <translation>開機中…</translation>
-    </message>
-    <message>
-        <location filename="../qml/components/PcCard.qml" line="14"/>
-        <source>Online</source>
-        <translation>在線</translation>
-    </message>
-    <message>
-        <location filename="../qml/components/PcCard.qml" line="14"/>
-        <source>Offline</source>
-        <translation>離線</translation>
-    </message>
-    <message>
-        <location filename="../qml/components/PcCard.qml" line="32"/>
-        <source>CPU</source>
-        <translation>CPU</translation>
-    </message>
-    <message>
-        <location filename="../qml/components/PcCard.qml" line="34"/>
-        <location filename="../qml/components/PcCard.qml" line="40"/>
-        <source>%1°C</source>
-        <translation>%1°C</translation>
-    </message>
-    <message>
-        <location filename="../qml/components/PcCard.qml" line="38"/>
-        <source>GPU</source>
-        <translation>GPU</translation>
-    </message>
-    <message>
-        <location filename="../qml/components/PcCard.qml" line="45"/>
-        <source>RAM</source>
-        <translation>記憶體</translation>
-    </message>
-    <message>
-        <location filename="../qml/components/PcCard.qml" line="1"/>
-        <source>Calendar</source>
-        <translation>日曆</translation>
-    </message>
-    <message>
-        <location filename="../qml/components/PcCard.qml" line="1"/>
+        <location filename="../qml/components/PcStatusCard.qml" line="1"/>
         <source>PC status</source>
         <translation>電腦狀態</translation>
     </message>
     <message>
-        <location filename="../qml/components/PcCard.qml" line="1"/>
+        <location filename="../qml/components/PcStatusCard.qml" line="1"/>
+        <source>Waking…</source>
+        <translation>開機中…</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PcStatusCard.qml" line="1"/>
+        <source>Online</source>
+        <translation>在線</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PcStatusCard.qml" line="1"/>
+        <source>Offline</source>
+        <translation>離線</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PcStatusCard.qml" line="1"/>
+        <source>CPU</source>
+        <translation>CPU</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PcStatusCard.qml" line="1"/>
+        <source>%1°C</source>
+        <translation>%1°C</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PcStatusCard.qml" line="1"/>
+        <source>GPU</source>
+        <translation>GPU</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PcStatusCard.qml" line="1"/>
+        <source>RAM</source>
+        <translation>記憶體</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PcStatusCard.qml" line="1"/>
+        <source>%1 GB</source>
+        <translation>%1 GB</translation>
+    </message>
+</context>
+<context>
+    <name>PcControlCard</name>
+    <message>
+        <location filename="../qml/components/PcControlCard.qml" line="1"/>
         <source>PC controls</source>
         <translation>電腦控制</translation>
+    </message>
+</context>
+<context>
+    <name>CalendarCard</name>
+    <message>
+        <location filename="../qml/components/CalendarCard.qml" line="1"/>
+        <source>Calendar</source>
+        <translation>日曆</translation>
     </message>
 </context>
 <context>

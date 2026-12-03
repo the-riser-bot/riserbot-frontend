@@ -69,14 +69,7 @@ if (( ! quick )); then
       shot "wifi-password-$mode-$lang" --screen settings --section 0 --dialog 4 --theme "$mode" --lang "$lang"
     done
   done
-  for mode in dark light; do   # home card pages
-    for card in 0 1 2; do
-      shot "card$card-$mode" --page 0 --card "$card" --theme "$mode"
-    done
-  done
-  for card in 0 2; do
-    shot "card$card-offline" --page 0 --card "$card" --offline
-  done
+  shot "home-offline" --page 0 --offline
   shot "network-offline" --screen settings --section 0 --offline
   shot "network-lan" --screen settings --section 0 --lan
   for mode in dark light; do

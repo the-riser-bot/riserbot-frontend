@@ -12,7 +12,6 @@ Window {
     property int startSection: -1
     property string startScreen: ""           // dev: --screen weather|calendar|settings|pomodoro
     property int startDialog: 0           // dev: 1 = picker, 2 = confirm, 3 = quick menu, 4 = Wi-Fi password
-    property int startCard: 0             // dev: --card 0-2 (calendar, PC status, PC controls)
     property bool fullscreen: false
     property int startWidth: 800              // dev: --size WxH
     property int startHeight: 480
@@ -73,7 +72,6 @@ Window {
             anchors.rightMargin: Theme.dotsW
 
             HomePage {
-                startCardPage: win.startCard
                 onOpenPc: win.goTo(win.pagePc)
                 onOpenApps: win.goTo(win.pageApps)
                 onOpenQuickMenu: quickMenu.open()

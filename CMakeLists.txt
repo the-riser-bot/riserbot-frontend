@@ -74,7 +74,9 @@ qt_add_qml_module(riserbot-frontend
         qml/components/WeatherCard.qml
         qml/components/PomodoroCard.qml
         qml/components/LaunchCard.qml
-        qml/components/PcCard.qml
+        qml/components/PcStatusCard.qml
+        qml/components/PcControlCard.qml
+        qml/components/CalendarCard.qml
         qml/components/CalendarGlance.qml
         qml/components/PcLevelSliders.qml
         qml/components/PcOffline.qml
