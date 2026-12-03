@@ -244,15 +244,6 @@
     </message>
 </context>
 <context>
-    <name>NetSpeed</name>
-    <message>
-        <location filename="../qml/components/NetSpeed.qml" line="34"/>
-        <location filename="../qml/components/NetSpeed.qml" line="55"/>
-        <source>%1 MB/s</source>
-        <translation>%1 MB/s</translation>
-    </message>
-</context>
-<context>
     <name>OthersPage</name>
     <message>
         <location filename="../qml/pages/OthersPage.qml" line="11"/>
@@ -302,30 +293,48 @@
         <source>Offline</source>
         <translation>離線</translation>
     </message>
+</context>
+<context>
+    <name>PcDial</name>
     <message>
-        <location filename="../qml/components/PcStatusCard.qml" line="1"/>
+        <location filename="../qml/components/PcDial.qml" line="1"/>
         <source>CPU</source>
         <translation>CPU</translation>
     </message>
     <message>
-        <location filename="../qml/components/PcStatusCard.qml" line="1"/>
-        <source>%1°C</source>
-        <translation>%1°C</translation>
+        <location filename="../qml/components/PcDial.qml" line="1"/>
+        <source>RAM</source>
+        <translation>RAM</translation>
     </message>
     <message>
-        <location filename="../qml/components/PcStatusCard.qml" line="1"/>
+        <location filename="../qml/components/PcDial.qml" line="1"/>
         <source>GPU</source>
         <translation>GPU</translation>
     </message>
     <message>
-        <location filename="../qml/components/PcStatusCard.qml" line="1"/>
-        <source>RAM</source>
-        <translation>記憶體</translation>
+        <location filename="../qml/components/PcDial.qml" line="1"/>
+        <source>%1 MHz</source>
+        <translation>%1 MHz</translation>
     </message>
     <message>
-        <location filename="../qml/components/PcStatusCard.qml" line="1"/>
+        <location filename="../qml/components/PcDial.qml" line="1"/>
+        <source>%1°C</source>
+        <translation>%1°C</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PcDial.qml" line="1"/>
+        <source>%1 MB/s</source>
+        <translation>%1 MB/s</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PcDial.qml" line="1"/>
         <source>%1 GB</source>
         <translation>%1 GB</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PcDial.qml" line="1"/>
+        <source>LAN</source>
+        <translation>LAN</translation>
     </message>
 </context>
 <context>
@@ -342,6 +351,44 @@
         <location filename="../qml/components/CalendarCard.qml" line="1"/>
         <source>Calendar</source>
         <translation>日曆</translation>
+    </message>
+</context>
+<context>
+    <name>PcInfoCard</name>
+    <message>
+        <location filename="../qml/components/PcInfoCard.qml" line="1"/>
+        <source>PC info</source>
+        <translation>電腦資訊</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PcInfoCard.qml" line="1"/>
+        <source>Name</source>
+        <translation>名稱</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PcInfoCard.qml" line="1"/>
+        <source>CPU</source>
+        <translation>CPU</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PcInfoCard.qml" line="1"/>
+        <source>GPU</source>
+        <translation>GPU</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PcInfoCard.qml" line="1"/>
+        <source>Memory</source>
+        <translation>RAM</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PcInfoCard.qml" line="1"/>
+        <source>System</source>
+        <translation>系統</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PcInfoCard.qml" line="1"/>
+        <source>%1 GB</source>
+        <translation>%1 GB</translation>
     </message>
 </context>
 <context>
@@ -397,7 +444,7 @@
     <message>
         <location filename="../qml/pages/PcPage.qml" line="61"/>
         <source>RAM</source>
-        <translation>記憶體</translation>
+        <translation>RAM</translation>
     </message>
     <message>
         <location filename="../qml/pages/PcPage.qml" line="67"/>

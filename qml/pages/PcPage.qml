@@ -14,71 +14,48 @@ Item {
         anchors.bottomMargin: Theme.insetBottom
         spacing: Theme.gap
 
-        // ---- status ----
-        Card {
+        // ---- status (3) over PC info (2) ----
+        ColumnLayout {
+            id: leftCol
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.preferredWidth: 2
-            title: qsTr("Status")
-            titleColor: Pc.online ? Theme.primary : Theme.inkSurfaceVariant
+            spacing: Theme.gap
 
-            headerContent: [
+            Card {
+                Layout.fillWidth: true
+                Layout.preferredHeight: (leftCol.height - Theme.gap) * 3 / 5
+                title: qsTr("Status")
+                fillColor: "transparent"
+                titleColor: Pc.online ? Theme.primary : Theme.inkSurfaceVariant
+
+                headerContent: [
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: Pc.waking ? qsTr("Waking…") : Pc.online ? qsTr("Online") : qsTr("Offline")
+                        color: Pc.online ? Theme.primary : Theme.inkSurfaceVariant
+                        font.pixelSize: Theme.labelM
+                    }
+                ]
+
+                PcDial {
+                    anchors.fill: parent
+                    visible: Pc.online
+                    detailed: true
+                }
+
                 Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: Pc.waking ? qsTr("Waking…") : Pc.online ? qsTr("Online") : qsTr("Offline")
-                    color: Pc.online ? Theme.primary : Theme.inkSurfaceVariant
-                    font.pixelSize: Theme.labelM
+                    visible: !Pc.online
+                    anchors.centerIn: parent
+                    text: Pc.waking ? qsTr("Waking up the PC…") : qsTr("PC is off")
+                    color: Theme.inkSurfaceVariant
+                    font.pixelSize: Theme.bodyL
                 }
-            ]
-
-            ColumnLayout {
-                anchors.fill: parent
-                visible: Pc.online
-                spacing: 5
-
-                GridLayout {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    columns: 2
-                    rowSpacing: 2
-                    columnSpacing: 2
-
-                    SpeedGauge {
-                        Layout.fillWidth: true; Layout.fillHeight: true; Layout.preferredWidth: 1
-                        label: qsTr("CPU")
-                        value: Pc.cpu
-                        subText: qsTr("%1°C").arg(Pc.cpuTemp)
-                    }
-                    SpeedGauge {
-                        Layout.fillWidth: true; Layout.fillHeight: true; Layout.preferredWidth: 1
-                        label: qsTr("GPU")
-                        value: Pc.gpu
-                        subText: qsTr("%1°C").arg(Pc.gpuTemp)
-                        color: Theme.tertiary
-                    }
-                    SpeedGauge {
-                        Layout.fillWidth: true; Layout.fillHeight: true; Layout.preferredWidth: 1
-                        label: qsTr("RAM")
-                        value: Pc.ram
-                        subText: Pc.ramText
-                    }
-                    SpeedGauge {
-                        Layout.fillWidth: true; Layout.fillHeight: true; Layout.preferredWidth: 1
-                        label: qsTr("Disk")
-                        value: Pc.disk
-                        subText: Pc.diskText
-                        color: Theme.tertiary
-                    }
-                }
-                NetSpeed { Layout.fillWidth: true }
             }
 
-            Text {
-                visible: !Pc.online
-                anchors.centerIn: parent
-                text: Pc.waking ? qsTr("Waking up the PC…") : qsTr("PC is off")
-                color: Theme.inkSurfaceVariant
-                font.pixelSize: Theme.bodyL
+            PcInfoCard {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
             }
         }
 
