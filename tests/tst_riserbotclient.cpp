@@ -321,7 +321,7 @@ private slots:
     {
         auto *pc = PcViewModel::instance();
         const auto sample = [pc](double down, double up) {
-            pc->setStats(0, 0, 0, 0, 0, 0, 0, 0, down, up);
+            pc->setStats(0, 0, 0, 0, 0, 0, 0, 0, 0, down, up);
         };
         pc->setConnection(false, false);
         pc->setConnection(true, false);
