@@ -6,12 +6,21 @@
 #   scripts/check.sh -q         home + settings, dark/light, zh_TW only
 #   scripts/check.sh -l         also fail on hard-coded colours in qml (outside qml/theme)
 # Build first:  scripts/dev.sh -n        Exit code 0 = pass.
+# Flow (each phase prints ==> [n/6]; each screenshot prints one "  . name" line):
+#   1 pages x themes x languages
+#   2 app screens + settings sections      (full only; -q prints Skipped)
+#   3 dialogs, Wi-Fi, offline/LAN, accents (full only; -q prints Skipped)
+#   4 home clock fonts / edge times
+#   5 lint of qml                          (-l only)
+#   6 QML unit tests (qmltestrunner)
+#   -> any crash / QML warning / lint hit is collected; print FAIL lines and exit 1, else "ok"
 set -uo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/_qt.sh"
 quick=0 lint=0
 while getopts "ql" o; do case $o in q) quick=1 ;; l) lint=1 ;; *) exit 2 ;; esac; done
 [[ -x "$exe" ]] || { echo "Not built: $exe  (run scripts/dev.sh -n)" >&2; exit 1; }
 
+step() { echo "==> [$1/6] $2"; }
 shotdir="$src/build/shots"
 rm -rf "$shotdir"; mkdir -p "$shotdir"
 
@@ -25,6 +34,7 @@ count=0
 shot() {   # shot <name> <app args...>
   local name=$1; shift
   local out="$shotdir/$name.png" code
+  echo "  . $name"
   "$exe" --screenshot "$out" "$@" >"$out.log" 2>"$out.err"; code=$?
   # A debug build can crash at startup now and then; retry a crash (signal) once and note it.
   if (( code > 128 )); then
@@ -40,6 +50,7 @@ shot() {   # shot <name> <app args...>
 }
 
 if (( quick )); then langs=(zh_TW); pages=(0 4); else langs=(zh_TW en); pages=(0 1 2 3 4); fi
+step 1 "Pages"
 for mode in dark light; do
   for lang in "${langs[@]}"; do
     for pg in "${pages[@]}"; do
@@ -49,7 +60,7 @@ for mode in dark light; do
 done
 
 if (( ! quick )); then
-  # App screens (opened with --screen)
+  step 2 "App screens and settings sections"
   for mode in dark light; do
     for lang in zh_TW en; do
       for s in weather calendar settings pomodoro; do
@@ -61,6 +72,7 @@ if (( ! quick )); then
       shot "screen-settings$sec-$mode" --screen settings --section "$sec" --theme "$mode"
     done
   done
+  step 3 "Dialogs, Wi-Fi, offline/LAN, accents"
   for d in 1 2; do   # picker / confirm over an App screen (they must be drawn above it)
     shot "screen-settings-dialog$d" --screen settings --section 4 --dialog "$d"
   done
@@ -82,9 +94,12 @@ if (( ! quick )); then
     done
     shot "home-$mode-1280x720" --page 0 --theme "$mode" --size 1280x720
   done
+else
+  step 2 "Skipped (-q)"; step 3 "Skipped (-q)"
 fi
 
 # Home clock: fonts x languages (time frozen so the shots are comparable)
+step 4 "Home clock"
 if (( quick )); then
   shot "clock-lcd-quick" --page 0 --clock-font lcd --time 12:34 --lang zh_TW
 else
@@ -100,6 +115,7 @@ else
 fi
 
 if (( lint )); then
+  step 5 "Lint of qml files"
   while IFS= read -r f; do
     n=0
     while IFS= read -r line; do
@@ -118,12 +134,15 @@ if (( lint )); then
       fi
     done < "$f"
   done < <(find "$src/qml" -name '*.qml' -not -path "$src/qml/theme/*")
+else
+  step 5 "Skipped (add -l to lint)"
 fi
 
 if [[ -n "$qtr" ]]; then
+  step 6 "QML unit tests"
   "$qtr" -input "$src/tests" >"$shotdir/qmltest.log" 2>&1 || failures+=("qmltestrunner failed, see $shotdir/qmltest.log")
 else
-  echo "note: qmltestrunner not found, skipping QML unit tests"
+  step 6 "Skipped (qmltestrunner not found)"
 fi
 
 if (( ${#failures[@]} )); then
