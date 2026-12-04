@@ -9,17 +9,15 @@ import RiserBot
 //   property string screenIcon       title bar icon
 //   function back(): bool            handle "back" itself (true = consumed, screen stays open)
 //
-// Leave a screen with the back arrow or by swiping left (>= 80 px, mostly horizontal). Items that
-// handle horizontal drags themselves set `blocksSwipeBack: true` (see RbSlider).
+// Leave a screen with the back arrow only: no swipe gesture, so touch drags always reach the content's Flickable.
 Item {
     id: root
 
     required property var picker
     required property var dialog
     property var wifiDialog: null
-    property bool swipeLocked: false          // true while a full-screen overlay is open
 
-    // name: "weather" | "calendar" | "settings" | "pomodoro"   params: { section: int } (settings only)
+    // name: "weather" | "calendar" | "settings" | "pomodoro" | "debuglog"   params: { section: int } (settings only)
     function open(name, params) {
         root._params = params || ({})
         const c = root.componentFor(name)
@@ -51,6 +49,7 @@ Item {
         case "calendar": return calendarC
         case "settings": return settingsC
         case "pomodoro": return pomodoroC
+        case "debuglog": return debugLogC
         default:         return null
         }
     }
@@ -58,22 +57,8 @@ Item {
     Component { id: weatherC;  WeatherPage {} }
     Component { id: calendarC; CalendarPage {} }
     Component { id: settingsC;  SettingsPage { picker: root.picker; dialog: root.dialog; wifiDialog: root.wifiDialog } }
+    Component { id: debugLogC;  DebugLogPage {} }
     Component { id: pomodoroC;  SettingsPomodoro { picker: root.picker; dialog: root.dialog } }
-
-    // True when the press point lies on an item that wants its own horizontal drags.
-    function blockedAt(x, y) {
-        const p = root.mapToItem(holder, x, y)
-        let cur = holder, cx = p.x, cy = p.y
-        while (true) {
-            const c = cur.childAt(cx, cy)
-            if (!c)
-                return false
-            const q = cur.mapToItem(c, cx, cy)
-            cur = c; cx = q.x; cy = q.y
-            if (cur.blocksSwipeBack === true)
-                return true
-        }
-    }
 
     Item {
         id: holder
@@ -109,28 +94,6 @@ Item {
                         item.openSection(root._params.section)
                 }
             }
-        }
-    }
-
-    // Swipe right to go back
-    PointHandler {
-        id: press
-        property bool onBlocker: false
-        onActiveChanged: if (active) onBlocker = root.blockedAt(point.position.x, point.position.y)
-    }
-    DragHandler {
-        id: swipe
-        target: null
-        yAxis.enabled: false
-        enabled: root.shown && !press.onBlocker && !root.swipeLocked
-        onActiveChanged: {
-            if (active)
-                return
-            const dx = centroid.position.x - centroid.pressPosition.x
-            const dy = centroid.position.y - centroid.pressPosition.y
-
-            if (dx >= 80 && Math.abs(dx) > 2 * Math.abs(dy))
-                root.back()
         }
     }
 }

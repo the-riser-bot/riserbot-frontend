@@ -11,6 +11,7 @@
 #include <QSurfaceFormat>
 #include <QTimer>
 
+#include "DebugLog.h"
 #include "LocaleManager.h"
 #include "MockBackend.h"
 #include "PomodoroViewModel.h"
@@ -175,6 +176,7 @@ int main(int argc, char *argv[])
     QGuiApplication app(argc, argv);
     app.setApplicationName(QStringLiteral("riserbot-frontend"));
     app.setOrganizationName(QStringLiteral("RiserBot"));   // QSettings location
+    DebugLog::install();   // 之後所有訊息都進「其他 > 除錯記錄」
 
     QCommandLineParser parser;
     parser.setApplicationDescription(QStringLiteral("RiserBot dashboard (800x480 design, scaled to the panel; PC build uses a mock backend)"));

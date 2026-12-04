@@ -89,6 +89,7 @@ qt_add_qml_module(riserbot-frontend
         qml/pages/CalendarPage.qml
         qml/pages/ModulesPage.qml
         qml/pages/SettingsPage.qml
+        qml/pages/DebugLogPage.qml
         # settings
         qml/settings/SettingItem.qml
         qml/settings/SettingHeader.qml
@@ -113,6 +114,8 @@ qt_add_qml_module(riserbot-frontend
         src/PomodoroViewModel.h
         src/WeatherViewModel.h
         src/PcViewModel.h
+        src/DebugLog.h
+        src/DebugLog.cpp
         src/NetworkViewModel.h
         src/NetworkViewModel.cpp
         src/LauncherViewModel.h

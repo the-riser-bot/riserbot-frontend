@@ -7,6 +7,9 @@ Item {
 
     default property alias content: holder.data
 
+    // false while something sits on top (an App screen): the swipe handler would still see drags there
+    // and steal them from the screen's own lists.
+    property bool swipeEnabled: true
     property int currentIndex: 0          // follows the position; use go() to change it
     property real pos: 0                  // unbounded page position, animated while snapping
     readonly property int count: holder.children.length
@@ -70,6 +73,7 @@ Item {
         id: drag
         target: null
         xAxis.enabled: false
+        enabled: root.swipeEnabled
         property real startPos: 0
         onActiveChanged: {
             if (active) {

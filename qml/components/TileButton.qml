@@ -19,7 +19,6 @@ Item {
         anchors.fill: parent
         anchors.margins: 5
         radius: Theme.shapeSm
-        elevation: 0.4
         fillColor: root.highlighted ? Theme.primary : (ma.pressed ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh)
     }
 

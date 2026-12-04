@@ -33,7 +33,6 @@ Item {
         anchors.centerIn: parent
         radius: Theme.shapeXl
         fillColor: Theme.surfaceContainerHigh
-        elevation: 3
         scale: root.surfaceScale
 
         MouseArea { anchors.fill: parent }   // taps on the surface must not reach the scrim
