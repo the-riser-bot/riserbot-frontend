@@ -75,7 +75,7 @@ Item {
         Quarter {
             width: root.cellW; height: root.cellH
             label: qsTr("GPU"); value: Pc.gpu; tint: Qt.alpha(Theme.tertiary, 0.3); large: root.detailed
-            subText: root.detailed ? qsTr("%1°C").arg(Pc.gpuTemp) : ""
+            subText: root.detailed ? (Pc.gpuTemp < 0 ? "--" : qsTr("%1°C").arg(Pc.gpuTemp)) : ""
         }
         Rectangle {   // network: download and upload speed
             width: root.cellW
@@ -135,7 +135,7 @@ Item {
             anchors.fill: parent
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
-            text: qsTr("%1°C").arg(Pc.cpuTemp)
+            text: (Pc.cpuTemp < 0) ? "--" : qsTr("%1°C").arg(Pc.cpuTemp)
             color: Theme.inkSurface
             font.pixelSize: root.detailed ? Theme.bodyL : Theme.bodyM
         }
