@@ -8,7 +8,7 @@ Card {
 
     signal openPc()
 
-    title: qsTr("PC controls")
+    title: qsTr("PC status")
     titleColor: Pc.online ? Theme.primary : Theme.inkSurfaceVariant
     clickable: true
     onClicked: openPc()

@@ -2,9 +2,9 @@ import QtQuick
 import QtQuick.Layouts
 import RiserBot
 
-// Two columns (1 : 2). Left: clock and weather over the Pomodoro card. Right: PC status and the next
-// event side by side over the round quick-launch shortcuts. The PC controls (sliders) live only on the
-// PC page. Sizes come from one column width and one row height so every edge lines up.
+// Two columns (1 : 2). Left: clock and weather over the Pomodoro card. Right: PC status and PC controls
+// (speaker, microphone, brightness sliders) side by side, over the round quick-launch shortcuts and the
+// next-event card. Sizes come from one column width and one row height so every edge lines up.
 // Tapping a card opens its page or screen.
 Item {
     id: root
@@ -62,18 +62,31 @@ Item {
                     Layout.preferredWidth: 1
                     onOpenPc: root.openPc()
                 }
+                PcControlCard {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    Layout.preferredWidth: 1
+                    onOpenPc: root.openPc()
+                }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                spacing: Theme.gap
+
+                LaunchCard {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    Layout.preferredWidth: 2
+                    onClicked: root.openApps()
+                    onMenuRequested: root.openQuickMenu()
+                }
                 CalendarCard {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     Layout.preferredWidth: 1
                     onClicked: root.openScreen("calendar")
                 }
-            }
-            LaunchCard {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                onClicked: root.openApps()
-                onMenuRequested: root.openQuickMenu()
             }
         }
     }

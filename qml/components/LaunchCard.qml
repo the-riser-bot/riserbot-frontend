@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import RiserBot
 
-// Round shortcuts: up to nine launcher apps and the power button, five to a row. Tap a circle to use
+// Round shortcuts: up to seven launcher apps and the power button, four to a row. Tap a circle to use
 // it, tap elsewhere to open the Apps page.
 Card {
     id: root
@@ -13,12 +13,12 @@ Card {
 
     GridLayout {
         anchors.fill: parent
-        columns: 5
+        columns: 4
         rowSpacing: 0
         columnSpacing: 0
 
         Repeater {
-            model: Launcher.apps.slice(0, 9)
+            model: Launcher.apps.slice(0, 7)
 
             ShortcutDot {
                 id: dot

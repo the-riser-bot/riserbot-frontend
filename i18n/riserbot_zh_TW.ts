@@ -314,8 +314,9 @@
 <context>
     <name>PcControlCard</name>
     <message>
+        <location filename="../qml/components/PcControlCard.qml" line="10"/>
         <source>PC controls</source>
-        <translation type="vanished">電腦控制</translation>
+        <translation>電腦控制</translation>
     </message>
 </context>
 <context>
@@ -499,13 +500,13 @@
 <context>
     <name>PcStatusCard</name>
     <message>
+        <location filename="../qml/components/PcStatusCard.qml" line="11"/>
         <source>PC status</source>
-        <translation type="vanished">電腦狀態</translation>
+        <translation>電腦狀態</translation>
     </message>
     <message>
-        <location filename="../qml/components/PcStatusCard.qml" line="11"/>
         <source>PC controls</source>
-        <translation>電腦控制</translation>
+        <translation type="vanished">電腦控制</translation>
     </message>
     <message>
         <location filename="../qml/components/PcStatusCard.qml" line="19"/>
