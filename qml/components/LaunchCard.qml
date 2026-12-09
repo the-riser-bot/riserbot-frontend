@@ -20,7 +20,7 @@ Card {
         Repeater {
             model: Launcher.apps.slice(0, 9)
 
-            ShortcutDot {
+            TileButton {
                 id: dot
                 required property var modelData
                 property bool flash: false
@@ -29,6 +29,8 @@ Card {
                 Layout.fillHeight: true
                 Layout.preferredWidth: 1
                 Layout.preferredHeight: 1
+                round: true
+                labelSize: Theme.labelM
                 enabled: Pc.online
                 icon: modelData.icon
                 label: modelData.name
@@ -44,13 +46,13 @@ Card {
         }
 
         // The power button stays enabled while the PC is off: the menu is also how it is powered on.
-        ShortcutDot {
+        PowerTile {
+            round: true
+            labelSize: Theme.labelM
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.preferredWidth: 1
             Layout.preferredHeight: 1
-            icon: "power"
-            label: qsTr("Power")
             onClicked: root.menuRequested()
         }
     }

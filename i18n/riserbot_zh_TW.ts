@@ -145,12 +145,7 @@
         <translation>快速啟動</translation>
     </message>
     <message>
-        <location filename="../qml/components/LaunchCard.qml" line="53"/>
-        <source>Power</source>
-        <translation>電源</translation>
-    </message>
-    <message>
-        <location filename="../qml/components/LaunchCard.qml" line="62"/>
+        <location filename="../qml/components/LaunchCard.qml" line="64"/>
         <source>No shortcuts yet</source>
         <translation>尚無捷徑</translation>
     </message>
@@ -467,22 +462,22 @@
         <translation>就緒</translation>
     </message>
     <message>
-        <location filename="../qml/components/PomodoroCard.qml" line="67"/>
+        <location filename="../qml/components/PomodoroCard.qml" line="78"/>
         <source>Round %1/%2 · Today %3</source>
         <translation>第 %1/%2 輪 · 今日 %3 個</translation>
     </message>
     <message>
-        <location filename="../qml/components/PomodoroCard.qml" line="81"/>
+        <location filename="../qml/components/PomodoroCard.qml" line="94"/>
         <source>Start</source>
         <translation>開始</translation>
     </message>
     <message>
-        <location filename="../qml/components/PomodoroCard.qml" line="88"/>
+        <location filename="../qml/components/PomodoroCard.qml" line="101"/>
         <source>Pause</source>
         <translation>暫停</translation>
     </message>
     <message>
-        <location filename="../qml/components/PomodoroCard.qml" line="96"/>
+        <location filename="../qml/components/PomodoroCard.qml" line="109"/>
         <source>Resume</source>
         <translation>繼續</translation>
     </message>

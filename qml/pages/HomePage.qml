@@ -2,8 +2,8 @@ import QtQuick
 import QtQuick.Layouts
 import RiserBot
 
-// Two columns (1 : 2). Left: clock and weather over the Pomodoro card. Right: PC controls (speaker,
-// microphone, brightness sliders) and the next-event card side by side, over the round quick-launch
+// Two columns (1 : 2). Left: clock and weather over the next events. Right: PC controls (speaker,
+// microphone, brightness sliders) and the Pomodoro card side by side, over the round quick-launch
 // shortcuts. The PC status dial is on the PC page only. Sizes come from one column width and one row
 // height so every edge lines up.
 // Tapping a card opens its page or screen.
@@ -39,10 +39,11 @@ Item {
                 Layout.maximumHeight: root.topH
                 onClicked: root.openScreen("weather")
             }
-            PomodoroCard {
+            CalendarCard {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                onClicked: root.openScreen("pomodoro")   // Pomodoro settings screen
+                rows: 3
+                onClicked: root.openScreen("calendar")
             }
         }
         ColumnLayout {
@@ -63,11 +64,11 @@ Item {
                     Layout.preferredWidth: 1
                     onOpenPc: root.openPc()
                 }
-                CalendarCard {
+                PomodoroCard {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     Layout.preferredWidth: 1
-                    onClicked: root.openScreen("calendar")
+                    onClicked: root.openScreen("pomodoro")   // Pomodoro settings screen
                 }
             }
             LaunchCard {
