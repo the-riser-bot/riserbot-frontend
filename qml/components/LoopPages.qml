@@ -1,15 +1,24 @@
 import QtQuick
 
-// Vertical page carousel that loops: swipe up/down to change page, and the last page wraps
+// Horizontal page carousel that loops: swipe left/right to change page, and the last page wraps
 // round to the first. Child items are the pages; each is sized to this item.
 Item {
     id: root
 
     default property alias content: holder.data
 
+    // false while something sits on top (an App screen): the swipe handler would still see drags there
+    // and steal them from the screen's own lists.
+    property bool swipeEnabled: true
     property int currentIndex: 0          // follows the position; use go() to change it
     property real pos: 0                  // unbounded page position, animated while snapping
     readonly property int count: holder.children.length
+
+    // The pager hides clicks from items stacked below it, so a nested pager reports taps itself
+    // (taps on the pages' own buttons and sliders are not included).
+    property bool tappable: false
+    readonly property alias pressed: tap.pressed
+    signal tapped()
 
     function wrap(i) { return count > 0 ? ((i % count) + count) % count : 0 }
 
@@ -29,14 +38,14 @@ Item {
     }
 
     function layout() {
-        var n = count, h = height
+        var n = count, w = width
         for (var i = 0; i < n; ++i) {
             var it = holder.children[i]
             var d = i - pos
             d = ((d + n / 2) % n + n) % n - n / 2     // nearest copy in [-n/2, n/2)
-            it.width = width
-            it.height = h
-            it.y = d * h
+            it.width = w
+            it.height = height
+            it.x = d * w
             it.visible = Math.abs(d) < 1
         }
     }
@@ -47,6 +56,8 @@ Item {
     Component.onCompleted: { pos = currentIndex; layout() }
 
     clip: true
+
+    MouseArea { id: tap; anchors.fill: parent; enabled: root.tappable; onClicked: root.tapped() }
 
     Item { id: holder; anchors.fill: parent }
 
@@ -61,18 +72,19 @@ Item {
     DragHandler {
         id: drag
         target: null
-        xAxis.enabled: false
+        yAxis.enabled: false
+        enabled: root.swipeEnabled
         property real startPos: 0
         onActiveChanged: {
             if (active) {
                 anim.stop()
                 startPos = root.pos
             } else {
-                var flick = Math.max(-0.5, Math.min(0.5, -centroid.velocity.y / root.height * 0.25))
+                var flick = Math.max(-0.5, Math.min(0.5, -centroid.velocity.x / root.width * 0.25))
                 var t = Math.round(root.pos + flick)
                 root.snap(Math.max(Math.round(startPos) - 1, Math.min(Math.round(startPos) + 1, t)))
             }
         }
-        onTranslationChanged: if (active) root.pos = startPos - translation.y / root.height
+        onTranslationChanged: if (active) root.pos = startPos - translation.x / root.width
     }
 }

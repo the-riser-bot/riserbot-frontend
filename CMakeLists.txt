@@ -49,17 +49,17 @@ qt_add_qml_module(riserbot-frontend
         qml/components/AppScreen.qml
         qml/components/ScreenStack.qml
         qml/components/IconGlyphs.js
-        qml/components/NetSpeed.qml
         qml/components/Card.qml
+        qml/components/Surface.qml
         qml/components/RbButton.qml
         qml/components/RbSlider.qml
         qml/components/RbSwitch.qml
         qml/components/RingTimer.qml
-        qml/components/SpeedGauge.qml
+        qml/components/PcDial.qml
+        qml/components/PcInfoCard.qml
         qml/components/PageDots.qml
         qml/components/LoopPages.qml
         qml/components/WeatherIcon.qml
-        qml/components/ClockDial.qml
         qml/components/ClockView.qml
         qml/components/ClockWeatherCard.qml
         qml/components/DialogSurface.qml
@@ -74,7 +74,12 @@ qt_add_qml_module(riserbot-frontend
         qml/components/WeatherCard.qml
         qml/components/PomodoroCard.qml
         qml/components/LaunchCard.qml
-        qml/components/PcCard.qml
+        qml/components/PcStatusCard.qml
+        qml/components/PcControlCard.qml
+        qml/components/CalendarCard.qml
+        qml/components/CalendarGlance.qml
+        qml/components/PcLevelSliders.qml
+        qml/components/PcOffline.qml
         # pages
         qml/pages/HomePage.qml
         qml/pages/WeatherPage.qml
@@ -84,6 +89,7 @@ qt_add_qml_module(riserbot-frontend
         qml/pages/CalendarPage.qml
         qml/pages/ModulesPage.qml
         qml/pages/SettingsPage.qml
+        qml/pages/DebugLogPage.qml
         # settings
         qml/settings/SettingItem.qml
         qml/settings/SettingHeader.qml
@@ -102,11 +108,14 @@ qt_add_qml_module(riserbot-frontend
         qml/settings/LicenseText.qml
         qml/settings/LicenseData.js
     RESOURCES ${RB_LICENSE_FILES}
+        images/riserbot-logo.svg        # copy of 00_Image/logo (deploy.sh only uploads this folder)
     SOURCES
         src/Singleton.h
         src/PomodoroViewModel.h
         src/WeatherViewModel.h
         src/PcViewModel.h
+        src/DebugLog.h
+        src/DebugLog.cpp
         src/NetworkViewModel.h
         src/NetworkViewModel.cpp
         src/LauncherViewModel.h

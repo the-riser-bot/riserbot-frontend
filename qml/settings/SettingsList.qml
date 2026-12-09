@@ -1,60 +1,49 @@
 import QtQuick
 import RiserBot
 
-// Top level of Settings: one row per category with a live summary.
+// Category rail of Settings: one icon per category, all visible at once; the current one is filled.
 Item {
     id: root
 
+    property int currentIndex: -1
     signal open(int index)
 
-    readonly property var s: Settings.values
+    // same order as SettingsPage.details
+    readonly property var icons: ["wifi", "cloud", "bell", "monitor", "palette", "sliders", "info", "key"]
 
-    readonly property var sections: [
-        { icon: "wifi", title: qsTr("Network"),
-          summary: Network.wired ? qsTr("Ethernet (LAN)") : Network.connected ? Network.ssid : qsTr("Not connected") },
-        { icon: "cloud", title: qsTr("Weather"),
-          summary: s["weather.city"] + " · " + (s["weather.units"] === "imperial" ? "°F" : "°C")
-                   + " · " + qsTr("every %1 min").arg(s["weather.interval"]) },
-        { icon: "bell", title: qsTr("Calendar & notifications"),
-          summary: (s["calendar.remind"] > 0 ? qsTr("Remind %1 min before").arg(s["calendar.remind"]) : qsTr("Reminders off"))
-                   + " · " + qsTr("%n account(s)", "", (s["calendar.google"] ? 1 : 0) + (s["calendar.outlook"] ? 1 : 0)) },
-        { icon: "monitor", title: qsTr("PC"),
-          summary: s["pc.confirmPower"] ? qsTr("Confirm power actions") : qsTr("No confirmation for power actions") },
-        { icon: "palette", title: qsTr("Appearance"),
-          summary: (s["appearance.mode"] === "light" ? qsTr("Light") : s["appearance.mode"] === "auto" ? qsTr("Auto (night hours)") : qsTr("Dark"))
-                   + " · " + qsTr("Accent: %1").arg(Theme.accentLabel(s["appearance.accent"])) },
-        { icon: "sliders", title: qsTr("System"),
-          summary: (LocaleManager.locale === "en" ? "English" : "繁體中文") + " · " + qsTr("Backlight %1%").arg(s["system.brightness"]) },
-        { icon: "info", title: qsTr("About"),
-          summary: "RiserBot " + Settings.about.version },
-        { icon: "key", title: qsTr("Licences"),
-          summary: qsTr("Open-source software, fonts and icons") }
-    ]
-
-    Flickable {
+    Column {
         anchors.fill: parent
-        clip: true
-        contentWidth: width
-        contentHeight: list.implicitHeight + 8
-        boundsBehavior: Flickable.StopAtBounds
 
-        Column {
-            id: list
-            width: parent.width
+        Repeater {
+            model: root.icons
 
-            Repeater {
-                model: root.sections
+            Item {
+                id: row
+                required property string modelData
+                required property int index
+                readonly property bool selected: index === root.currentIndex
+                width: parent.width
+                height: root.height / root.icons.length
 
-                SettingItem {
-                    required property var modelData
-                    required property int index
-                    width: list.width
-                    icon: modelData.icon
-                    title: modelData.title
-                    summary: modelData.summary
-                    chevron: true
-                    onClicked: root.open(index)
+                Rectangle {
+                    anchors.fill: parent
+                    radius: Theme.shapeLg
+                    color: Theme.secondaryContainer
+                    visible: row.selected
                 }
+                Rectangle {   // state layer
+                    anchors.fill: parent
+                    radius: Theme.shapeLg
+                    color: Theme.inkSurface
+                    opacity: ma.pressed ? Theme.statePressed : 0
+                }
+                Icon {
+                    anchors.centerIn: parent
+                    name: row.modelData
+                    size: 24
+                    color: row.selected ? Theme.inkSecondaryContainer : Theme.inkSurfaceVariant
+                }
+                MouseArea { id: ma; anchors.fill: parent; onClicked: root.open(row.index) }
             }
         }
     }

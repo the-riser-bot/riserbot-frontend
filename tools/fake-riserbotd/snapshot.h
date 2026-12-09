@@ -4,7 +4,7 @@
 
 // Demo state the fake riserbotd pushes after `hello.ack` and before `sync.done`, one NDJSON
 // object per entry (no trailing newline), in the order ipc.schema.json lists:
-// config.snapshot, network.status, pc.connection, pc.levels, pc.macros, pc.stats, pc.history,
+// config.snapshot, network.status, pc.connection, pc.levels, pc.macros, pc.info, pc.stats, pc.history,
 // pomodoro.state, weather.current, weather.forecast, weather.updated, calendar.events,
 // launcher.catalog, module.attached.
 //
@@ -19,11 +19,13 @@ inline QList<QByteArray> fakeSnapshotLines()
         // pc.schema.json
         R"({"type":"pc.connection","online":true,"waking":false})",
         // pc.schema.json
-        R"({"type":"pc.levels","volume":40,"brightness":70,"muted":false})",
+        R"({"type":"pc.levels","volume":40,"brightness":70,"muted":false,"mic":60,"micMuted":false})",
         // pc.schema.json
         R"({"type":"pc.macros","macros":[{"id":"work","name":"Work mode"},{"id":"game","name":"Game mode"},{"id":"meeting","name":"Meeting"},{"id":"night","name":"Night"}]})",
         // pc.schema.json
-        R"({"type":"pc.stats","cpu":35,"gpu":20,"ramUsedGB":24.5,"ramTotalGB":64,"diskUsedGB":1024,"diskTotalGB":4096,"cpuTemp":52,"gpuTemp":48,"down":1.5,"up":0.3})",
+        R"({"type":"pc.stats","cpu":35,"gpu":20,"ramUsedGB":24.5,"ramTotalGB":64,"diskUsedGB":1024,"diskTotalGB":4096,"cpuMHz":3600,"cpuTemp":52,"gpuTemp":48,"down":1.5,"up":0.3})",
+        // pc.schema.json
+        R"({"type":"pc.info","name":"DESKTOP-RISER","cpu":"AMD Ryzen 7 5800X","gpu":"NVIDIA GeForce RTX 3070","os":"Windows 11 Pro 23H2"})",
         // pc.schema.json
         R"({"type":"pc.history","cpu":[20,25,30,28,35,40,38,33,30,35],"gpu":[10,12,15,20,18,22,25,20,18,20]})",
         // pomodoro.schema.json

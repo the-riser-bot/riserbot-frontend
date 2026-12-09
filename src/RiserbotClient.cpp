@@ -222,12 +222,16 @@ void RiserbotClient::dispatch(const QString &type, const QJsonObject &m)
         PcViewModel::instance()->setStats(num("cpu"), num("gpu"), num("ramUsedGB"), num("ramTotalGB"),
                                           num("diskUsedGB"), num("diskTotalGB"),
                                           m.value(QStringLiteral("cpuTemp")).toInt(-1),
-                                          m.value(QStringLiteral("gpuTemp")).toInt(-1), num("down"), num("up"));
+                                          m.value(QStringLiteral("gpuTemp")).toInt(-1),
+                                          m.value(QStringLiteral("cpuMHz")).toInt(0), num("down"), num("up"));
+    } else if (type == QLatin1String("pc.info")) {
+        PcViewModel::instance()->setInfo(str("name"), str("cpu"), str("gpu"), str("os"));
     } else if (type == QLatin1String("pc.history")) {
         PcViewModel::instance()->setHistory(numbers(m.value(QStringLiteral("cpu")).toArray()),
                                             numbers(m.value(QStringLiteral("gpu")).toArray()));
     } else if (type == QLatin1String("pc.levels")) {
-        PcViewModel::instance()->setLevels(integer("volume"), integer("brightness"), flag("muted"));
+        PcViewModel::instance()->setLevels(integer("volume"), integer("brightness"), flag("muted"),
+                                           integer("mic"), flag("micMuted"));
     } else if (type == QLatin1String("pc.macros")) {
         PcViewModel::instance()->setMacros(m.value(QStringLiteral("macros")).toArray().toVariantList());
     } else if (type == QLatin1String("pomodoro.state")) {

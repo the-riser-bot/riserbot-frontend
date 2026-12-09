@@ -27,6 +27,8 @@ var glyphs = {
     "lock": "\uE899",   // lock
     "logout": "\uE9BA",   // logout
     "menu": "\uE5D2",   // menu
+    "mic": "\uE31D",   // mic
+    "mic-off": "\uE02B",   // mic_off
     "module": "\uF102",   // electrical_services
     "monitor": "\uE30C",   // desktop_windows
     "moon": "\uE51C",   // dark_mode

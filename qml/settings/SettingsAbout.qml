@@ -8,17 +8,20 @@ SettingsDetail {
 
     readonly property var a: Settings.about
 
+    // The logo is drawn in one placeholder colour (#111); swap it for the accent before rendering.
+    readonly property string logoSvg: Settings.licenseText("images/riserbot-logo.svg")
+
     Item {
         width: parent.width
-        height: 78
+        height: 156
 
-        Text {
-            id: brand
-            x: 14
-            anchors.verticalCenter: parent.verticalCenter
-            text: "RISERBOT"
-            color: Theme.primary
-            font.pixelSize: 38
+        Image {
+            anchors.centerIn: parent
+            width: 240
+            height: 156                      // the SVG is 400 x 260
+            sourceSize: Qt.size(width * 2, height * 2)
+            source: "data:image/svg+xml;utf8,"
+                    + encodeURIComponent(root.logoSvg.replace(/#111/g, String(Theme.primary)))
         }
     }
 

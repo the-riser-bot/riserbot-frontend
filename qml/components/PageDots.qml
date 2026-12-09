@@ -1,7 +1,7 @@
 import QtQuick
 import RiserBot
 
-// Android-launcher style page indicator: a vertical strip of dots, the current page is an
+// Android-launcher style page indicator: a horizontal strip of dots, the current page is an
 // elongated pill. Tapping a dot jumps to that page (touch area wider than the dot).
 Item {
     id: root
@@ -10,9 +10,9 @@ Item {
     property int currentIndex: 0
     signal activated(int index)
 
-    implicitWidth: Theme.dotsW
+    implicitHeight: Theme.dotsH
 
-    Column {
+    Row {
         anchors.centerIn: parent
 
         Repeater {
@@ -23,21 +23,21 @@ Item {
                 required property int index
                 readonly property bool active: index === root.currentIndex
 
-                width: root.width
-                height: 28
+                width: 28
+                height: root.height
 
                 Rectangle {
                     anchors.centerIn: parent
-                    width: 8
-                    height: dot.active ? 20 : 8
+                    width: dot.active ? 20 : 8
+                    height: 8
                     radius: 4
                     color: dot.active ? Theme.primary : Theme.outlineVariant
-                    Behavior on height { NumberAnimation { duration: Theme.durShort } }
+                    Behavior on width { NumberAnimation { duration: Theme.durShort } }
                 }
                 MouseArea {
-                    x: -12
-                    width: 32
-                    height: parent.height
+                    y: (parent.height - height) / 2
+                    width: parent.width
+                    height: 32
                     onClicked: root.activated(dot.index)
                 }
             }

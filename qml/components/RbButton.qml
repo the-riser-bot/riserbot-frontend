@@ -51,28 +51,29 @@ Item {
             }
         }
 
-        contentItem: Item {
-            Row {
-                id: content
-                anchors.centerIn: parent
-                spacing: 8
+        contentItem: Item {}   // the label is drawn below, centred on the whole button (Material padding is not symmetric)
+    }
 
-                Icon {
-                    visible: root.icon !== ""
-                    anchors.verticalCenter: parent.verticalCenter
-                    name: root.icon
-                    size: 18
-                    color: root.fg
-                }
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: Math.min(implicitWidth, root.width - 30 - (root.icon !== "" ? 26 : 0))
-                    text: root.text
-                    color: root.fg
-                    font.pixelSize: Theme.labelL + 1
-                    elide: Text.ElideRight
-                }
-            }
+    Row {
+        id: content
+        anchors.centerIn: parent
+        spacing: 8
+
+        Icon {
+            visible: root.icon !== ""
+            anchors.verticalCenter: parent.verticalCenter
+            name: root.icon
+            size: 18
+            color: root.fg
+        }
+        Text {
+            visible: root.text !== ""   // an empty label would still add a spacing gap beside the icon
+            anchors.verticalCenter: parent.verticalCenter
+            width: Math.min(implicitWidth, root.width - 30 - (root.icon !== "" ? 26 : 0))
+            text: root.text
+            color: root.fg
+            font.pixelSize: Theme.labelL + 1
+            elide: Text.ElideRight
         }
     }
 }

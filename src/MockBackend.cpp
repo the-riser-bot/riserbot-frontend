@@ -68,6 +68,8 @@ MockBackend::MockBackend(QObject *parent) : QObject(parent)
     }
 
     auto *pc = PcViewModel::instance();
+    pc->setInfo(QStringLiteral("DESKTOP-RISER"), QStringLiteral("AMD Ryzen 7 5800X"),
+                QStringLiteral("NVIDIA GeForce RTX 3070"), QStringLiteral("Windows 11 Pro 23H2"));
     pc->setMacros({
         QVariantMap{{"id", "mute"}, {"name", "Mute"}},
         QVariantMap{{"id", "screenshot"}, {"name", "Screenshot"}},
@@ -83,7 +85,7 @@ MockBackend::MockBackend(QObject *parent) : QObject(parent)
         QVariantMap{{"id", "notepad"}, {"name", "Notepad"},    {"icon", "note"}},
         QVariantMap{{"id", "spotify"}, {"name", "Spotify"},    {"icon", "music"}},
     });
-    pc->setLevels(45, 70);
+    pc->setLevels(45, 70, false, 60);
     pc->setHistory(toVariant(m_cpuHist), toVariant(m_gpuHist));
     pc->setConnection(m_online, false);
     tickPc();
@@ -262,7 +264,7 @@ void MockBackend::tickPc()
 {
     auto *pc = PcViewModel::instance();
     if (!m_online) {
-        pc->setStats(0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        pc->setStats(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         return;
     }
     m_cpu = clampd(m_cpu + rnd(-9, 9), 4, 96);
@@ -272,7 +274,7 @@ void MockBackend::tickPc()
     push(m_gpuHist, m_gpu);
     pc->setStats(m_cpu, m_gpu, m_ram * kMockRamTotalGB / 100.0, kMockRamTotalGB,
                  71.0 * kMockDiskTotalGB / 100.0, kMockDiskTotalGB,
-                 int(38 + m_cpu * 0.45), int(34 + m_gpu * 0.5),
+                 int(38 + m_cpu * 0.45), int(34 + m_gpu * 0.5), int(2400 + m_cpu * 15),
                  rnd(0.2, 14), rnd(0.02, 1.6));
     pc->setHistory(toVariant(m_cpuHist), toVariant(m_gpuHist));
 }

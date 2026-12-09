@@ -11,7 +11,8 @@ Item {
         { icon: "partly",   label: qsTr("Weather"),  screen: "weather" },
         { icon: "calendar", label: qsTr("Calendar"), screen: "calendar" },
         { icon: "timer",    label: qsTr("Pomodoro"), screen: "pomodoro" },
-        { icon: "gear",     label: qsTr("Settings"), screen: "settings" }
+        { icon: "gear",     label: qsTr("Settings"), screen: "settings" },
+        { icon: "note",     label: qsTr("Debug log"), screen: "debuglog" }
     ]
 
     Card {

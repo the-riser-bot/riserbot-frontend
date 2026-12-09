@@ -20,15 +20,12 @@ Window {
     readonly property real designW: 800
     readonly property real designH: 480
 
-    // Carousel pages (top to bottom) and the settings category opened by the Wi-Fi icon
+    // Carousel pages (top to bottom)
     readonly property int pageHome: 0
     readonly property int pagePc: 1
     readonly property int pageApps: 2
     readonly property int pageModules: 3
     readonly property int pageOthers: 4
-    readonly property int settingsSectionNetwork: 0
-
-    readonly property int homePage: 0   // first page; its clock card already shows the time
 
     function goTo(page) { pages.go(page) }
 
@@ -63,13 +60,14 @@ Window {
             color: Theme.surface
         }
 
-        // ---- pages (each page insets itself below the status bar) ----
-        // Swipe up/down to change page (loops); the dots on the right edge show and jump.
+        // ---- pages (each page insets itself from the top) ----
+        // Swipe left/right to change page (loops); the dots along the bottom edge show and jump.
         LoopPages {
             id: pages
+            swipeEnabled: !screens.active
             currentIndex: win.startPage
             anchors.fill: parent
-            anchors.rightMargin: Theme.dotsW
+            anchors.bottomMargin: Theme.dotsH
 
             HomePage {
                 onOpenPc: win.goTo(win.pagePc)
@@ -84,106 +82,27 @@ Window {
         }
 
         PageDots {
+            anchors.left: parent.left
             anchors.right: parent.right
-            anchors.rightMargin: Theme.gap / 2    // centre between the page content and the screen edge
-            anchors.top: topBar.bottom
             anchors.bottom: parent.bottom
-            width: Theme.dotsW
+            height: Theme.dotsH
             z: 10
             count: pages.count
             currentIndex: pages.currentIndex
             onActivated: index => pages.go(index)
         }
 
-        // ---- status bar (Android style): clock + date on the left, Wi-Fi + PC on the right ----
-        Item {
-            id: topBar
-            z: 60
-            height: Theme.statusBarH
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
-
-            Rectangle { anchors.fill: parent; color: Theme.surface }
-
-            Row {
-                // Hidden on the home page (its clock card shows time and date), unless an App screen covers it.
-                visible: pages.currentIndex !== win.homePage || screens.active
-                anchors.left: parent.left
-                anchors.leftMargin: 12
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: 8
-
-                Text {
-                    id: clockText
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: LocaleManager.timeText(Clock.now)
-                    color: Theme.inkSurface
-                    font.pixelSize: 18
-                }
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: { LocaleManager.locale; return LocaleManager.dateText(Clock.now) }
-                    color: Theme.inkSurfaceVariant
-                    font.pixelSize: Theme.bodyM
-                }
-            }
-
-            Row {
-                anchors.right: parent.right
-                anchors.rightMargin: 6
-                anchors.verticalCenter: parent.verticalCenter
-
-                // Wi-Fi / LAN -> Settings > Network
-                Item {
-                    width: 38
-                    height: topBar.height
-                    Icon {
-                        anchors.centerIn: parent
-                        name: Network.wired ? "lan" : "wifi-" + Network.level
-                        size: 16
-                        color: Network.level === 1 && !Network.wired ? Theme.orange : Theme.inkSurface
-                        opacity: Network.level === 0 && !Network.wired ? 0.4 : 1
-                    }
-                    MouseArea { anchors.fill: parent; onClicked: screens.open("settings", { section: win.settingsSectionNetwork }) }
-                }
-                // PC state: bright = online, blinking = waking, dim = off -> PC page
-                Item {
-                    width: 38
-                    height: topBar.height
-                    Icon {
-                        id: pcIcon
-                        anchors.centerIn: parent
-                        name: "monitor"
-                        size: 16
-                        color: Theme.inkSurface
-                        opacity: Pc.online ? 1 : 0.4
-
-                        SequentialAnimation on opacity {
-                            running: Pc.waking
-                            loops: Animation.Infinite
-                            onRunningChanged: if (!running) pcIcon.opacity = Pc.online ? 1 : 0.4
-                            NumberAnimation { to: 0.25; duration: 450 }
-                            NumberAnimation { to: 1; duration: 450 }
-                        }
-                    }
-                    MouseArea { anchors.fill: parent; onClicked: win.goTo(win.pagePc) }
-                }
-            }
-        }
-
-        // ---- App screens (slide in over the pages, below the status bar) ----
+        // ---- App screens (slide in over the pages) ----
         ScreenStack {
             id: screens
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.top: topBar.bottom
+            anchors.top: parent.top
             anchors.bottom: parent.bottom
             z: 50
             picker: picker
             dialog: confirm
             wifiDialog: wifiPassword
-            swipeLocked: wifiPassword.shown
         }
 
         // ---- backend offline banner (bottom, red); only the socket backend ever reports "offline" ----

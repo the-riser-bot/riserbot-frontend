@@ -119,6 +119,20 @@ private slots:
         QCOMPARE(obj(readLine()), (QJsonObject{{"type", "pc.connection"}, {"online", true}, {"waking", false}}));
     }
 
+    void micCommandsAnswerLevels()
+    {
+        helloAndSync();
+        send(R"({"type":"pc.mic","value":35})");
+        QJsonObject o = obj(readLine());
+        QCOMPARE(o["type"].toString(), QStringLiteral("pc.levels"));
+        QCOMPARE(o["mic"].toInt(), 35);
+        QCOMPARE(o["micMuted"].toBool(), false);
+        send(R"({"type":"pc.micMute","muted":true})");
+        o = obj(readLine());
+        QCOMPARE(o["mic"].toInt(), 35);
+        QCOMPARE(o["micMuted"].toBool(), true);
+    }
+
     void networkCommandsAnswerResultAndList()
     {
         helloAndSync();

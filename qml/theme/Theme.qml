@@ -70,6 +70,8 @@ QtObject {
     readonly property color surface: roles.surface
     readonly property color surfaceContainerLow: roles.surfaceContainerLow
     readonly property color surfaceContainer: roles.surfaceContainer
+    // Card and surface fill: a tonal container in both themes (a light tint of the accent in the light theme).
+    readonly property color cardFill: dark ? roles.surfaceContainer : roles.surfaceContainerLow
     readonly property color surfaceContainerHigh: roles.surfaceContainerHigh
     readonly property color surfaceContainerHighest: roles.surfaceContainerHighest
     readonly property color inkSurface: roles.onSurface
@@ -131,9 +133,8 @@ QtObject {
     readonly property int gap: 10
     readonly property int pad: 14
 
-    readonly property int statusBarH: 32
-    readonly property int insetTop: statusBarH + 6      // page content starts below the status bar
+    readonly property int insetTop: gap                 // top margin of the page content
     readonly property int insetBottom: gap              // ...and keeps a margin at the bottom
-    readonly property int dotsW: 20                     // page-indicator strip on the right edge
+    readonly property int dotsH: 20                     // page-indicator strip along the bottom edge
     readonly property int touchMin: 46
 }

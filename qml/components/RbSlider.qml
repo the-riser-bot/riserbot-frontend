@@ -14,8 +14,6 @@ Slider {
     opacity: enabled ? 1 : Theme.stateDisabled
     Material.elevation: 0
 
-    // lets ScreenStack know a horizontal drag here is ours, not a swipe-back
-    readonly property bool blocksSwipeBack: true
 
     background: Item {
         x: control.leftPadding

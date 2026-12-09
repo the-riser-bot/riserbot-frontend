@@ -23,12 +23,21 @@ class PcViewModel : public QObject
     Q_PROPERTY(double disk READ disk NOTIFY changed FINAL)
     Q_PROPERTY(int cpuTemp READ cpuTemp NOTIFY changed FINAL)
     Q_PROPERTY(int gpuTemp READ gpuTemp NOTIFY changed FINAL)
+    Q_PROPERTY(QString infoName READ infoName NOTIFY changed FINAL)
+    Q_PROPERTY(QString infoCpu READ infoCpu NOTIFY changed FINAL)
+    Q_PROPERTY(QString infoGpu READ infoGpu NOTIFY changed FINAL)
+    Q_PROPERTY(QString infoOs READ infoOs NOTIFY changed FINAL)
+    Q_PROPERTY(double ramUsedGB READ ramUsedGB NOTIFY changed FINAL)
+    Q_PROPERTY(double ramTotalGB READ ramTotalGB NOTIFY changed FINAL)
+    Q_PROPERTY(int cpuMHz READ cpuMHz NOTIFY changed FINAL)   // 0 = unknown
     Q_PROPERTY(double netDownMBs READ netDownMBs NOTIFY changed FINAL)
     Q_PROPERTY(double netUpMBs READ netUpMBs NOTIFY changed FINAL)
     Q_PROPERTY(double netScaleMBs READ netScaleMBs NOTIFY changed FINAL)
     Q_PROPERTY(int volume READ volume NOTIFY changed FINAL)
     Q_PROPERTY(int brightness READ brightness NOTIFY changed FINAL)
     Q_PROPERTY(bool muted READ muted NOTIFY changed FINAL)
+    Q_PROPERTY(int mic READ mic NOTIFY changed FINAL)
+    Q_PROPERTY(bool micMuted READ micMuted NOTIFY changed FINAL)
     Q_PROPERTY(QVariantList cpuHistory READ cpuHistory NOTIFY changed FINAL)
     Q_PROPERTY(QVariantList gpuHistory READ gpuHistory NOTIFY changed FINAL)
     Q_PROPERTY(QVariantList macros READ macros NOTIFY changed FINAL)
@@ -47,6 +56,13 @@ public:
     QString diskText() const { return capacityText(m_diskUsedGB, m_diskTotalGB); }
     int cpuTemp() const { return m_cpuTemp; }
     int gpuTemp() const { return m_gpuTemp; }
+    QString infoName() const { return m_infoName; }
+    QString infoCpu() const { return m_infoCpu; }
+    QString infoGpu() const { return m_infoGpu; }
+    QString infoOs() const { return m_infoOs; }
+    double ramUsedGB() const { return m_ramUsedGB; }
+    double ramTotalGB() const { return m_ramTotalGB; }
+    int cpuMHz() const { return m_cpuMHz; }
     double netDownMBs() const { return m_down; }
     double netUpMBs() const { return m_up; }
     // 網速進度條的滿格值：最近樣本中 Rx / Tx 的最大值，最小 1 MB/s
@@ -55,6 +71,8 @@ public:
     int volume() const { return m_volume; }
     int brightness() const { return m_brightness; }
     bool muted() const { return m_muted || m_volume == 0; }   // volume 0 counts as muted
+    int mic() const { return m_mic; }
+    bool micMuted() const { return m_micMuted || m_mic == 0; }   // level 0 counts as muted
     QVariantList cpuHistory() const { return m_cpuHist; }
     QVariantList gpuHistory() const { return m_gpuHist; }
     QVariantList macros() const { return m_macros; }
@@ -66,26 +84,33 @@ public:
         if (!online) m_netPeaks.clear();   // 重新上線不沿用舊峰值
         emit changed();
     }
+    void setInfo(const QString &name, const QString &cpu, const QString &gpu, const QString &os)
+    {
+        m_infoName = name; m_infoCpu = cpu; m_infoGpu = gpu; m_infoOs = os;
+        emit changed();
+    }
     void setStats(double cpu, double gpu, double ramUsedGB, double ramTotalGB,
                   double diskUsedGB, double diskTotalGB,
-                  int cpuTemp, int gpuTemp, double down, double up)
+                  int cpuTemp, int gpuTemp, int cpuMHz, double down, double up)
     {
         m_cpu = cpu; m_gpu = gpu;
         m_ramUsedGB = ramUsedGB; m_ramTotalGB = ramTotalGB;
         m_ram = ramTotalGB > 0 ? ramUsedGB * 100.0 / ramTotalGB : 0;
         m_diskUsedGB = diskUsedGB; m_diskTotalGB = diskTotalGB;   // all disks summed
         m_disk = diskTotalGB > 0 ? diskUsedGB * 100.0 / diskTotalGB : 0;
-        m_cpuTemp = cpuTemp; m_gpuTemp = gpuTemp; m_down = down; m_up = up;
+        m_cpuTemp = cpuTemp; m_gpuTemp = gpuTemp; m_cpuMHz = cpuMHz; m_down = down; m_up = up;
         m_netPeaks.append(std::max(down, up));
         if (m_netPeaks.size() > kNetSamples) m_netPeaks.removeFirst();
         emit changed();
     }
     void setHistory(const QVariantList &cpu, const QVariantList &gpu)
     { m_cpuHist = cpu; m_gpuHist = gpu; emit changed(); }
-    void setLevels(int volume, int brightness, bool muted = false)
+    void setLevels(int volume, int brightness, bool muted = false, int mic = 0, bool micMuted = false)
     {
         m_volume = volume; m_brightness = brightness; m_muted = muted;
+        m_mic = mic; m_micMuted = micMuted;
         if (volume > 0) m_lastVolume = volume;
+        if (mic > 0) m_lastMic = mic;
         emit changed();
     }
     void setMacros(const QVariantList &m) { m_macros = m; emit changed(); }
@@ -103,6 +128,20 @@ public:
         if (v > 0) { m_muted = false; m_lastVolume = v; }   // moving the slider unmutes
         emit changed();
         emit commandRequested(QStringLiteral("pc.volume"), {{QStringLiteral("value"), v}});
+    }
+    Q_INVOKABLE void setMic(int v)
+    {
+        m_mic = v;                      // optimistic; backend value overwrites
+        if (v > 0) { m_micMuted = false; m_lastMic = v; }   // moving the slider unmutes
+        emit changed();
+        emit commandRequested(QStringLiteral("pc.mic"), {{QStringLiteral("value"), v}});
+    }
+    Q_INVOKABLE void toggleMicMute()
+    {
+        if (m_mic == 0) { setMic(m_lastMic); return; }   // "unmute" from 0: restore last level
+        m_micMuted = !m_micMuted;                          // optimistic; backend value overwrites
+        emit changed();
+        emit commandRequested(QStringLiteral("pc.micMute"), {{QStringLiteral("muted"), m_micMuted}});
     }
     Q_INVOKABLE void setBrightness(int v)
     {
@@ -135,11 +174,15 @@ private:
             .arg(totalGB / div, 0, 'f', prec)
             .arg(tb ? QStringLiteral("TB") : QStringLiteral("GB"));
     }
+    QString m_infoName, m_infoCpu, m_infoGpu, m_infoOs;
     bool m_online = false, m_waking = false, m_muted = false;
     int m_lastVolume = 30;
+    int m_lastMic = 30;
+    int m_mic = 0;
+    bool m_micMuted = false;
     static constexpr int kNetSamples = 60;   // 約 60 秒（pc.stats 每秒一次）
     QList<double> m_netPeaks;                // 每筆樣本的 max(down, up)
     double m_cpu = 0, m_gpu = 0, m_ram = 0, m_ramUsedGB = 0, m_ramTotalGB = 0, m_diskUsedGB = 0, m_diskTotalGB = 0, m_disk = 0, m_down = 0, m_up = 0;
-    int m_cpuTemp = 0, m_gpuTemp = 0, m_volume = 0, m_brightness = 0;
+    int m_cpuTemp = 0, m_gpuTemp = 0, m_cpuMHz = 0, m_volume = 0, m_brightness = 0;
     QVariantList m_cpuHist, m_gpuHist, m_macros;
 };

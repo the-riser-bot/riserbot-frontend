@@ -27,6 +27,8 @@ Card {
                 Layout.fillHeight: true
                 Layout.preferredWidth: 1
                 enabled: Pc.online
+                iconSize: 26
+                labelSize: Theme.labelM
                 icon: modelData.icon
                 label: modelData.name
                 highlighted: flash
@@ -52,6 +54,8 @@ Card {
         }
 
         PowerTile {
+            iconSize: 26
+            labelSize: Theme.labelM
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.preferredWidth: 1

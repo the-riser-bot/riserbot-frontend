@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import RiserBot
 
-// M3 dialog layer: scrim + centred surface (28 px corners) with a headline. Lives inside the
+// Dialog layer: scrim + centred `Surface` (28 px corners) with a headline. Lives inside the
 // 800x480 stage (not a Popup) so it scales with the stage. Content goes into the default slot,
 // a ColumnLayout, so children can use Layout.* properties. The owner fades the whole item
 // (opacity) and decides visibility.
@@ -26,13 +26,13 @@ Item {
         }
     }
 
-    Rectangle {
+    Surface {
         id: surface
         width: root.surfaceWidth
         height: col.implicitHeight + 48
         anchors.centerIn: parent
         radius: Theme.shapeXl
-        color: Theme.surfaceContainerHigh
+        fillColor: Theme.surfaceContainerHigh
         scale: root.surfaceScale
 
         MouseArea { anchors.fill: parent }   // taps on the surface must not reach the scrim

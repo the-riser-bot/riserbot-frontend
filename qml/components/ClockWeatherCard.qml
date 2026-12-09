@@ -2,15 +2,14 @@ import QtQuick
 import QtQuick.Layouts
 import RiserBot
 
-// Home card: clock (font and layout from Settings > Appearance), date, and a one-line weather summary.
-// Analog layout puts the date beside the dial; the other layouts put it under the clock. Tap opens the Weather page.
+// Home card: clock (font from Settings > Appearance), date under it, and a one-line weather summary.
+// Tap opens the Weather page.
 Card {
     id: root
     title: qsTr("Now")
     clickable: true
+    fillColor: "transparent"
 
-    readonly property bool analog: layoutKey === "analog"
-    readonly property string layoutKey: Settings.values["appearance.clockLayout"] || "horizontal"
     readonly property var today: Weather.forecast.length > 0 ? Weather.forecast[0] : null
 
     // Date text; follows the language like the status bar does.
@@ -29,36 +28,26 @@ Card {
         spacing: 2
 
         // Clock + date sit together as one group, centred in the space above the weather line.
-        // Digital layouts: the date goes right under the drawn digits (ClockView.visualHeight), not under its box.
-        // Analog: dial and date sit side by side as one group, centred both ways.
+        // The date goes right under the drawn digits (ClockView.visualHeight), not under its box.
         Item {
             id: stage
             Layout.fillWidth: true
             Layout.fillHeight: true
-            // Layout.alignment: Qt.AlignVCenter
             readonly property real gap: 4
-            // analog only
-            readonly property real dial: height * 0.95
-            readonly property real dateW: Math.min(dateText.implicitWidth, width - dial - Theme.pad)
-            readonly property real groupX: (width - (dial + Theme.pad + dateW)) / 2
 
             ClockView {
                 id: clk
-                width: root.analog ? stage.dial : stage.width
-                height: root.analog ? stage.dial : stage.height - dateText.implicitHeight
-                x: root.analog ? stage.groupX : 0
-                y: root.analog ? (stage.height - height) / 2
-                   : (stage.height - (visualHeight + stage.gap + dateText.implicitHeight)) / 2 + visualHeight / 2 - height / 2
+                width: stage.width
+                height: stage.height - dateText.implicitHeight
+                y: (stage.height - (visualHeight + stage.gap + dateText.implicitHeight)) / 2 + visualHeight / 2 - height / 2
                 family: Settings.values["appearance.clockFont"] || "system"
-                layout: root.layoutKey
                 now: Clock.now
             }
             Text {
                 id: dateText
-                x: root.analog ? stage.groupX + stage.dial + Theme.pad : 0
-                width: root.analog ? stage.dateW : stage.width
-                y: root.analog ? (stage.height - height) / 2 : clk.y + clk.height / 2 + clk.visualHeight / 2 + stage.gap
-                horizontalAlignment: root.analog ? Text.AlignLeft : Text.AlignHCenter
+                width: stage.width
+                y: clk.y + clk.height / 2 + clk.visualHeight / 2 + stage.gap
+                horizontalAlignment: Text.AlignHCenter
                 text: root.dateLine
                 color: Theme.inkSurfaceVariant
                 font.pixelSize: Theme.bodyM
