@@ -63,6 +63,7 @@ ssh "$target" "mkdir -p ~/$dir/build"
 cross_out="$src/build/cross"
 if [ $cross = 1 ]; then
   sysroot="${RB_SYSROOT:-$HOME/sysroot-pi}"; host_qt="${RB_HOST_QT:-$HOME/Qt/6.8.3/gcc_64}"
+  export RB_SYSROOT="$sysroot"   # the toolchain file's try_compile only sees the env var, not -D
   step 2 "Checking sysroot and host Qt (cross build)"
   [ -d "$sysroot/usr/include" ] || { echo "no sysroot at $sysroot: run scripts/sync-sysroot.sh" >&2; exit 1; }
   [ -d "$host_qt" ] || { echo "no host Qt at $host_qt: set RB_HOST_QT" >&2; exit 1; }

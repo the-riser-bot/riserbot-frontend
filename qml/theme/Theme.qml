@@ -135,6 +135,6 @@ QtObject {
 
     readonly property int insetTop: gap                 // top margin of the page content
     readonly property int insetBottom: gap              // ...and keeps a margin at the bottom
-    readonly property int dotsW: 20                     // page-indicator strip on the right edge
+    readonly property int dotsH: 20                     // page-indicator strip along the bottom edge
     readonly property int touchMin: 46
 }

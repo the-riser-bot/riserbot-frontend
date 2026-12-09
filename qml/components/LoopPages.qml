@@ -1,6 +1,6 @@
 import QtQuick
 
-// Vertical page carousel that loops: swipe up/down to change page, and the last page wraps
+// Horizontal page carousel that loops: swipe left/right to change page, and the last page wraps
 // round to the first. Child items are the pages; each is sized to this item.
 Item {
     id: root
@@ -38,14 +38,14 @@ Item {
     }
 
     function layout() {
-        var n = count, h = height
+        var n = count, w = width
         for (var i = 0; i < n; ++i) {
             var it = holder.children[i]
             var d = i - pos
             d = ((d + n / 2) % n + n) % n - n / 2     // nearest copy in [-n/2, n/2)
-            it.width = width
-            it.height = h
-            it.y = d * h
+            it.width = w
+            it.height = height
+            it.x = d * w
             it.visible = Math.abs(d) < 1
         }
     }
@@ -72,7 +72,7 @@ Item {
     DragHandler {
         id: drag
         target: null
-        xAxis.enabled: false
+        yAxis.enabled: false
         enabled: root.swipeEnabled
         property real startPos: 0
         onActiveChanged: {
@@ -80,11 +80,11 @@ Item {
                 anim.stop()
                 startPos = root.pos
             } else {
-                var flick = Math.max(-0.5, Math.min(0.5, -centroid.velocity.y / root.height * 0.25))
+                var flick = Math.max(-0.5, Math.min(0.5, -centroid.velocity.x / root.width * 0.25))
                 var t = Math.round(root.pos + flick)
                 root.snap(Math.max(Math.round(startPos) - 1, Math.min(Math.round(startPos) + 1, t)))
             }
         }
-        onTranslationChanged: if (active) root.pos = startPos - translation.y / root.height
+        onTranslationChanged: if (active) root.pos = startPos - translation.x / root.width
     }
 }

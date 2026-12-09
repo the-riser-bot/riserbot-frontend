@@ -2,7 +2,7 @@ import QtQuick
 import QtTest
 import "../qml/components"
 
-// A pager inside a pager (home card inside the home pages): a vertical drag moves only the pager it
+// A pager inside a pager (home card inside the home pages): a horizontal drag moves only the pager it
 // starts on, a tap is reported by the inner pager, and page buttons keep their own clicks.
 Item {
     id: stage
@@ -44,26 +44,26 @@ Item {
             stage.buttonClicks = 0
         }
         function test_dragOnInnerMovesInnerOnly() {
-            mouseDrag(stage, 200, 160, 0, -140)
+            mouseDrag(stage, 300, 100, -240, 0)
             tryCompare(inner, "currentIndex", 1)
             wait(350)
             compare(outer.pos, 0)
             compare(stage.taps, 0)
         }
         function test_innerLoopsBackwards() {
-            mouseDrag(stage, 200, 40, 0, 140)
+            mouseDrag(stage, 100, 100, 240, 0)
             tryCompare(inner, "currentIndex", 2)
             wait(350)
             compare(outer.pos, 0)
         }
         function test_dragStartingOnAButtonStillPages() {
-            mouseDrag(stage, 40, 180, 0, -140)
+            mouseDrag(stage, 70, 100, -240, 0)
             wait(350)
             compare(stage.buttonClicks, 0)
             compare(outer.pos, 0)
         }
         function test_dragOutsideInnerMovesOuter() {
-            mouseDrag(stage, 200, 380, 0, -160)
+            mouseDrag(stage, 300, 380, -240, 0)
             tryCompare(outer, "currentIndex", 1)
             compare(inner.pos, 0)
         }

@@ -61,13 +61,13 @@ Window {
         }
 
         // ---- pages (each page insets itself from the top) ----
-        // Swipe up/down to change page (loops); the dots on the right edge show and jump.
+        // Swipe left/right to change page (loops); the dots along the bottom edge show and jump.
         LoopPages {
             id: pages
             swipeEnabled: !screens.active
             currentIndex: win.startPage
             anchors.fill: parent
-            anchors.rightMargin: Theme.dotsW
+            anchors.bottomMargin: Theme.dotsH
 
             HomePage {
                 onOpenPc: win.goTo(win.pagePc)
@@ -82,11 +82,10 @@ Window {
         }
 
         PageDots {
+            anchors.left: parent.left
             anchors.right: parent.right
-            anchors.rightMargin: Theme.gap / 2    // centre between the page content and the screen edge
-            anchors.top: parent.top
             anchors.bottom: parent.bottom
-            width: Theme.dotsW
+            height: Theme.dotsH
             z: 10
             count: pages.count
             currentIndex: pages.currentIndex
