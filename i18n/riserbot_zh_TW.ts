@@ -30,24 +30,32 @@
     </message>
 </context>
 <context>
+    <name>CalendarCard</name>
+    <message>
+        <location filename="../qml/components/CalendarCard.qml" line="8"/>
+        <source>Calendar</source>
+        <translation>日曆</translation>
+    </message>
+</context>
+<context>
     <name>CalendarGlance</name>
     <message>
-        <location filename="../qml/components/CalendarGlance.qml" line="1"/>
+        <location filename="../qml/components/CalendarGlance.qml" line="15"/>
         <source>Today</source>
         <translation>今天</translation>
     </message>
     <message>
-        <location filename="../qml/components/CalendarGlance.qml" line="1"/>
+        <location filename="../qml/components/CalendarGlance.qml" line="16"/>
         <source>Tomorrow</source>
         <translation>明天</translation>
     </message>
     <message>
-        <location filename="../qml/components/CalendarGlance.qml" line="1"/>
+        <location filename="../qml/components/CalendarGlance.qml" line="63"/>
         <source>All day</source>
         <translation>全天</translation>
     </message>
     <message>
-        <location filename="../qml/components/CalendarGlance.qml" line="1"/>
+        <location filename="../qml/components/CalendarGlance.qml" line="80"/>
         <source>No upcoming events</source>
         <translation>沒有即將到來的行程</translation>
     </message>
@@ -93,7 +101,7 @@
         <translation>現在</translation>
     </message>
     <message>
-        <location filename="../qml/components/ClockWeatherCard.qml" line="21"/>
+        <location filename="../qml/components/ClockWeatherCard.qml" line="20"/>
         <source>Offline · updated %1</source>
         <translation>離線 · 更新於 %1</translation>
     </message>
@@ -112,6 +120,24 @@
     </message>
 </context>
 <context>
+    <name>DebugLogPage</name>
+    <message>
+        <location filename="../qml/pages/DebugLogPage.qml" line="12"/>
+        <source>Debug log</source>
+        <translation>除錯記錄</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/DebugLogPage.qml" line="29"/>
+        <source>%1 lines</source>
+        <translation>%1 行</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/DebugLogPage.qml" line="33"/>
+        <source>Clear</source>
+        <translation>清除</translation>
+    </message>
+</context>
+<context>
     <name>LaunchCard</name>
     <message>
         <location filename="../qml/components/LaunchCard.qml" line="9"/>
@@ -119,7 +145,7 @@
         <translation>快速啟動</translation>
     </message>
     <message>
-        <location filename="../qml/components/LaunchCard.qml" line="47"/>
+        <location filename="../qml/components/LaunchCard.qml" line="49"/>
         <source>No shortcuts yet</source>
         <translation>尚無捷徑</translation>
     </message>
@@ -127,32 +153,32 @@
 <context>
     <name>Main</name>
     <message>
-        <location filename="../qml/Main.qml" line="214"/>
+        <location filename="../qml/Main.qml" line="134"/>
         <source>Backend offline – cannot connect</source>
         <translation>後端離線，無法連線</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="254"/>
+        <location filename="../qml/Main.qml" line="174"/>
         <source>Update interval</source>
         <translation>更新間隔</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="254"/>
+        <location filename="../qml/Main.qml" line="174"/>
         <source>min</source>
         <translation>分鐘</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="256"/>
+        <location filename="../qml/Main.qml" line="176"/>
         <source>Shut down PC?</source>
         <translation>將電腦關機？</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="256"/>
+        <location filename="../qml/Main.qml" line="176"/>
         <source>Unsaved work on the PC may be lost.</source>
         <translation>電腦上未儲存的工作可能會遺失。</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="256"/>
+        <location filename="../qml/Main.qml" line="176"/>
         <source>Shut down</source>
         <translation>關機</translation>
     </message>
@@ -266,127 +292,102 @@
         <translation>番茄鐘</translation>
     </message>
     <message>
-        <location filename="../qml/pages/OthersPage.qml" line="22"/>
+        <location filename="../qml/pages/OthersPage.qml" line="15"/>
+        <source>Debug log</source>
+        <translation>除錯記錄</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/OthersPage.qml" line="23"/>
         <source>Others</source>
         <translation>其他</translation>
     </message>
 </context>
 <context>
-    <name>PcStatusCard</name>
-    <message>
-        <location filename="../qml/components/PcStatusCard.qml" line="1"/>
-        <source>PC status</source>
-        <translation>電腦狀態</translation>
-    </message>
-    <message>
-        <location filename="../qml/components/PcStatusCard.qml" line="1"/>
-        <source>Waking…</source>
-        <translation>開機中…</translation>
-    </message>
-    <message>
-        <location filename="../qml/components/PcStatusCard.qml" line="1"/>
-        <source>Online</source>
-        <translation>在線</translation>
-    </message>
-    <message>
-        <location filename="../qml/components/PcStatusCard.qml" line="1"/>
-        <source>Offline</source>
-        <translation>離線</translation>
-    </message>
-</context>
-<context>
-    <name>PcDial</name>
-    <message>
-        <location filename="../qml/components/PcDial.qml" line="1"/>
-        <source>CPU</source>
-        <translation>CPU</translation>
-    </message>
-    <message>
-        <location filename="../qml/components/PcDial.qml" line="1"/>
-        <source>RAM</source>
-        <translation>RAM</translation>
-    </message>
-    <message>
-        <location filename="../qml/components/PcDial.qml" line="1"/>
-        <source>GPU</source>
-        <translation>GPU</translation>
-    </message>
-    <message>
-        <location filename="../qml/components/PcDial.qml" line="1"/>
-        <source>%1 MHz</source>
-        <translation>%1 MHz</translation>
-    </message>
-    <message>
-        <location filename="../qml/components/PcDial.qml" line="1"/>
-        <source>%1°C</source>
-        <translation>%1°C</translation>
-    </message>
-    <message>
-        <location filename="../qml/components/PcDial.qml" line="1"/>
-        <source>%1 MB/s</source>
-        <translation>%1 MB/s</translation>
-    </message>
-    <message>
-        <location filename="../qml/components/PcDial.qml" line="1"/>
-        <source>%1 GB</source>
-        <translation>%1 GB</translation>
-    </message>
-    <message>
-        <location filename="../qml/components/PcDial.qml" line="1"/>
-        <source>LAN</source>
-        <translation>LAN</translation>
-    </message>
-</context>
-<context>
     <name>PcControlCard</name>
     <message>
-        <location filename="../qml/components/PcControlCard.qml" line="1"/>
+        <location filename="../qml/components/PcControlCard.qml" line="10"/>
         <source>PC controls</source>
         <translation>電腦控制</translation>
     </message>
 </context>
 <context>
-    <name>CalendarCard</name>
+    <name>PcDial</name>
     <message>
-        <location filename="../qml/components/CalendarCard.qml" line="1"/>
-        <source>Calendar</source>
-        <translation>日曆</translation>
+        <location filename="../qml/components/PcDial.qml" line="67"/>
+        <source>CPU</source>
+        <translation>CPU</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PcDial.qml" line="72"/>
+        <source>RAM</source>
+        <translation>RAM</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PcDial.qml" line="77"/>
+        <source>GPU</source>
+        <translation>GPU</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PcDial.qml" line="68"/>
+        <source>%1 MHz</source>
+        <translation>%1 MHz</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PcDial.qml" line="78"/>
+        <location filename="../qml/components/PcDial.qml" line="138"/>
+        <source>%1°C</source>
+        <translation>%1°C</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PcDial.qml" line="116"/>
+        <source>%1 MB/s</source>
+        <translation>%1 MB/s</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PcDial.qml" line="73"/>
+        <source>%1 GB</source>
+        <translation>%1 GB</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PcDial.qml" line="93"/>
+        <source>LAN</source>
+        <translation>LAN</translation>
     </message>
 </context>
 <context>
     <name>PcInfoCard</name>
     <message>
-        <location filename="../qml/components/PcInfoCard.qml" line="1"/>
+        <location filename="../qml/components/PcInfoCard.qml" line="10"/>
         <source>PC info</source>
         <translation>電腦資訊</translation>
     </message>
     <message>
-        <location filename="../qml/components/PcInfoCard.qml" line="1"/>
+        <location filename="../qml/components/PcInfoCard.qml" line="13"/>
         <source>Name</source>
         <translation>名稱</translation>
     </message>
     <message>
-        <location filename="../qml/components/PcInfoCard.qml" line="1"/>
+        <location filename="../qml/components/PcInfoCard.qml" line="14"/>
         <source>CPU</source>
         <translation>CPU</translation>
     </message>
     <message>
-        <location filename="../qml/components/PcInfoCard.qml" line="1"/>
+        <location filename="../qml/components/PcInfoCard.qml" line="15"/>
         <source>GPU</source>
         <translation>GPU</translation>
     </message>
     <message>
-        <location filename="../qml/components/PcInfoCard.qml" line="1"/>
+        <location filename="../qml/components/PcInfoCard.qml" line="16"/>
         <source>Memory</source>
         <translation>RAM</translation>
     </message>
     <message>
-        <location filename="../qml/components/PcInfoCard.qml" line="1"/>
+        <location filename="../qml/components/PcInfoCard.qml" line="17"/>
         <source>System</source>
         <translation>系統</translation>
     </message>
     <message>
-        <location filename="../qml/components/PcInfoCard.qml" line="1"/>
+        <location filename="../qml/components/PcInfoCard.qml" line="16"/>
         <source>%1 GB</source>
         <translation>%1 GB</translation>
     </message>
@@ -394,17 +395,17 @@
 <context>
     <name>PcOffline</name>
     <message>
-        <location filename="../qml/components/PcOffline.qml" line="1"/>
+        <location filename="../qml/components/PcOffline.qml" line="11"/>
         <source>Waking up the PC…</source>
         <translation>正在喚醒電腦…</translation>
     </message>
     <message>
-        <location filename="../qml/components/PcOffline.qml" line="1"/>
+        <location filename="../qml/components/PcOffline.qml" line="11"/>
         <source>PC is off</source>
         <translation>電腦已關機</translation>
     </message>
     <message>
-        <location filename="../qml/components/PcOffline.qml" line="1"/>
+        <location filename="../qml/components/PcOffline.qml" line="19"/>
         <source>Power on</source>
         <translation>開機</translation>
     </message>
@@ -412,85 +413,102 @@
 <context>
     <name>PcPage</name>
     <message>
-        <location filename="../qml/pages/PcPage.qml" line="153"/>
+        <location filename="../qml/pages/PcPage.qml" line="97"/>
         <source>Mute</source>
         <translation>靜音</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PcPage.qml" line="153"/>
+        <location filename="../qml/pages/PcPage.qml" line="97"/>
         <source>Unmute</source>
         <translation>取消靜音</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PcPage.qml" line="22"/>
+        <location filename="../qml/pages/PcPage.qml" line="28"/>
         <source>Status</source>
         <translation>狀態</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PcPage.qml" line="28"/>
+        <location filename="../qml/pages/PcPage.qml" line="35"/>
         <source>Waking…</source>
         <translation>開機中…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PcPage.qml" line="28"/>
+        <location filename="../qml/pages/PcPage.qml" line="35"/>
         <source>Online</source>
         <translation>在線</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PcPage.qml" line="28"/>
+        <location filename="../qml/pages/PcPage.qml" line="35"/>
         <source>Offline</source>
         <translation>離線</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PcPage.qml" line="61"/>
         <source>RAM</source>
-        <translation>RAM</translation>
+        <translation type="vanished">RAM</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PcPage.qml" line="67"/>
         <source>Disk</source>
-        <translation>磁碟</translation>
+        <translation type="vanished">磁碟</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PcPage.qml" line="79"/>
+        <location filename="../qml/pages/PcPage.qml" line="50"/>
         <source>Waking up the PC…</source>
         <translation>正在喚醒電腦…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PcPage.qml" line="79"/>
+        <location filename="../qml/pages/PcPage.qml" line="50"/>
         <source>PC is off</source>
         <translation>電腦已關機</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PcPage.qml" line="90"/>
+        <location filename="../qml/pages/PcPage.qml" line="67"/>
         <source>Controls</source>
         <translation>控制</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PcPage.qml" line="48"/>
         <source>CPU</source>
-        <translation>CPU</translation>
+        <translation type="vanished">CPU</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PcPage.qml" line="50"/>
-        <location filename="../qml/pages/PcPage.qml" line="56"/>
         <source>%1°C</source>
-        <translation>%1°C</translation>
+        <translation type="vanished">%1°C</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PcPage.qml" line="54"/>
         <source>GPU</source>
-        <translation>GPU</translation>
+        <translation type="vanished">GPU</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PcPage.qml" line="154"/>
+        <location filename="../qml/pages/PcPage.qml" line="98"/>
         <source>Screenshot</source>
         <translation>截圖</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PcPage.qml" line="155"/>
+        <location filename="../qml/pages/PcPage.qml" line="99"/>
         <source>Lock</source>
         <translation>鎖定</translation>
+    </message>
+</context>
+<context>
+    <name>PcStatusCard</name>
+    <message>
+        <location filename="../qml/components/PcStatusCard.qml" line="11"/>
+        <source>PC status</source>
+        <translation>電腦狀態</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PcStatusCard.qml" line="19"/>
+        <source>Waking…</source>
+        <translation>開機中…</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PcStatusCard.qml" line="19"/>
+        <source>Online</source>
+        <translation>在線</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PcStatusCard.qml" line="19"/>
+        <source>Offline</source>
+        <translation>離線</translation>
     </message>
 </context>
 <context>
@@ -526,17 +544,17 @@
         <translation>就緒</translation>
     </message>
     <message>
-        <location filename="../qml/components/PomodoroCard.qml" line="61"/>
+        <location filename="../qml/components/PomodoroCard.qml" line="67"/>
         <source>Round %1/%2 · Today %3</source>
         <translation>第 %1/%2 輪 · 今日 %3 個</translation>
     </message>
     <message>
-        <location filename="../qml/components/PomodoroCard.qml" line="79"/>
+        <location filename="../qml/components/PomodoroCard.qml" line="81"/>
         <source>Start</source>
         <translation>開始</translation>
     </message>
     <message>
-        <location filename="../qml/components/PomodoroCard.qml" line="87"/>
+        <location filename="../qml/components/PomodoroCard.qml" line="88"/>
         <source>Pause</source>
         <translation>暫停</translation>
     </message>
@@ -659,42 +677,42 @@
         <translation>關於</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsAbout.qml" line="25"/>
+        <location filename="../qml/settings/SettingsAbout.qml" line="28"/>
         <source>Software</source>
         <translation>軟體</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsAbout.qml" line="26"/>
+        <location filename="../qml/settings/SettingsAbout.qml" line="29"/>
         <source>Version</source>
         <translation>版本</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsAbout.qml" line="27"/>
+        <location filename="../qml/settings/SettingsAbout.qml" line="30"/>
         <source>Build date</source>
         <translation>建置日期</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsAbout.qml" line="29"/>
+        <location filename="../qml/settings/SettingsAbout.qml" line="32"/>
         <source>Backend</source>
         <translation>後端</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsAbout.qml" line="31"/>
+        <location filename="../qml/settings/SettingsAbout.qml" line="34"/>
         <source>Device</source>
         <translation>裝置</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsAbout.qml" line="32"/>
+        <location filename="../qml/settings/SettingsAbout.qml" line="35"/>
         <source>Model</source>
         <translation>型號</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsAbout.qml" line="33"/>
+        <location filename="../qml/settings/SettingsAbout.qml" line="36"/>
         <source>Host name</source>
         <translation>主機名稱</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsAbout.qml" line="34"/>
+        <location filename="../qml/settings/SettingsAbout.qml" line="37"/>
         <source>Operating system</source>
         <translation>作業系統</translation>
     </message>
@@ -722,34 +740,34 @@
         <translation>自動（夜間時段）</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsAppearance.qml" line="24"/>
+        <location filename="../qml/settings/SettingsAppearance.qml" line="19"/>
         <source>Theme</source>
         <translation>主題</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsAppearance.qml" line="28"/>
-        <location filename="../qml/settings/SettingsAppearance.qml" line="32"/>
+        <location filename="../qml/settings/SettingsAppearance.qml" line="23"/>
+        <location filename="../qml/settings/SettingsAppearance.qml" line="27"/>
         <source>Theme mode</source>
         <translation>主題模式</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsAppearance.qml" line="30"/>
+        <location filename="../qml/settings/SettingsAppearance.qml" line="25"/>
         <source>Dark during the night hours set in System</source>
         <translation>在「系統」設定的夜間時段使用暗色</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsAppearance.qml" line="35"/>
+        <location filename="../qml/settings/SettingsAppearance.qml" line="30"/>
         <source>Accent color</source>
         <translation>主題色</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsAppearance.qml" line="42"/>
+        <location filename="../qml/settings/SettingsAppearance.qml" line="37"/>
         <source>Clock</source>
         <translation>時鐘</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsAppearance.qml" line="73"/>
-        <location filename="../qml/settings/SettingsAppearance.qml" line="76"/>
+        <location filename="../qml/settings/SettingsAppearance.qml" line="59"/>
+        <location filename="../qml/settings/SettingsAppearance.qml" line="61"/>
         <source>Clock font</source>
         <translation>時鐘字體</translation>
     </message>
@@ -970,12 +988,12 @@
 <context>
     <name>SettingsPage</name>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="19"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="20"/>
         <source>Settings - %1</source>
         <translation>設定 - %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="20"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="21"/>
         <source>Settings</source>
         <translation>設定</translation>
     </message>
@@ -1221,7 +1239,7 @@
 <context>
     <name>SettingsViewModel</name>
     <message>
-        <location filename="../src/SettingsViewModel.cpp" line="81"/>
+        <location filename="../src/SettingsViewModel.cpp" line="80"/>
         <source>Licence text not found: %1</source>
         <translation>找不到授權全文：%1</translation>
     </message>
@@ -1375,27 +1393,27 @@
         <translation>黑</translation>
     </message>
     <message>
-        <location filename="../qml/theme/Theme.qml" line="110"/>
+        <location filename="../qml/theme/Theme.qml" line="112"/>
         <source>System font</source>
         <translation>系統字體</translation>
     </message>
     <message>
-        <location filename="../qml/theme/Theme.qml" line="111"/>
+        <location filename="../qml/theme/Theme.qml" line="113"/>
         <source>LCD dot matrix</source>
         <translation>LCD 點矩陣</translation>
     </message>
     <message>
-        <location filename="../qml/theme/Theme.qml" line="112"/>
+        <location filename="../qml/theme/Theme.qml" line="114"/>
         <source>Retro console</source>
         <translation>復古遊戲機</translation>
     </message>
     <message>
-        <location filename="../qml/theme/Theme.qml" line="113"/>
+        <location filename="../qml/theme/Theme.qml" line="115"/>
         <source>Aldrich</source>
         <translation>Aldrich</translation>
     </message>
     <message>
-        <location filename="../qml/theme/Theme.qml" line="114"/>
+        <location filename="../qml/theme/Theme.qml" line="116"/>
         <source>Bungee</source>
         <translation>Bungee</translation>
     </message>
