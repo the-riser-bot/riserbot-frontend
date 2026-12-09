@@ -6,6 +6,7 @@ Card {
     id: root
     title: qsTr("Pomodoro")
     clickable: true
+    radius: Theme.shapeSm + Theme.cardBorder   // so the inner corner of the thick outline is rounded too
     titleColor: onBreak ? Theme.tertiary : Theme.primary
 
     readonly property bool onBreak: Pomodoro.state === Pomodoro.ShortBreak
@@ -39,7 +40,8 @@ Card {
             Layout.alignment: Qt.AlignHCenter
             text: root.pad(Math.floor(root.shownSec / 60)) + ":" + root.pad(root.shownSec % 60)
             color: Pomodoro.state === Pomodoro.Paused ? Theme.inkSurfaceVariant : Theme.inkSurface
-            font.pixelSize: Theme.headlineS - 2
+            font.pixelSize: 52
+            font.bold: true
         }
         Text {
             Layout.alignment: Qt.AlignHCenter

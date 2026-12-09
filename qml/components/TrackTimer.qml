@@ -10,6 +10,8 @@ Item {
 
     property real progress: 0          // 0..1, fraction of the outline shown
     property color color: Theme.primary
+    property color colorEnd: Qt.lighter(color, 1.35)
+    property int segments: 16
     property color trackColor: Theme.secondaryContainer
     property real thickness: 8
     property real margin: 2            // gap between the item edge and the stroke
@@ -47,15 +49,30 @@ Item {
     Shape {
         anchors.fill: parent
         preferredRendererType: Shape.CurveRenderer
-
         Outline { strokeColor: root.trackColor }
-        Outline {
-            readonly property real shown: root.perimeter * Math.min(root.progress, 0.999)
-            strokeColor: root.progress > 0 ? root.color : "transparent"
-            capStyle: ShapePath.RoundCap
-            strokeStyle: ShapePath.DashLine
-            // dash lengths are in units of the stroke width; a round cap adds half a width at each end
-            dashPattern: [Math.max(0.01, shown / root.thickness - 1), root.perimeter / root.thickness]
+    }
+
+    // Progress stroke, drawn as `segments` consecutive arcs so the colour can shade from `color` (top centre)
+    // to `colorEnd` (all the way round); a ShapePath stroke itself cannot take a gradient.
+    Repeater {
+        model: root.segments
+        Shape {
+            id: seg
+            required property int index
+            readonly property real segLen: root.perimeter / root.segments
+            readonly property real shown: Math.max(0, Math.min(1, Math.min(root.progress, 0.999) * root.segments - index)) * segLen
+            anchors.fill: parent
+            visible: shown > 0
+            Outline {
+                strokeColor: Qt.tint(root.color, Qt.rgba(root.colorEnd.r, root.colorEnd.g, root.colorEnd.b,
+                                                         (seg.index + 0.5) / root.segments))
+                // dash lengths and offset are in units of the stroke width: one dash (+1 px overlap against
+                // seams) shifted along the path to this segment, then a gap longer than the outline
+                dashPattern: [Math.max(0.5, (seg.shown + 1) / root.thickness), root.perimeter / root.thickness]
+                // a negative offset hangs the renderer, so start `index` segments in by going round the pattern the other way
+                dashOffset: seg.index > 0 ? (seg.shown + 1 + root.perimeter - seg.index * seg.segLen) / root.thickness : 0
+                strokeStyle: ShapePath.DashLine
+            }
         }
     }
 
