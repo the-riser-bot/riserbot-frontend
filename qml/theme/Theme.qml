@@ -82,6 +82,7 @@ QtObject {
     readonly property color inverseSurface: roles.onSurface
     readonly property color inkInverse: roles.surface
     readonly property color inkInverseVariant: Qt.alpha(roles.surface, 0.75)
+    readonly property int cardBorder: 4          // thick outline of a Card with a countdown (the Pomodoro card)
     readonly property color scrim: Qt.rgba(0, 0, 0, 0.5)
 
     // warning colour (not an M3 role) and the ink that reads on it

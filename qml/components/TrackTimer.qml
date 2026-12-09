@@ -2,35 +2,44 @@ import QtQuick
 import QtQuick.Shapes
 import RiserBot
 
-// Running-track gauge: a stadium (two straights joined by half circles) that fills clockwise from the
-// top centre. Children sit inside it, centred. When the item is square it is a plain ring.
+// Countdown outline: a rounded rectangle (a stadium when `cornerRadius` is half the height) whose stroke
+// fills clockwise from the top centre. With progress 0 only the track shows, so the same item is also a
+// plain thick card border. Children are centred inside.
 Item {
     id: root
 
-    property real progress: 0          // 0..1, fraction of the track shown
+    property real progress: 0          // 0..1, fraction of the outline shown
     property color color: Theme.primary
+    property color trackColor: Theme.secondaryContainer
     property real thickness: 8
+    property real margin: 2            // gap between the item edge and the stroke
+    property real cornerRadius: height / 2
     default property alias content: holder.data
 
     // Centre line of the stroke
-    readonly property real inset: thickness / 2 + 2
-    readonly property real r: Math.max(1, height / 2 - inset)            // radius of the end arcs
-    readonly property real straight: Math.max(0, width - height)         // length of each straight
-    readonly property real perimeter: 2 * straight + 2 * Math.PI * r
+    readonly property real inset: thickness / 2 + margin
+    readonly property real r: Math.max(1, Math.min(cornerRadius - inset, width / 2 - inset, height / 2 - inset))
+    readonly property real hStraight: Math.max(0, width - 2 * inset - 2 * r)
+    readonly property real vStraight: Math.max(0, height - 2 * inset - 2 * r)
+    readonly property real perimeter: 2 * hStraight + 2 * vStraight + 2 * Math.PI * r
     readonly property real xLeft: inset + r
     readonly property real xRight: width - inset - r
     readonly property real yTop: inset
     readonly property real yBottom: height - inset
 
-    // Closed track starting at the top centre, clockwise
-    component Track: ShapePath {
+    // Closed outline starting at the top centre, clockwise
+    component Outline: ShapePath {
         fillColor: "transparent"
         strokeWidth: root.thickness
         startX: root.width / 2
         startY: root.yTop
         PathLine { x: root.xRight; y: root.yTop }
+        PathArc { x: root.width - root.inset; y: root.yTop + root.r; radiusX: root.r; radiusY: root.r; direction: PathArc.Clockwise }
+        PathLine { x: root.width - root.inset; y: root.yBottom - root.r }
         PathArc { x: root.xRight; y: root.yBottom; radiusX: root.r; radiusY: root.r; direction: PathArc.Clockwise }
         PathLine { x: root.xLeft; y: root.yBottom }
+        PathArc { x: root.inset; y: root.yBottom - root.r; radiusX: root.r; radiusY: root.r; direction: PathArc.Clockwise }
+        PathLine { x: root.inset; y: root.yTop + root.r }
         PathArc { x: root.xLeft; y: root.yTop; radiusX: root.r; radiusY: root.r; direction: PathArc.Clockwise }
         PathLine { x: root.width / 2; y: root.yTop }
     }
@@ -39,8 +48,8 @@ Item {
         anchors.fill: parent
         preferredRendererType: Shape.CurveRenderer
 
-        Track { strokeColor: Theme.secondaryContainer }
-        Track {
+        Outline { strokeColor: root.trackColor }
+        Outline {
             readonly property real shown: root.perimeter * Math.min(root.progress, 0.999)
             strokeColor: root.progress > 0 ? root.color : "transparent"
             capStyle: ShapePath.RoundCap

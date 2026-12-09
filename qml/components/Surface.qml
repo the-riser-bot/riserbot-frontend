@@ -10,6 +10,8 @@ Item {
     property color fillColor: Theme.cardFill
     property int radius: Theme.shapeLg
     property real pressedOpacity: 0          // press state layer, driven by the owner
+    property real borderWidth: 1
+    property color borderColor: Theme.dark ? "#1affffff" : "#14000000"
     default property alias content: inner.data
 
     readonly property bool drawn: fillColor.a > 0
@@ -19,8 +21,8 @@ Item {
         anchors.fill: parent
         radius: root.radius
         color: root.fillColor
-        border.width: root.drawn ? 1 : 0
-        border.color: Theme.dark ? "#1affffff" : "#14000000"
+        border.width: root.drawn ? root.borderWidth : 0
+        border.color: root.borderColor
 
         Rectangle {   // state layer
             anchors.fill: parent

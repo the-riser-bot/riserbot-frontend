@@ -9,6 +9,10 @@ Item {
     property color titleColor: Theme.inkSurfaceVariant
     property color fillColor: Theme.cardFill
     property int radius: Theme.shapeSm
+    // Countdown outline (the Pomodoro card only): 0..1 fills a thick border clockwise from the top centre
+    // in `progressColor`. Below 0 (default) the card keeps the thin hairline border.
+    property real progress: -1
+    property color progressColor: Theme.primary
     // Right-aligned header content (status text, timestamps)
     property alias headerContent: hdr.data
     default property alias content: body.data
@@ -23,7 +27,18 @@ Item {
         anchors.fill: parent
         fillColor: root.fillColor
         radius: root.radius
+        borderWidth: root.progress >= 0 ? 0 : 1
         pressedOpacity: root.clickable && (bgTap.pressed || root.held) ? Theme.statePressed : 0
+    }
+    TrackTimer {
+        visible: root.progress >= 0
+        anchors.fill: parent
+        thickness: Theme.cardBorder
+        margin: 0
+        cornerRadius: root.radius
+        trackColor: Theme.outlineVariant
+        color: root.progressColor
+        progress: root.progress
     }
     MouseArea {
         id: bgTap
