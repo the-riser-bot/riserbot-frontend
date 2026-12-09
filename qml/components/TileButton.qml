@@ -18,7 +18,7 @@ Item {
     Surface {
         anchors.fill: parent
         anchors.margins: 5
-        radius: Theme.shapeSm
+        radius: Theme.shapeLg
         fillColor: root.highlighted ? Theme.primary : (ma.pressed ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh)
     }
 

@@ -8,7 +8,7 @@ Item {
     id: root
 
     property color fillColor: Theme.cardFill
-    property int radius: Theme.shapeSm
+    property int radius: Theme.shapeLg
     property real pressedOpacity: 0          // press state layer, driven by the owner
     default property alias content: inner.data
 

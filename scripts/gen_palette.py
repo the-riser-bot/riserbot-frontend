@@ -3,8 +3,8 @@
     python -m pip install materialyoucolor        # MIT, Python port of material-color-utilities
     python scripts/gen_palette.py
 
-The roles follow the M3 "tonal spot" recipe (primary chroma 36, secondary 16, tertiary hue+60 /
-chroma 24, neutral 6, neutral variant 8) with the standard tone mapping. `white` and `black` have
+The roles follow the M3 "tonal spot" recipe with more colour (primary chroma 48, secondary 26, tertiary hue+60 /
+chroma 38, neutral 8, neutral variant 12; stock tonal spot is 36 / 16 / 24 / 6 / 8, raised for the pastel look) with the standard tone mapping. `white` and `black` have
 no hue: they use pure grey palettes, with the primary tone shifted so that "white" reads light on
 dark mode and mid grey on light mode, and "black" the other way round (the same behaviour the
 old Basic-style swatches had).
@@ -62,11 +62,11 @@ def palettes_for(name: str):
         s = t = n = nv = p
     else:
         hue = Hct.from_int(0xFF000000 | seed).hue
-        p = TonalPalette.from_hue_and_chroma(hue, 36)
-        s = TonalPalette.from_hue_and_chroma(hue, 16)
-        t = TonalPalette.from_hue_and_chroma((hue + 60) % 360, 24)
-        n = TonalPalette.from_hue_and_chroma(hue, 6)
-        nv = TonalPalette.from_hue_and_chroma(hue, 8)
+        p = TonalPalette.from_hue_and_chroma(hue, 48)
+        s = TonalPalette.from_hue_and_chroma(hue, 26)
+        t = TonalPalette.from_hue_and_chroma((hue + 60) % 360, 38)
+        n = TonalPalette.from_hue_and_chroma(hue, 8)
+        nv = TonalPalette.from_hue_and_chroma(hue, 12)
     return p, s, t, n, nv
 
 
