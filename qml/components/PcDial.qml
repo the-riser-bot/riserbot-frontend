@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import RiserBot
 
-// PC status as a four-part dial (shared by the home card and the PC page): CPU top left, RAM top right,
+// PC status as a four-part dial (used on the PC page): CPU top left, RAM top right,
 // GPU bottom left, network speeds bottom right, with the CPU temperature in the middle circle.
 // `detailed` adds a detail line under each value (GPU temperature, memory in use) and larger digits.
 Item {

@@ -32,10 +32,6 @@
 <context>
     <name>CalendarCard</name>
     <message>
-        <source>Calendar</source>
-        <translation type="vanished">日曆</translation>
-    </message>
-    <message>
         <location filename="../qml/components/CalendarCard.qml" line="9"/>
         <source>Next event</source>
         <translation>下一個行程</translation>
@@ -193,33 +189,6 @@
     </message>
 </context>
 <context>
-    <name>ModuleDialog</name>
-    <message>
-        <source>Left module</source>
-        <translation type="vanished">左側模組</translation>
-    </message>
-    <message>
-        <source>Right module</source>
-        <translation type="vanished">右側模組</translation>
-    </message>
-    <message>
-        <source>Firmware v%1</source>
-        <translation type="vanished">韌體 v%1</translation>
-    </message>
-    <message>
-        <source>Updating… %1%</source>
-        <translation type="vanished">更新中… %1%</translation>
-    </message>
-    <message>
-        <source>Close</source>
-        <translation type="vanished">關閉</translation>
-    </message>
-    <message>
-        <source>Update firmware</source>
-        <translation type="vanished">更新韌體</translation>
-    </message>
-</context>
-<context>
     <name>ModulesPage</name>
     <message>
         <location filename="../qml/pages/ModulesPage.qml" line="21"/>
@@ -252,18 +221,6 @@
         <location filename="../qml/pages/ModulesPage.qml" line="182"/>
         <source>No module connected</source>
         <translation>沒有連接模組</translation>
-    </message>
-    <message>
-        <source>Left module</source>
-        <translation type="vanished">左側模組</translation>
-    </message>
-    <message>
-        <source>Right module</source>
-        <translation type="vanished">右側模組</translation>
-    </message>
-    <message>
-        <source>Not connected</source>
-        <translation type="vanished">未連接</translation>
     </message>
     <message>
         <location filename="../qml/pages/ModulesPage.qml" line="64"/>
@@ -452,14 +409,6 @@
         <translation>離線</translation>
     </message>
     <message>
-        <source>RAM</source>
-        <translation type="vanished">RAM</translation>
-    </message>
-    <message>
-        <source>Disk</source>
-        <translation type="vanished">磁碟</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/PcPage.qml" line="50"/>
         <source>Waking up the PC…</source>
         <translation>正在喚醒電腦…</translation>
@@ -475,18 +424,6 @@
         <translation>控制</translation>
     </message>
     <message>
-        <source>CPU</source>
-        <translation type="vanished">CPU</translation>
-    </message>
-    <message>
-        <source>%1°C</source>
-        <translation type="vanished">%1°C</translation>
-    </message>
-    <message>
-        <source>GPU</source>
-        <translation type="vanished">GPU</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/PcPage.qml" line="98"/>
         <source>Screenshot</source>
         <translation>截圖</translation>
@@ -495,33 +432,6 @@
         <location filename="../qml/pages/PcPage.qml" line="99"/>
         <source>Lock</source>
         <translation>鎖定</translation>
-    </message>
-</context>
-<context>
-    <name>PcStatusCard</name>
-    <message>
-        <location filename="../qml/components/PcStatusCard.qml" line="11"/>
-        <source>PC status</source>
-        <translation>電腦狀態</translation>
-    </message>
-    <message>
-        <source>PC controls</source>
-        <translation type="vanished">電腦控制</translation>
-    </message>
-    <message>
-        <location filename="../qml/components/PcStatusCard.qml" line="19"/>
-        <source>Waking…</source>
-        <translation>開機中…</translation>
-    </message>
-    <message>
-        <location filename="../qml/components/PcStatusCard.qml" line="19"/>
-        <source>Online</source>
-        <translation>在線</translation>
-    </message>
-    <message>
-        <location filename="../qml/components/PcStatusCard.qml" line="19"/>
-        <source>Offline</source>
-        <translation>離線</translation>
     </message>
 </context>
 <context>
@@ -1204,18 +1114,6 @@
         <location filename="../qml/settings/SettingsSystem.qml" line="60"/>
         <source>Connection</source>
         <translation>連線</translation>
-    </message>
-    <message>
-        <source>Network</source>
-        <translation type="vanished">網路</translation>
-    </message>
-    <message>
-        <source>Ethernet (LAN)</source>
-        <translation type="vanished">有線網路 (LAN)</translation>
-    </message>
-    <message>
-        <source>Not connected</source>
-        <translation type="vanished">未連線</translation>
     </message>
     <message>
         <location filename="../qml/settings/SettingsSystem.qml" line="64"/>
