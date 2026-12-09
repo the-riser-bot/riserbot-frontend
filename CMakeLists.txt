@@ -55,7 +55,7 @@ qt_add_qml_module(riserbot-frontend
         qml/components/RbButton.qml
         qml/components/RbSlider.qml
         qml/components/RbSwitch.qml
-        qml/components/RingTimer.qml
+        qml/components/TrackTimer.qml
         qml/components/PcDial.qml
         qml/components/PcInfoCard.qml
         qml/components/PageDots.qml
