@@ -6,6 +6,9 @@ Item {
     id: root
 
     property int rows: 3
+    property color ink: Theme.inkSurface
+    property color inkVariant: Theme.inkSurfaceVariant
+    property color barColor: "transparent"   // transparent = by source (primary / tertiary)
     property int revision: 0            // upcomingEvents() is a call, so a model reset must re-run it
     readonly property var events: { revision; return Calendar.upcomingEvents(Clock.now, rows) }
 
@@ -39,7 +42,7 @@ Item {
                     width: 4
                     height: 32
                     anchors.verticalCenter: parent.verticalCenter
-                    color: row.modelData.source === "google" ? Theme.primary : Theme.tertiary
+                    color: root.barColor.a > 0 ? root.barColor : (row.modelData.source === "google" ? Theme.primary : Theme.tertiary)
                 }
                 Column {
                     anchors.left: bar.right
@@ -52,7 +55,7 @@ Item {
                         width: parent.width
                         text: row.modelData.title
                         textFormat: Text.PlainText
-                        color: Theme.inkSurface
+                        color: root.ink
                         font.pixelSize: Theme.bodyL
                         elide: Text.ElideRight
                     }
@@ -65,7 +68,7 @@ Item {
                                   + LocaleManager.timeText(row.modelData.endMs)
                             return root.dayText(row.modelData.startMs) + " · " + when
                         }
-                        color: Theme.inkSurfaceVariant
+                        color: root.inkVariant
                         font.pixelSize: Theme.labelM
                         elide: Text.ElideRight
                     }
@@ -78,7 +81,7 @@ Item {
         visible: root.events.length === 0
         anchors.centerIn: parent
         text: qsTr("No upcoming events")
-        color: Theme.inkSurfaceVariant
+        color: root.inkVariant
         font.pixelSize: Theme.bodyL
     }
 }

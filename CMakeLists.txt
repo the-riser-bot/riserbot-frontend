@@ -46,6 +46,7 @@ qt_add_qml_module(riserbot-frontend
         qml/components/IconButton.qml
         qml/components/TileButton.qml
         qml/components/PowerTile.qml
+        qml/components/ShortcutDot.qml
         qml/components/AppScreen.qml
         qml/components/ScreenStack.qml
         qml/components/IconGlyphs.js
@@ -75,7 +76,6 @@ qt_add_qml_module(riserbot-frontend
         qml/components/PomodoroCard.qml
         qml/components/LaunchCard.qml
         qml/components/PcStatusCard.qml
-        qml/components/PcControlCard.qml
         qml/components/CalendarCard.qml
         qml/components/CalendarGlance.qml
         qml/components/PcLevelSliders.qml

@@ -78,6 +78,10 @@ QtObject {
     readonly property color inkSurfaceVariant: roles.onSurfaceVariant
     readonly property color outline: roles.outline
     readonly property color outlineVariant: roles.outlineVariant
+    // Inverse card (the home "next event" card): dark on a light theme, light on a dark one
+    readonly property color inverseSurface: roles.onSurface
+    readonly property color inkInverse: roles.surface
+    readonly property color inkInverseVariant: Qt.alpha(roles.surface, 0.75)
     readonly property color scrim: Qt.rgba(0, 0, 0, 0.5)
 
     // warning colour (not an M3 role) and the ink that reads on it

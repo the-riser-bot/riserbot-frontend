@@ -32,30 +32,34 @@
 <context>
     <name>CalendarCard</name>
     <message>
-        <location filename="../qml/components/CalendarCard.qml" line="8"/>
         <source>Calendar</source>
-        <translation>日曆</translation>
+        <translation type="vanished">日曆</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/CalendarCard.qml" line="9"/>
+        <source>Next event</source>
+        <translation>下一個行程</translation>
     </message>
 </context>
 <context>
     <name>CalendarGlance</name>
     <message>
-        <location filename="../qml/components/CalendarGlance.qml" line="15"/>
+        <location filename="../qml/components/CalendarGlance.qml" line="18"/>
         <source>Today</source>
         <translation>今天</translation>
     </message>
     <message>
-        <location filename="../qml/components/CalendarGlance.qml" line="16"/>
+        <location filename="../qml/components/CalendarGlance.qml" line="19"/>
         <source>Tomorrow</source>
         <translation>明天</translation>
     </message>
     <message>
-        <location filename="../qml/components/CalendarGlance.qml" line="63"/>
+        <location filename="../qml/components/CalendarGlance.qml" line="66"/>
         <source>All day</source>
         <translation>全天</translation>
     </message>
     <message>
-        <location filename="../qml/components/CalendarGlance.qml" line="80"/>
+        <location filename="../qml/components/CalendarGlance.qml" line="83"/>
         <source>No upcoming events</source>
         <translation>沒有即將到來的行程</translation>
     </message>
@@ -145,7 +149,12 @@
         <translation>快速啟動</translation>
     </message>
     <message>
-        <location filename="../qml/components/LaunchCard.qml" line="49"/>
+        <location filename="../qml/components/LaunchCard.qml" line="53"/>
+        <source>Power</source>
+        <translation>電源</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/LaunchCard.qml" line="62"/>
         <source>No shortcuts yet</source>
         <translation>尚無捷徑</translation>
     </message>
@@ -153,32 +162,32 @@
 <context>
     <name>Main</name>
     <message>
-        <location filename="../qml/Main.qml" line="134"/>
+        <location filename="../qml/Main.qml" line="133"/>
         <source>Backend offline – cannot connect</source>
         <translation>後端離線，無法連線</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="174"/>
+        <location filename="../qml/Main.qml" line="173"/>
         <source>Update interval</source>
         <translation>更新間隔</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="174"/>
+        <location filename="../qml/Main.qml" line="173"/>
         <source>min</source>
         <translation>分鐘</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="176"/>
+        <location filename="../qml/Main.qml" line="175"/>
         <source>Shut down PC?</source>
         <translation>將電腦關機？</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="176"/>
+        <location filename="../qml/Main.qml" line="175"/>
         <source>Unsaved work on the PC may be lost.</source>
         <translation>電腦上未儲存的工作可能會遺失。</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="176"/>
+        <location filename="../qml/Main.qml" line="175"/>
         <source>Shut down</source>
         <translation>關機</translation>
     </message>
@@ -305,9 +314,8 @@
 <context>
     <name>PcControlCard</name>
     <message>
-        <location filename="../qml/components/PcControlCard.qml" line="10"/>
         <source>PC controls</source>
-        <translation>電腦控制</translation>
+        <translation type="vanished">電腦控制</translation>
     </message>
 </context>
 <context>
@@ -491,9 +499,13 @@
 <context>
     <name>PcStatusCard</name>
     <message>
-        <location filename="../qml/components/PcStatusCard.qml" line="11"/>
         <source>PC status</source>
-        <translation>電腦狀態</translation>
+        <translation type="vanished">電腦狀態</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PcStatusCard.qml" line="11"/>
+        <source>PC controls</source>
+        <translation>電腦控制</translation>
     </message>
     <message>
         <location filename="../qml/components/PcStatusCard.qml" line="19"/>
@@ -1393,27 +1405,27 @@
         <translation>黑</translation>
     </message>
     <message>
-        <location filename="../qml/theme/Theme.qml" line="112"/>
+        <location filename="../qml/theme/Theme.qml" line="116"/>
         <source>System font</source>
         <translation>系統字體</translation>
     </message>
     <message>
-        <location filename="../qml/theme/Theme.qml" line="113"/>
+        <location filename="../qml/theme/Theme.qml" line="117"/>
         <source>LCD dot matrix</source>
         <translation>LCD 點矩陣</translation>
     </message>
     <message>
-        <location filename="../qml/theme/Theme.qml" line="114"/>
+        <location filename="../qml/theme/Theme.qml" line="118"/>
         <source>Retro console</source>
         <translation>復古遊戲機</translation>
     </message>
     <message>
-        <location filename="../qml/theme/Theme.qml" line="115"/>
+        <location filename="../qml/theme/Theme.qml" line="119"/>
         <source>Aldrich</source>
         <translation>Aldrich</translation>
     </message>
     <message>
-        <location filename="../qml/theme/Theme.qml" line="116"/>
+        <location filename="../qml/theme/Theme.qml" line="120"/>
         <source>Bungee</source>
         <translation>Bungee</translation>
     </message>

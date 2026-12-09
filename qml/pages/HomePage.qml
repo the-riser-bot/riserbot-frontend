@@ -2,9 +2,9 @@ import QtQuick
 import QtQuick.Layouts
 import RiserBot
 
-// Top row (2/5 of the height): weather, PC status, PC controls in equal thirds. Bottom row (3/5): the
-// Pomodoro card in the first third, the next event and quick launch stacked over the other two.
-// Sizes are computed from one column width and one row height so every edge lines up.
+// Two columns (1 : 2). Left: clock and weather over the Pomodoro card. Right: PC status and the next
+// event side by side over the round quick-launch shortcuts. The PC controls (sliders) live only on the
+// PC page. Sizes come from one column width and one row height so every edge lines up.
 // Tapping a card opens its page or screen.
 Item {
     id: root
@@ -18,7 +18,7 @@ Item {
     readonly property real topH: (content.height - Theme.gap) * 2 / 5
     readonly property real bottomH: content.height - Theme.gap - topH
 
-    ColumnLayout {
+    RowLayout {
         id: content
         anchors.fill: parent
         anchors.margins: Theme.gap
@@ -26,53 +26,54 @@ Item {
         anchors.bottomMargin: Theme.insetBottom
         spacing: Theme.gap
 
-        RowLayout {
-            Layout.fillWidth: true
-            Layout.preferredHeight: root.topH
+        ColumnLayout {
+            Layout.preferredWidth: root.colW
+            Layout.fillHeight: true
             spacing: Theme.gap
 
             ClockWeatherCard {
-                Layout.preferredWidth: root.colW
-                Layout.fillHeight: true
+                Layout.fillWidth: true
+                Layout.preferredHeight: root.topH
+                Layout.minimumHeight: root.topH
+                Layout.maximumHeight: root.topH
                 onClicked: root.openScreen("weather")
             }
-            PcStatusCard {
-                Layout.preferredWidth: root.colW
-                Layout.fillHeight: true
-                onOpenPc: root.openPc()
-            }
-            PcControlCard {
-                Layout.preferredWidth: root.colW
-                Layout.fillHeight: true
-                onOpenPc: root.openPc()
-            }
-        }
-        RowLayout {
-            Layout.fillWidth: true
-            Layout.preferredHeight: root.bottomH
-            spacing: Theme.gap
-
             PomodoroCard {
-                Layout.preferredWidth: root.colW
+                Layout.fillWidth: true
                 Layout.fillHeight: true
                 onClicked: root.openScreen("pomodoro")   // Pomodoro settings screen
             }
-            ColumnLayout {
-                Layout.preferredWidth: 2 * root.colW + Theme.gap
-                Layout.fillHeight: true
+        }
+        ColumnLayout {
+            Layout.preferredWidth: 2 * root.colW + Theme.gap
+            Layout.fillHeight: true
+            spacing: Theme.gap
+
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.preferredHeight: root.topH
+                Layout.minimumHeight: root.topH
+                Layout.maximumHeight: root.topH
                 spacing: Theme.gap
 
-                CalendarCard {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: (root.bottomH - Theme.gap) * 4 / 9
-                    onClicked: root.openScreen("calendar")
-                }
-                LaunchCard {
+                PcStatusCard {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    onClicked: root.openApps()
-                    onMenuRequested: root.openQuickMenu()
+                    Layout.preferredWidth: 1
+                    onOpenPc: root.openPc()
                 }
+                CalendarCard {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    Layout.preferredWidth: 1
+                    onClicked: root.openScreen("calendar")
+                }
+            }
+            LaunchCard {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                onClicked: root.openApps()
+                onMenuRequested: root.openQuickMenu()
             }
         }
     }
