@@ -16,7 +16,7 @@ Item {
     signal openScreen(string name)
 
     readonly property real colW: (content.width - 2 * Theme.gap) / 3
-    readonly property real topH: (content.height - Theme.gap) * 2 / 5
+    readonly property real topH: (content.height - Theme.gap) / 2
     readonly property real bottomH: content.height - Theme.gap - topH
 
     RowLayout {
