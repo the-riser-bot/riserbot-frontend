@@ -8,6 +8,7 @@ import RiserBot
 //   [ Pi backlight ................................................. ]
 //   [ 3 x 2 round tiles (QuickTile) ]  [ PC volume .................. ]
 //                                      [ PC microphone .............. ]
+//                                      [ PC screen brightness ....... ]
 //                 grip
 // The panel is 80 % of the screen tall; the two cards take the space between status and grip.
 //
@@ -87,17 +88,29 @@ PullDownSheet {
             }
         }
 
-        // the Pi's own screen, on its own above the cards
-        PillSlider {
-            id: brightness
+        // the Pi's own screen, on its own above the cards. The status row has empty space under its
+        // text, so only the bottom margin is needed to sit midway between the text and the cards.
+        RowLayout {
             Layout.fillWidth: true
-            leftPadding: 0                // edges line up with the cards below
-            rightPadding: 0
-            trackHeight: 40
-            icon: "sun"
-            from: 5
-            value: Settings.values["system.brightness"]
-            onMoved: Settings.set("system.brightness", Math.round(brightness.value))
+            Layout.bottomMargin: 11
+            spacing: 12
+
+            Text {
+                text: qsTranslate("SettingsSystem", "Backlight")   // same wording as Settings > System
+                color: Theme.inkSurface
+                font.pixelSize: Theme.bodyL
+            }
+            PillSlider {
+                id: brightness
+                Layout.fillWidth: true
+                leftPadding: 0
+                rightPadding: 0                // the right edge lines up with the cards below
+                trackHeight: 40
+                icon: "sun"
+                from: 5
+                level: Settings.values["system.brightness"]
+                onMoved: Settings.set("system.brightness", Math.round(brightness.value))
+            }
         }
 
         // two cards side by side, same height
@@ -184,7 +197,7 @@ PullDownSheet {
                 }
             }
 
-            // right card: PC volume and microphone, sharing the card's height
+            // right card: the PC page's three sliders, sharing the card's height
             Rectangle {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
@@ -196,7 +209,7 @@ PullDownSheet {
                     anchors.margins: 12
                     spacing: 12
 
-                    // both disabled while the PC is unreachable
+                    // all disabled while the PC is unreachable; sent on release
                     PillSlider {
                         id: volume
                         Layout.fillWidth: true
@@ -205,8 +218,8 @@ PullDownSheet {
                         trackHeight: height
                         icon: Pc.muted ? "mute" : "volume"
                         enabled: Pc.online
-                        value: Pc.volume
-                        onMoved: Pc.setVolume(Math.round(volume.value))
+                        level: Pc.volume
+                        onCommitted: (v) => Pc.setVolume(v)
                     }
                     PillSlider {
                         id: mic
@@ -217,9 +230,21 @@ PullDownSheet {
                         icon: Pc.micMuted ? "mic-off" : "mic"
                         iconClickable: true
                         enabled: Pc.online
-                        value: Pc.mic
-                        onMoved: Pc.setMic(Math.round(mic.value))
+                        level: Pc.mic
+                        onCommitted: (v) => Pc.setMic(v)
                         onIconClicked: Pc.toggleMicMute()
+                    }
+                    // the PC's screen (the Pi's own is the slider above the cards)
+                    PillSlider {
+                        id: pcBrightness
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        Layout.preferredHeight: 1
+                        trackHeight: height
+                        icon: "sun"
+                        enabled: Pc.online
+                        level: Pc.brightness
+                        onCommitted: (v) => Pc.setBrightness(v)
                     }
                 }
             }

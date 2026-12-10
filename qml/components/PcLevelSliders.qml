@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import RiserBot
 
 // The PC's three levels (speaker, microphone, screen brightness) on the PC page, drawn with the
-// quick panel's PillSlider. Tap the microphone icon to mute it; moving a slider sends the new level.
+// quick panel's PillSlider. Tap the microphone icon to mute it; a new level is sent when the slider is released.
 ColumnLayout {
     id: root
 
@@ -18,8 +18,8 @@ ColumnLayout {
         Layout.fillWidth: true
         trackHeight: root.trackHeight
         icon: Pc.muted ? "mute" : "volume"
-        value: Pc.volume
-        onMoved: Pc.setVolume(Math.round(speaker.value))
+        level: Pc.volume
+        onCommitted: (v) => Pc.setVolume(v)
     }
 
     // microphone level; its icon is the mute toggle
@@ -29,8 +29,8 @@ ColumnLayout {
         trackHeight: root.trackHeight
         icon: Pc.micMuted ? "mic-off" : "mic"
         iconClickable: true
-        value: Pc.mic
-        onMoved: Pc.setMic(Math.round(mic.value))
+        level: Pc.mic
+        onCommitted: (v) => Pc.setMic(v)
         onIconClicked: Pc.toggleMicMute()
     }
 
@@ -40,7 +40,7 @@ ColumnLayout {
         Layout.fillWidth: true
         trackHeight: root.trackHeight
         icon: "sun"
-        value: Pc.brightness
-        onMoved: Pc.setBrightness(Math.round(brightness.value))
+        level: Pc.brightness
+        onCommitted: (v) => Pc.setBrightness(v)
     }
 }

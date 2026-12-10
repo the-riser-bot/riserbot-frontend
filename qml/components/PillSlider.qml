@@ -11,8 +11,9 @@ import RiserBot
 //   drag or tap on the track
 //    |
 //    v
-//   value follows the finger (visualPosition), moved() fires on user input only
-Slider {
+//   value follows the finger (visualPosition); committed() fires on release (see ReleaseSlider),
+//   moved() on every step. Bind `level`, not `value`.
+ReleaseSlider {
     id: control
 
     property string icon: ""

@@ -83,6 +83,7 @@ qt_add_qml_module(riserbot-frontend
         qml/components/QuickMenu.qml
         qml/components/PullDownSheet.qml
         qml/components/PullDownEdge.qml
+        qml/components/ReleaseSlider.qml
         qml/components/QuickPanel.qml
         qml/components/QuickTile.qml
         qml/components/PillSlider.qml
