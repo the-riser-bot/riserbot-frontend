@@ -31,66 +31,85 @@ Card {
     progress: Pomodoro.totalSec > 0 ? Pomodoro.remainingSec / Pomodoro.totalSec : 0
     progressColor: root.mainColor
 
-    ColumnLayout {
-        anchors.centerIn: parent
-        width: parent.width
-        spacing: 2
+    // Two equal halves, each centred vertically: the countdown on the left, the state, the round count and the
+    // buttons on the right.
+    RowLayout {
+        anchors.fill: parent
+        spacing: Theme.gap
 
-        Text {
-            Layout.alignment: Qt.AlignHCenter
-            text: root.pad(Math.floor(root.shownSec / 60)) + ":" + root.pad(root.shownSec % 60)
-            color: Pomodoro.state === Pomodoro.Paused ? Theme.inkSurfaceVariant : Theme.inkSurface
-            font.pixelSize: 52
-            font.bold: true
-        }
-        Text {
-            Layout.alignment: Qt.AlignHCenter
-            text: root.stateText()
-            color: root.mainColor
-            font.pixelSize: Theme.labelM
-        }
-        Text {
+        Item {
             Layout.fillWidth: true
-            horizontalAlignment: Text.AlignHCenter
-            text: qsTr("Round %1/%2 · Today %3").arg(Pomodoro.round).arg(Settings.values["pomodoro.rounds"]).arg(Pomodoro.todayCount)
-            color: Theme.inkSurfaceVariant
-            font.pixelSize: Theme.labelM
-            elide: Text.ElideRight
-        }
-        RowLayout {
-            Layout.alignment: Qt.AlignHCenter
-            Layout.topMargin: 4
-            spacing: 6
+            Layout.fillHeight: true
+            Layout.preferredWidth: 1
 
-            RbButton {
-                Layout.preferredWidth: 100
-                visible: Pomodoro.state === Pomodoro.Idle
-                kind: "primary"
-                icon: "play"
-                text: qsTr("Start")
-                onClicked: Pomodoro.start()
+            Text {
+                anchors.centerIn: parent
+                text: root.pad(Math.floor(root.shownSec / 60)) + ":" + root.pad(root.shownSec % 60)
+                color: Pomodoro.state === Pomodoro.Paused ? Theme.inkSurfaceVariant : Theme.inkSurface
+                font.pixelSize: 72
+                font.bold: true
             }
-            RbButton {
-                Layout.preferredWidth: 100
-                visible: Pomodoro.state === Pomodoro.Focus
-                icon: "pause"
-                text: qsTr("Pause")
-                onClicked: Pomodoro.pause()
+        }
+        ColumnLayout {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            Layout.preferredWidth: 1
+            spacing: 4
+
+            Item { Layout.fillHeight: true }
+            Text {
+                Layout.fillWidth: true
+                horizontalAlignment: Text.AlignHCenter
+                text: root.stateText()
+                color: root.mainColor
+                font.pixelSize: Theme.titleL
+                font.bold: true
+                elide: Text.ElideRight
             }
-            RbButton {
-                Layout.preferredWidth: 100
-                visible: Pomodoro.state === Pomodoro.Paused
-                kind: "primary"
-                icon: "play"
-                text: qsTr("Resume")
-                onClicked: Pomodoro.resume()
+            Text {
+                Layout.fillWidth: true
+                horizontalAlignment: Text.AlignHCenter
+                text: qsTr("Round %1/%2 · Today %3").arg(Pomodoro.round).arg(Settings.values["pomodoro.rounds"]).arg(Pomodoro.todayCount)
+                color: Theme.inkSurfaceVariant
+                font.pixelSize: Theme.bodyM
+                elide: Text.ElideRight
             }
-            RbButton {
-                Layout.preferredWidth: 48
-                visible: Pomodoro.state !== Pomodoro.Idle
-                icon: "stop"
-                onClicked: Pomodoro.stop()
+            RowLayout {
+                Layout.alignment: Qt.AlignHCenter
+                Layout.topMargin: 6
+                spacing: 8
+
+                RbButton {
+                    Layout.preferredWidth: 124
+                    visible: Pomodoro.state === Pomodoro.Idle
+                    kind: "primary"
+                    icon: "play"
+                    text: qsTr("Start")
+                    onClicked: Pomodoro.start()
+                }
+                RbButton {
+                    Layout.preferredWidth: 124
+                    visible: Pomodoro.state === Pomodoro.Focus
+                    icon: "pause"
+                    text: qsTr("Pause")
+                    onClicked: Pomodoro.pause()
+                }
+                RbButton {
+                    Layout.preferredWidth: 124
+                    visible: Pomodoro.state === Pomodoro.Paused
+                    kind: "primary"
+                    icon: "play"
+                    text: qsTr("Resume")
+                    onClicked: Pomodoro.resume()
+                }
+                RbButton {
+                    Layout.preferredWidth: 56
+                    visible: Pomodoro.state !== Pomodoro.Idle
+                    icon: "stop"
+                    onClicked: Pomodoro.stop()
+                }
             }
+            Item { Layout.fillHeight: true }
         }
     }
 }

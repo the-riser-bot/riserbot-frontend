@@ -70,7 +70,6 @@ Window {
             anchors.bottomMargin: Theme.dotsH
 
             HomePage {
-                onOpenPc: win.goTo(win.pagePc)
                 onOpenApps: win.goTo(win.pageApps)
                 onOpenQuickMenu: quickMenu.open()
                 onOpenScreen: name => screens.open(name, {})
