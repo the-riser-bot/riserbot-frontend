@@ -42,4 +42,19 @@ SettingsDetail {
         checked: root.s["pc.confirmPower"]
         onToggled: (on) => Settings.set("pc.confirmPower", on)
     }
+
+    SettingHeader { width: parent.width; text: qsTr("Desktop connection") }
+    SettingItem {
+        width: parent.width
+        icon: "server"
+        title: qsTr("Connection token")
+        summary: qsTr("The PC app must use the same token")
+        valueText: root.s["agent.tokenSet"] ? qsTr("Set") : qsTr("Not set")
+        enabled: Settings.backendState !== "offline"
+        onClicked: root.wifiDialog.ask(qsTr("New connection token"),
+                                       qsTr("8 to 63 characters, no spaces. The PC app disconnects until it uses the new token."),
+                                       qsTr("Save"),
+                                       function (t) { return Settings.validAgentToken(t) },
+                                       Settings.setAgentToken)
+    }
 }

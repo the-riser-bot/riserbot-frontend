@@ -2,43 +2,56 @@ import QtQuick
 import QtQuick.Layouts
 import RiserBot
 
-// Full-stage password entry for a Wi-Fi network, with the on-screen keyboard (a physical keyboard
-// works too). Call open(ssid, onConnect); onConnect(password) runs when "Connect" is pressed.
+// Full-stage text entry with the on-screen keyboard (a physical keyboard works too), used for the
+// Wi-Fi password and the desktop connection token. Call open(ssid, onConnect) for a Wi-Fi password,
+// or ask(title, hint, confirmText, validate, onSubmit) for anything else:
+// validate(text) -> bool enables the confirm button, onSubmit(text) runs when it is pressed.
 // The typed text is cleared whenever the dialog closes.
 Item {
     id: root
 
-    property string ssid: ""
+    property string title: ""
+    property string hint: ""
+    property string confirmText: ""
     property bool reveal: false
-    property var _onConnect: null
+    property var _validate: null
+    property var _onSubmit: null
     readonly property bool shown: opacity > 0
 
     visible: opacity > 0
     opacity: 0
     Behavior on opacity { NumberAnimation { duration: Theme.durShort } }
 
-    function open(ssid, onConnect) {
-        root.ssid = ssid
-        root._onConnect = onConnect
+    function ask(title, hint, confirmText, validate, onSubmit) {
+        root.title = title
+        root.hint = hint
+        root.confirmText = confirmText
+        root._validate = validate
+        root._onSubmit = onSubmit
         root.reveal = false
         field.clear()
         keys.reset()
         root.opacity = 1
         Qt.callLater(field.forceActiveFocus)
     }
+    function open(ssid, onConnect) {
+        root.ask(qsTr("Password for %1").arg(ssid), qsTr("8 to 63 characters"), qsTr("Connect"),
+                 function (t) { return Network.validPassword(t) }, onConnect)
+    }
     function close() {
         root.opacity = 0
-        root._onConnect = null
+        root._validate = null
+        root._onSubmit = null
         field.clear()
         field.focus = false
     }
     function _submit() {
-        if (!Network.validPassword(field.text))
+        if (!root._validate || !root._validate(field.text))
             return
-        const f = root._onConnect
-        const password = field.text
+        const f = root._onSubmit
+        const text = field.text
         root.close()
-        if (f) f(password)
+        if (f) f(text)
     }
 
     Rectangle {
@@ -57,7 +70,7 @@ Item {
 
         Text {
             Layout.fillWidth: true
-            text: qsTr("Password for %1").arg(root.ssid)
+            text: root.title
             textFormat: Text.PlainText
             color: Theme.inkSurface
             font.pixelSize: Theme.headlineS
@@ -103,10 +116,10 @@ Item {
 
             Text {
                 Layout.fillWidth: true
-                text: qsTr("8 to 63 characters")
+                text: root.hint
                 color: Theme.inkSurfaceVariant
                 font.pixelSize: Theme.bodyM
-                elide: Text.ElideRight
+                wrapMode: Text.WordWrap
             }
             RbButton {
                 kind: "text"
@@ -115,8 +128,8 @@ Item {
             }
             RbButton {
                 kind: "primary"
-                text: qsTr("Connect")
-                enabled: Network.validPassword(field.text)
+                text: root.confirmText
+                enabled: root._validate !== null && root._validate(field.text)
                 onClicked: root._submit()
             }
         }
