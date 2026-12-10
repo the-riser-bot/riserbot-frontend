@@ -61,7 +61,7 @@ scripts/dev.sh -- --backend socket=/tmp/riserbot-test.sock
 
 ## 部署到 Pi
 
-先用 [riserbot-backend](https://github.com/the-riser-bot/riserbot-backend) 的 `scripts/setup-pi.sh` 設定 Pi 一次，然後：
+先用 `riserbot-device` 的 `setup-pi.sh` 設定 Pi 一次，然後：
 ```bash
 PI_HOST=riserbot.local PI_USER=pi scripts/deploy.sh --run    # 傳原始碼、在 Pi 上建置並執行
 scripts/deploy.sh --debug                                    # 用 gdbserver 啟動

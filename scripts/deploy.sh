@@ -7,7 +7,7 @@
 #   PI_HOST (default riserbot.local)  PI_USER (default pi)  PI_DIR (default riserbot-frontend，位於 ~ 下)
 #   RB_SYSROOT (default ~/sysroot-pi)  RB_HOST_QT（--cross 用的 PC 端 Qt，default ~/Qt/6.8.3/gcc_64，版本最好與 Pi 的 6.8.2 相同）
 #   BUILD_TYPE (default Debug)  UI_BACKEND (default socket=/tmp/frontend.sock)  UI_ENV（額外環境變數，例如 QT_QPA_EGLFS_DEBUG=1）
-# 前置：先跑一次 riserbot-backend 的 scripts/setup-pi.sh；本 repo 的 submodule 要先抓好（git submodule update --init）。
+# 前置：先在 Pi 上跑一次 riserbot-device 的 setup-pi.sh；本 repo 的 submodule 要先抓好（git submodule update --init）。
 # 流程（任一步失敗就停止；執行時每步會印 ==> [n/5]）：
 #   ┌───────────────────────┐
 #   │ 1/5 建立 Pi 上的目錄      │
@@ -102,6 +102,6 @@ elif [ $debug = 1 ]; then
   if [ $cross = 1 ]; then cp "$cross_out/riserbot-frontend" "$src/build/pi/"
   else rsync -av "$target:$dir/build/riserbot-frontend" "$src/build/pi/"; fi
   echo "gdbserver on $PI_HOST:$port - press F5 in VS Code (Pi: riserbot-frontend). Ctrl+C to stop."
-  ssh -t "$target" "command -v gdbserver >/dev/null || { echo 'Pi: run scripts/setup-pi.sh from riserbot-backend' >&2; exit 1; }; cd ~/$dir && $env gdbserver :$port $exe $args"
+  ssh -t "$target" "command -v gdbserver >/dev/null || { echo 'Pi: run setup-pi.sh from riserbot-device' >&2; exit 1; }; cd ~/$dir && $env gdbserver :$port $exe $args"
 fi
 if [ $run = 0 ] && [ $debug = 0 ]; then step 5 "Done (deployed only; add --run or --debug to start)"; fi
