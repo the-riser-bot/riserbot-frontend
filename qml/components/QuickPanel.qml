@@ -6,7 +6,7 @@ import RiserBot
 //
 //   socket status: [dot] state   Sent N   Received N   Last received HH:mm:ss      [gear]
 //   [ Pi backlight ................................................. ]
-//   [ 3 x 2 round tiles (QuickTile) ]  [ PC volume .................. ]
+//   [ 3 x 2 launcher tiles .......  ]  [ PC volume .................. ]
 //                                      [ PC microphone .............. ]
 //                                      [ PC screen brightness ....... ]
 //                 grip
@@ -119,55 +119,55 @@ PullDownSheet {
             Layout.fillHeight: true
             spacing: 12
 
-            // left card: six round buttons in a 3 x 2 grid
+            // left card: six tiles like the Quick launch page (TileButton), 3 x 2
             Rectangle {
                 id: buttonCard
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                Layout.preferredHeight: grid.implicitHeight + 2 * 12
+                Layout.preferredWidth: 1
                 radius: Theme.shapeLg
                 color: Theme.surface
 
                 GridLayout {
-                    id: grid
-                    anchors.verticalCenter: parent.verticalCenter
-                    x: 12
-                    width: parent.width - 24
+                    anchors.fill: parent
+                    anchors.margins: 7               // TileButton keeps 5 more around itself
                     columns: 3
                     uniformCellWidths: true
-                    rowSpacing: 40
+                    uniformCellHeights: true
+                    rowSpacing: 0
                     columnSpacing: 0
 
-                    // row 1
-                    QuickTile {
+                    component Tile: TileButton {
                         Layout.fillWidth: true
+                        Layout.fillHeight: true
+                    }
+
+                    // row 1
+                    Tile {
                         icon: Network.wired ? "lan" : "wifi-" + Network.level
                         label: Network.wired ? qsTr("Ethernet (LAN)")
                                : Network.connected ? Network.ssid : qsTr("Not connected")
-                        active: Network.connected
+                        highlighted: Network.connected
                         onClicked: {
                             root.close()
                             root.openSettings(0)
                         }
                     }
-                    QuickTile {
-                        Layout.fillWidth: true
+                    Tile {
                         icon: "moon"
                         label: qsTr("Dark mode")
-                        active: Theme.dark
+                        highlighted: Theme.dark
                         onClicked: Settings.set("appearance.mode", Theme.dark ? "light" : "dark")
                     }
-                    QuickTile {
-                        Layout.fillWidth: true
+                    Tile {
                         icon: "clock"
                         label: qsTr("Night dim")
-                        active: Settings.values["system.nightDim"]
+                        highlighted: Settings.values["system.nightDim"]
                         onClicked: Settings.set("system.nightDim", !Settings.values["system.nightDim"])
                     }
 
                     // row 2
-                    QuickTile {
-                        Layout.fillWidth: true
+                    Tile {
                         icon: "power"
                         label: qsTr("PC power")
                         onClicked: {
@@ -175,8 +175,7 @@ PullDownSheet {
                             root.openPowerMenu()
                         }
                     }
-                    QuickTile {
-                        Layout.fillWidth: true
+                    Tile {
                         icon: "home"
                         label: qsTr("Home")
                         onClicked: {
@@ -185,13 +184,11 @@ PullDownSheet {
                         }
                     }
                     // speaker mute goes through the built-in "mute" macro
-                    QuickTile {
-                        Layout.fillWidth: true
+                    Tile {
                         enabled: Pc.online
-                        opacity: enabled ? 1 : Theme.stateDisabled
                         icon: Pc.muted ? "mute" : "volume"
                         label: qsTr("Mute")
-                        active: Pc.online && Pc.muted
+                        highlighted: Pc.online && Pc.muted
                         onClicked: Pc.runMacro("mute")
                     }
                 }
@@ -201,6 +198,7 @@ PullDownSheet {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
+                Layout.preferredWidth: 1
                 radius: Theme.shapeLg
                 color: Theme.surface
 
