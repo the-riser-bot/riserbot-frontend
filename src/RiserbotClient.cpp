@@ -177,6 +177,7 @@ void RiserbotClient::write(const QJsonObject &obj)
 {
     logIpc("→", obj);
     m_socket.write(QJsonDocument(obj).toJson(QJsonDocument::Compact) + '\n');
+    SettingsViewModel::instance()->countIpcSent();
 }
 
 void RiserbotClient::sendCommand(const QString &type, const QVariantMap &args)
@@ -203,6 +204,7 @@ void RiserbotClient::handleLine(const QByteArray &line)
     }
     const QJsonObject msg = doc.object();
     logIpc("←", msg);
+    SettingsViewModel::instance()->countIpcReceived();
     const QString type = msg.value(QStringLiteral("type")).toString();
     if (type.isEmpty()) {
         qWarning() << "riserbotd: message without type ignored";

@@ -21,6 +21,11 @@ class SettingsViewModel : public QObject
 public:
     explicit SettingsViewModel(QObject *parent);
     Q_PROPERTY(QString backendState READ backendState NOTIFY backendStateChanged FINAL)
+    // Socket traffic counters for the quick panel: messages sent / received (JSON objects only)
+    Q_PROPERTY(int ipcSent READ ipcSent NOTIFY ipcStatsChanged FINAL)
+    Q_PROPERTY(int ipcReceived READ ipcReceived NOTIFY ipcStatsChanged FINAL)
+    // HH:mm:ss of the last received message; empty = never
+    Q_PROPERTY(QString ipcLastReceived READ ipcLastReceived NOTIFY ipcStatsChanged FINAL)
     RB_SINGLETON(SettingsViewModel)
 
     QVariantMap values() const { return m_values; }
@@ -31,7 +36,14 @@ public:
 
     // "mock" | "online" | "offline"
     QString backendState() const { return m_backendState; }
-    void setBackendState(const QString &state);  
+    void setBackendState(const QString &state);
+
+    int ipcSent() const { return m_ipcSent; }
+    int ipcReceived() const { return m_ipcReceived; }
+    QString ipcLastReceived() const { return m_ipcLastReceived; }
+    // Called by RiserbotClient for every JSON object it writes / reads
+    void countIpcSent();
+    void countIpcReceived();   // also stamps ipcLastReceived with the current time
 
     // Backend -> UI (config pushed by riserbotd)
     void apply(const QVariantMap &values);
@@ -49,10 +61,14 @@ public:
 signals:
     void changed();
     void backendStateChanged();
+    void ipcStatsChanged();
     void commandRequested(const QString &type, const QVariantMap &args);
 
 private:
     static QVariantMap defaults();
     QString m_backendState = QStringLiteral("mock");
+    int m_ipcSent = 0;
+    int m_ipcReceived = 0;
+    QString m_ipcLastReceived;
     QVariantMap m_values;
 };

@@ -1,6 +1,7 @@
 #include "SettingsViewModel.h"
 
 #include <QDate>
+#include <QTime>
 #include <QFile>
 #include <QSettings>
 #include <QSysInfo>
@@ -95,6 +96,19 @@ void SettingsViewModel::setBackendState(const QString &state)
 
     m_backendState = state; // 切換狀態
     emit backendStateChanged();
+}
+
+void SettingsViewModel::countIpcSent()
+{
+    ++m_ipcSent;
+    emit ipcStatsChanged();
+}
+
+void SettingsViewModel::countIpcReceived()
+{
+    ++m_ipcReceived;
+    m_ipcLastReceived = QTime::currentTime().toString(QStringLiteral("HH:mm:ss"));
+    emit ipcStatsChanged();
 }
 
 void SettingsViewModel::set(const QString &key, const QVariant &value)

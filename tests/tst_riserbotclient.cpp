@@ -261,6 +261,20 @@ private slots:
         QVERIFY(readLine(200).isEmpty());         // nothing was queued
     }
 
+    // The singleton is shared between tests: compare deltas, not absolute values.
+    void countsIpcTraffic()
+    {
+        auto *s = SettingsViewModel::instance();
+        const int sent = s->ipcSent();
+        const int received = s->ipcReceived();
+        handshake();   // hello out, hello.ack in
+        QCOMPARE(s->ipcSent(), sent + 1);
+        QCOMPARE(s->ipcReceived(), received + 1);
+        QVERIFY(!s->ipcLastReceived().isEmpty());
+        sendLine(R"({"type":"sync.done"})");
+        QTRY_COMPARE(s->ipcReceived(), received + 2);
+    }
+
     void sendsCommandsWhenReady()
     {
         handshake();
