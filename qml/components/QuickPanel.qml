@@ -5,8 +5,9 @@ import RiserBot
 // Quick panel: pulled down from the top edge, laid out like Android quick settings.
 //
 //   socket status: [dot] state   Sent N   Received N   Last received HH:mm:ss      [gear]
-//   [ round tiles (QuickTile), 3 + 2 ]  [ brightness ................. ]
-//                                      [ PC volume .................. ]
+//   [ 3 x 2 round tiles (QuickTile) ]  [ PC volume .................. ]
+//                                      [ PC microphone .............. ]
+//                                      [ Pi backlight ............... ]
 //                 grip
 // The panel is three quarters of the screen tall; the two cards take the space between status and grip.
 //
@@ -92,7 +93,7 @@ PullDownSheet {
             Layout.fillHeight: true
             spacing: 12
 
-            // left card: five round buttons, three on top and two below
+            // left card: six round buttons in a 3 x 2 grid
             Rectangle {
                 id: buttonCard
                 Layout.fillWidth: true
@@ -157,10 +158,20 @@ PullDownSheet {
                             root.openHome()
                         }
                     }
+                    // speaker mute goes through the built-in "mute" macro
+                    QuickTile {
+                        Layout.fillWidth: true
+                        enabled: Pc.online
+                        opacity: enabled ? 1 : Theme.stateDisabled
+                        icon: Pc.muted ? "mute" : "volume"
+                        label: qsTr("Mute")
+                        active: Pc.online && Pc.muted
+                        onClicked: Pc.runMacro("mute")
+                    }
                 }
             }
 
-            // right card: backlight (the Pi's own screen brightness) and PC volume
+            // right card: PC volume, PC microphone and the Pi's backlight
             Rectangle {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
@@ -173,17 +184,7 @@ PullDownSheet {
                     width: parent.width - 24
                     spacing: 16
 
-                    PillSlider {
-                        id: brightness
-                        Layout.fillWidth: true
-                        trackHeight: 40
-                        icon: "sun"
-                        from: 5
-                        value: Settings.values["system.brightness"]
-                        onMoved: Settings.set("system.brightness", Math.round(brightness.value))
-                    }
-
-                    // PC volume: disabled while the PC is unreachable
+                    // same order as the PC page; the first two are disabled while the PC is unreachable
                     PillSlider {
                         id: volume
                         Layout.fillWidth: true
@@ -192,6 +193,27 @@ PullDownSheet {
                         enabled: Pc.online
                         value: Pc.volume
                         onMoved: Pc.setVolume(Math.round(volume.value))
+                    }
+                    PillSlider {
+                        id: mic
+                        Layout.fillWidth: true
+                        trackHeight: 40
+                        icon: Pc.micMuted ? "mic-off" : "mic"
+                        iconClickable: true
+                        enabled: Pc.online
+                        value: Pc.mic
+                        onMoved: Pc.setMic(Math.round(mic.value))
+                        onIconClicked: Pc.toggleMicMute()
+                    }
+                    // the Pi's own screen
+                    PillSlider {
+                        id: brightness
+                        Layout.fillWidth: true
+                        trackHeight: 40
+                        icon: "sun"
+                        from: 5
+                        value: Settings.values["system.brightness"]
+                        onMoved: Settings.set("system.brightness", Math.round(brightness.value))
                     }
                 }
             }
