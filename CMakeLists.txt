@@ -84,6 +84,8 @@ qt_add_qml_module(riserbot-frontend
         qml/components/QuickMenu.qml
         qml/components/PullDownSheet.qml
         qml/components/QuickPanel.qml
+        qml/components/QuickTile.qml
+        qml/components/PillSlider.qml
         qml/components/ColorSwatches.qml
         qml/components/OnScreenKeyboard.qml
         qml/components/WifiPasswordDialog.qml

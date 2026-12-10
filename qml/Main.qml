@@ -149,7 +149,12 @@ Window {
             anchors.fill: parent
             z: 85
             gestureEnabled: !picker.visible && !confirm.visible && !quickMenu.visible && !wifiPassword.visible
-            onOpenSettings: screens.open("settings", {})
+            onOpenHome: {
+                screens.shown = false
+                win.goTo(win.pageHome)
+            }
+            onOpenSettings: section => screens.open("settings", { section: section })
+            onOpenPowerMenu: quickMenu.open()
         }
         QuickMenu {
             id: quickMenu

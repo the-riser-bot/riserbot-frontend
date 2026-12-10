@@ -21,11 +21,18 @@ Item {
     // name: "weather" | "calendar" | "settings" | "pomodoro" | "debuglog"   params: { section: int } (settings only)
     function open(name, params) {
         root._params = params || ({})
-        const c = root.componentFor(name)
-        if (c === null)
-            console.warn("ScreenStack: unknown screen '" + name + "'")
-        root.current = name
-        loader.sourceComponent = c
+        if (name === root.current && loader.item !== null) {
+            // already loaded: onLoaded will not run again, so jump to the section here
+            if (root._params.section !== undefined && root._params.section >= 0
+                    && typeof loader.item.openSection === "function")
+                loader.item.openSection(root._params.section)
+        } else {
+            const c = root.componentFor(name)
+            if (c === null)
+                console.warn("ScreenStack: unknown screen '" + name + "'")
+            root.current = name
+            loader.sourceComponent = c
+        }
         root.shown = true
     }
     function back() {
