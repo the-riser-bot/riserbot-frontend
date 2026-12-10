@@ -27,14 +27,34 @@ SettingsDetail {
         onClicked: root.choose(qsTr("Theme mode"), root.modeOpts, "appearance.mode")
     }
 
-    SettingHeader { width: parent.width; text: qsTr("Accent color") }
-    ColorSwatches {
+    SettingItem {
         width: parent.width
-        current: root.s["appearance.accent"]
-        onPicked: (name) => Settings.set("appearance.accent", name)
+        icon: "palette"
+        title: qsTr("Accent color")
+        valueText: Theme.accentLabel(root.s["appearance.accent"])
+        onClicked: root.picker.pickColor(qsTr("Accent color"), root.s["appearance.accent"],
+                                         name => Settings.set("appearance.accent", name))
+
+        Rectangle {   // current accent
+            width: 20
+            height: 20
+            radius: 10
+            color: Theme.swatches.find(c => c.name === root.s["appearance.accent"])?.preview ?? "transparent"
+            border.width: 1
+            border.color: Theme.outlineVariant
+        }
     }
 
     SettingHeader { width: parent.width; text: qsTr("Clock") }
+    
+    SettingItem {
+        width: parent.width
+        icon: "note"
+        title: qsTr("Clock font")
+        valueText: root.labelFor(root.fontOpts, root.s["appearance.clockFont"])
+        onClicked: root.choose(qsTr("Clock font"), root.fontOpts, "appearance.clockFont")
+    }
+
     Item {   // live preview of the home clock
         width: parent.width
         height: 110
@@ -51,13 +71,5 @@ SettingsDetail {
                 now: Clock.now
             }
         }
-    }
-
-    SettingItem {
-        width: parent.width
-        icon: "note"
-        title: qsTr("Clock font")
-        valueText: root.labelFor(root.fontOpts, root.s["appearance.clockFont"])
-        onClicked: root.choose(qsTr("Clock font"), root.fontOpts, "appearance.clockFont")
     }
 }

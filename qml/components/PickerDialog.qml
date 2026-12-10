@@ -3,13 +3,14 @@ import QtQuick.Layouts
 import RiserBot
 
 // Single-choice list (Android "radio dialog"). Use pick(title, options, current, cb)
-// with options = [{ label, value }].
+// with options = [{ label, value }], or pickColor(title, current, cb) for the accent grid.
 Item {
     id: root
 
     property string title: ""
     property var options: []
     property var current: null
+    property bool colorMode: false
     property var _cb: null
 
     visible: opacity > 0
@@ -17,12 +18,25 @@ Item {
     Behavior on opacity { NumberAnimation { duration: Theme.durShort } }
 
     function pick(title, options, current, cb) {
+        root.colorMode = false
         root.title = title
         root.options = options
         root.current = current
         root._cb = cb
         list.positionViewAtBeginning()
         root.opacity = 1
+    }
+    function pickColor(title, current, cb) {
+        root.colorMode = true
+        root.title = title
+        root.current = current
+        root._cb = cb
+        root.opacity = 1
+    }
+    function _select(value) {
+        const f = root._cb
+        root.close()
+        if (f) f(value)
     }
     function close() {
         root.opacity = 0
@@ -35,8 +49,16 @@ Item {
         title: root.title
         onDismissed: root.close()
 
+        ColorSwatches {
+            visible: root.colorMode
+            Layout.fillWidth: true
+            current: root.colorMode ? root.current : ""
+            onPicked: (name) => root._select(name)
+        }
+
         ListView {
             id: list
+            visible: !root.colorMode
             Layout.fillWidth: true
             Layout.preferredHeight: Math.min(root.options.length * 48, 240)
             clip: true
@@ -90,12 +112,7 @@ Item {
                 MouseArea {
                     id: ma
                     anchors.fill: parent
-                    onClicked: {
-                        const f = root._cb
-                        const v = row.modelData.value
-                        root.close()
-                        if (f) f(v)
-                    }
+                    onClicked: root._select(row.modelData.value)
                 }
             }
         }

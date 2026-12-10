@@ -1,20 +1,20 @@
 import QtQuick
 import RiserBot
 
-// Nine accent colours: rainbow, white, black.
+// Nine accent colours (rainbow, white, black) in a 3x3 grid, used by PickerDialog.
 Item {
     id: root
 
     property string current: ""
     signal picked(string name)
 
-    implicitHeight: 74
+    implicitHeight: grid.implicitHeight
 
-    Row {
-        id: row
-        x: 12
-        width: parent.width - 24
-        spacing: 6
+    Grid {
+        id: grid
+        width: parent.width
+        columns: 3
+        spacing: 12
 
         Repeater {
             model: Theme.swatches
@@ -25,8 +25,8 @@ Item {
                 readonly property bool selected: modelData.name === root.current
                 readonly property color pv: modelData.preview
 
-                width: (row.width - 8 * row.spacing) / 9
-                height: 46
+                width: (grid.width - 2 * grid.spacing) / 3
+                height: 56
 
                 scale: ma.pressed ? 0.94 : 1
                 Behavior on scale { NumberAnimation { duration: 70 } }
@@ -48,14 +48,5 @@ Item {
                 MouseArea { id: ma; anchors.fill: parent; onClicked: root.picked(sw.modelData.name) }
             }
         }
-    }
-
-    Text {
-        anchors.top: row.bottom
-        anchors.topMargin: 8
-        x: 14
-        text: Theme.accentLabel(root.current)
-        color: Theme.primary
-        font.pixelSize: Theme.bodyM
     }
 }
