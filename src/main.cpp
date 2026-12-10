@@ -171,7 +171,12 @@ int main(int argc, char *argv[])
     // 4x MSAA keeps Shape-drawn charts and rings smooth.
     QSurfaceFormat fmt;
     fmt.setSamples(4);
-    QSurfaceFormat::setDefaultFormat(fmt);  
+    QSurfaceFormat::setDefaultFormat(fmt);
+
+    // Grayscale text AA: fontconfig may ask for subpixel (RGB) AA, which Qt Quick draws as coloured
+    // fringes around text and icons. An explicit environment setting still wins.
+    if (!qEnvironmentVariableIsSet("QSG_DISTANCEFIELD_ANTIALIASING"))
+        qputenv("QSG_DISTANCEFIELD_ANTIALIASING", "gray");
 
     QGuiApplication app(argc, argv);
     app.setApplicationName(QStringLiteral("riserbot-frontend"));
