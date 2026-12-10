@@ -54,7 +54,8 @@ SettingsDetail {
         onClicked: root.wifiDialog.ask(qsTr("New connection token"),
                                        qsTr("8 to 63 characters, no spaces. The PC app disconnects until it uses the new token."),
                                        qsTr("Save"),
-                                       function (t) { return Settings.validAgentToken(t) },
+                                       // Save greys out if the backend drops while typing: the token would not be sent
+                                       function (t) { return Settings.backendState !== "offline" && Settings.validAgentToken(t) },
                                        Settings.setAgentToken)
     }
 }

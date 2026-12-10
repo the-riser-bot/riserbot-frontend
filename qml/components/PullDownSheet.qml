@@ -1,10 +1,10 @@
 import QtQuick
 
-// Sheet that drops down from the top edge. Only a drag that starts in the top edge strip (edgeHeight)
-// and goes down past openThreshold opens it; taps and horizontal drags in the strip reach whatever is
-// below. While open, a tap on the scrim closes it, and a drag up on the panel closes it.
+// Sheet that drops down from the top edge. The pull-down gesture lives in PullDownEdge, which has to
+// sit under the rest of the screen. While open, a tap on the scrim closes it, and a drag up on the
+// panel closes it.
 //
-//   drag down in the edge strip, past openThreshold
+//   PullDownEdge: drag down in the top strip, past openThreshold
 //     |
 //     v
 //   open(): opened = true, the panel slides in, the scrim fades in
@@ -41,19 +41,6 @@ Item {
             enabled: root.opened
             onClicked: (mouse) => { if (mouse.y > panel.y + panel.height) root.close() }
         }
-    }
-
-    // Top strip: a drag down opens the sheet. A MouseArea, not a DragHandler: a pointer handler
-    // accepts the press, so a tap would never reach the item below. propagateComposedEvents passes
-    // the click (a tap) on to the item below, while this area still tracks the drag.
-    MouseArea {
-        width: root.width
-        height: root.edgeHeight
-        enabled: root.gestureEnabled && !root.opened
-        propagateComposedEvents: true
-        property real pressY: 0
-        onPressed: (mouse) => { pressY = mouse.y }
-        onPositionChanged: (mouse) => { if (mouse.y - pressY >= root.openThreshold) root.open() }
     }
 
     // Panel: slides down from above the top edge; content is placed inside it.

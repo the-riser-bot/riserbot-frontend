@@ -60,6 +60,9 @@ Window {
             color: Theme.surface
         }
 
+        // Lies under everything, so it never blocks a tap (see PullDownEdge)
+        PullDownEdge { sheet: quickPanel }
+
         // ---- pages (each page insets itself from the top) ----
         // Swipe left/right to change page (loops); the dots along the bottom edge show and jump.
         LoopPages {
