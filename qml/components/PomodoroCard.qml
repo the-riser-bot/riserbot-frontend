@@ -6,7 +6,6 @@ Card {
     id: root
     title: qsTr("Pomodoro")
     clickable: true
-    radius: Theme.shapeSm + Theme.cardBorder   // so the inner corner of the thick outline is rounded too
     titleColor: onBreak ? Theme.tertiary : Theme.primary
 
     readonly property bool onBreak: Pomodoro.state === Pomodoro.ShortBreak
@@ -27,12 +26,8 @@ Card {
         }
     }
 
-    // The card outline is the countdown (see Card.progress); time, state, round count and buttons sit inside it.
-    progress: Pomodoro.totalSec > 0 ? Pomodoro.remainingSec / Pomodoro.totalSec : 0
-    progressColor: root.mainColor
-
-    // Two equal halves, each centred vertically: the countdown on the left, the state, the round count and the
-    // buttons on the right.
+    // Two equal halves, each centred vertically: the countdown inside its ring on the left, the state, the round
+    // count and the buttons on the right.
     RowLayout {
         anchors.fill: parent
         spacing: Theme.gap
@@ -42,12 +37,22 @@ Card {
             Layout.fillHeight: true
             Layout.preferredWidth: 1
 
-            Text {
+            // A square TrackTimer is a circle
+            TrackTimer {
                 anchors.centerIn: parent
-                text: root.pad(Math.floor(root.shownSec / 60)) + ":" + root.pad(root.shownSec % 60)
-                color: Pomodoro.state === Pomodoro.Paused ? Theme.inkSurfaceVariant : Theme.inkSurface
-                font.pixelSize: 72
-                font.bold: true
+                width: Math.min(parent.width, parent.height)
+                height: width
+                thickness: 10
+                progress: Pomodoro.totalSec > 0 ? Pomodoro.remainingSec / Pomodoro.totalSec : 0
+                color: root.mainColor
+
+                Text {
+                    anchors.centerIn: parent
+                    text: root.pad(Math.floor(root.shownSec / 60)) + ":" + root.pad(root.shownSec % 60)
+                    color: Pomodoro.state === Pomodoro.Paused ? Theme.inkSurfaceVariant : Theme.inkSurface
+                    font.pixelSize: 44
+                    font.bold: true
+                }
             }
         }
         ColumnLayout {
