@@ -47,39 +47,56 @@ PullDownSheet {
             Layout.preferredHeight: 40
             spacing: 10
 
+            // state and counters share one outline, the same height as the chips on the right
             Rectangle {
                 Layout.alignment: Qt.AlignVCenter
-                implicitWidth: 10
-                implicitHeight: 10
-                radius: 5
-                color: Settings.backendState === "online" ? Theme.primary
-                       : Settings.backendState === "offline" ? Theme.error
-                       : Theme.outline
+                implicitWidth: status.implicitWidth + 24
+                implicitHeight: 32
+                radius: height / 2
+                color: "transparent"
+                border.color: Theme.outlineVariant
+
+                RowLayout {
+                    id: status
+                    anchors.centerIn: parent
+                    anchors.verticalCenterOffset: -1   // CJK glyphs sit low in the line box
+                    spacing: 10
+
+                    Rectangle {
+                        Layout.alignment: Qt.AlignVCenter
+                        implicitWidth: 10
+                        implicitHeight: 10
+                        radius: 5
+                        color: Settings.backendState === "online" ? Theme.primary
+                               : Settings.backendState === "offline" ? Theme.error
+                               : Theme.outline
+                    }
+                    Text {
+                        text: Settings.backendState === "online" ? qsTr("Connected")
+                              : Settings.backendState === "offline" ? qsTr("Offline")
+                              : qsTr("Mock")
+                        color: Theme.inkSurface
+                        font.pixelSize: Theme.bodyM
+                    }
+                    Text {
+                        text: qsTr("Sent %1").arg(Settings.ipcSent)
+                        color: Theme.inkSurfaceVariant
+                        font.pixelSize: Theme.bodyM
+                    }
+                    Text {
+                        text: qsTr("Received %1").arg(Settings.ipcReceived)
+                        color: Theme.inkSurfaceVariant
+                        font.pixelSize: Theme.bodyM
+                    }
+                    Text {
+                        text: qsTr("Last received %1").arg(Settings.ipcLastReceived || "—")
+                        color: Theme.inkSurfaceVariant
+                        font.pixelSize: Theme.bodyM
+                    }
+                }
             }
-            Text {
-                text: Settings.backendState === "online" ? qsTr("Connected")
-                      : Settings.backendState === "offline" ? qsTr("Offline")
-                      : qsTr("Mock")
-                color: Theme.inkSurface
-                font.pixelSize: Theme.bodyL
-            }
-            Text {
-                text: qsTr("Sent %1").arg(Settings.ipcSent)
-                color: Theme.inkSurfaceVariant
-                font.pixelSize: Theme.bodyM
-            }
-            Text {
-                text: qsTr("Received %1").arg(Settings.ipcReceived)
-                color: Theme.inkSurfaceVariant
-                font.pixelSize: Theme.bodyM
-            }
-            Text {
-                Layout.fillWidth: true
-                text: qsTr("Last received %1").arg(Settings.ipcLastReceived || "—")
-                color: Theme.inkSurfaceVariant
-                font.pixelSize: Theme.bodyM
-                elide: Text.ElideRight
-            }
+            Item { Layout.fillWidth: true }   // pushes the rest to the right
+
             // IP, date and time, and the gear: outlined, all the same height
             component Chip: Rectangle {
                 property alias text: label.text
