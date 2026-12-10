@@ -97,6 +97,8 @@ PullDownSheet {
 
             Text {
                 text: qsTranslate("SettingsSystem", "Backlight")   // same wording as Settings > System
+                Layout.alignment: Qt.AlignVCenter
+                Layout.bottomMargin: 2         // CJK glyphs sit low in the line box: lift them to the slider's centre
                 color: Theme.inkSurface
                 font.pixelSize: Theme.bodyL
             }
