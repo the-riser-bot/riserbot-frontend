@@ -8,6 +8,7 @@ import RiserBot
 //   [ 3 x 2 round tiles (QuickTile) ]  [ brightness + night-dim toggle ]
 //                                      [ PC volume ................ ]
 //                 grip
+// The panel is two thirds of the screen tall; the two cards take the space between status and grip.
 //
 // Each action closes the panel first, except the toggles, which stay open so the change can be seen.
 PullDownSheet {
@@ -35,6 +36,7 @@ PullDownSheet {
         x: 24
         y: 24
         width: root.width - 48
+        height: Math.round(root.height * 2 / 3) - y
         spacing: 16
 
         // socket connection status to riserbotd, with traffic counters
@@ -80,6 +82,7 @@ PullDownSheet {
         // two cards side by side, same height
         RowLayout {
             Layout.fillWidth: true
+            Layout.fillHeight: true
             spacing: 12
 
             // left card: six round buttons in a 3 x 2 grid
@@ -93,11 +96,12 @@ PullDownSheet {
 
                 GridLayout {
                     id: grid
-                    anchors.fill: parent
-                    anchors.margins: 12
+                    anchors.verticalCenter: parent.verticalCenter
+                    x: 12
+                    width: parent.width - 24
                     columns: 3
                     uniformCellWidths: true
-                    rowSpacing: 8
+                    rowSpacing: 24
                     columnSpacing: 0
 
                     // row 1
@@ -169,7 +173,7 @@ PullDownSheet {
                     anchors.verticalCenter: parent.verticalCenter
                     x: 12
                     width: parent.width - 24
-                    spacing: 12
+                    spacing: 32
 
                     RowLayout {
                         Layout.fillWidth: true
