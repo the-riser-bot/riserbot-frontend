@@ -9,7 +9,7 @@ import RiserBot
 //   [ 3 x 2 round tiles (QuickTile) ]  [ PC volume .................. ]
 //                                      [ PC microphone .............. ]
 //                 grip
-// The panel is three quarters of the screen tall; the two cards take the space between status and grip.
+// The panel is 80 % of the screen tall; the two cards take the space between status and grip.
 //
 // Each action closes the panel first, except the toggles, which stay open so the change can be seen.
 PullDownSheet {
@@ -35,10 +35,10 @@ PullDownSheet {
     ColumnLayout {
         id: col
         x: 24
-        y: 24
+        y: 8
         width: root.width - 48
-        height: Math.round(root.height * 3 / 4) - y
-        spacing: 12
+        height: Math.round(root.height * 0.8) - y
+        spacing: 8
 
         // socket connection status to riserbotd, with traffic counters
         RowLayout {
@@ -122,7 +122,7 @@ PullDownSheet {
                     width: parent.width - 24
                     columns: 3
                     uniformCellWidths: true
-                    rowSpacing: 4
+                    rowSpacing: 40
                     columnSpacing: 0
 
                     // row 1
