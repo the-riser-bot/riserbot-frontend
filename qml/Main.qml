@@ -11,7 +11,7 @@ Window {
     property int startPage: pageHome
     property int startSection: -1
     property string startScreen: ""           // dev: --screen weather|calendar|settings|pomodoro
-    property int startDialog: 0           // dev: 1 = picker, 2 = confirm, 3 = quick menu, 4 = Wi-Fi password
+    property int startDialog: 0           // dev: 1 = picker, 2 = confirm, 3 = quick menu, 4 = Wi-Fi password, 5 = quick panel
     property bool fullscreen: false
     property int startWidth: 800              // dev: --size WxH
     property int startHeight: 480
@@ -64,7 +64,7 @@ Window {
         // Swipe left/right to change page (loops); the dots along the bottom edge show and jump.
         LoopPages {
             id: pages
-            swipeEnabled: !screens.active
+            swipeEnabled: !screens.active && !quickPanel.opened
             currentIndex: win.startPage
             anchors.fill: parent
             anchors.bottomMargin: Theme.dotsH
@@ -143,6 +143,14 @@ Window {
             z: 90
             onOpenCalendar: screens.open("calendar", {})
         }
+        // pulled down from the top edge; the gesture waits until no dialog or menu is showing
+        QuickPanel {
+            id: quickPanel
+            anchors.fill: parent
+            z: 85
+            gestureEnabled: !picker.visible && !confirm.visible && !quickMenu.visible && !wifiPassword.visible
+            onOpenSettings: screens.open("settings", {})
+        }
         QuickMenu {
             id: quickMenu
             anchors.fill: parent
@@ -177,6 +185,8 @@ Window {
             quickMenu.open()
         else if (startDialog === 4)
             wifiPassword.open("Cafe", function () {})
+        else if (startDialog === 5)
+            quickPanel.open()
     }
 
     // ---- dev shortcuts (mock backend only) ----

@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** 在 Pi 觸控 UI 上能手動改桌面端連線 token，並從頂端下滑叫出「網路狀態＋亮度＋進設定」的快速面板。
+**Goal:** 在 Pi 觸控 UI 上能手動改桌面端連線 token，並從頂端下滑叫出「網路狀態＋亮度＋深色模式＋進設定」的快速面板。
 
 **Architecture:** 只改前端。Token 走 `SettingsViewModel` 的新方法，送 `config.set` 但不落地；輸入框沿用 `WifiPasswordDialog.qml`。下拉面板分兩層：純手勢元件 `PullDownSheet.qml`（只依賴 QtQuick，可單元測試）和內容元件 `QuickPanel.qml`。
 
@@ -303,7 +303,8 @@ Run: 同 Step 2。Expected: `0 failed`。
 
 1. 一列：圖示 `Network.wired ? "lan" : "wifi-" + Network.level`；文字 `Network.wired ? qsTr("Ethernet (LAN)") : Network.connected ? Network.ssid : qsTr("Not connected")`（`textFormat: Text.PlainText`，過長 elide）；最右 `IconButton`（`icon: "gear"`），點了 `close()` 再發 `openSettings()`。
 2. `SliderItem`：`icon: "sun"`、`title: qsTr("Backlight")`、`from: 5`、`value: Settings.values["system.brightness"]`、`onMoved: (v) => Settings.set("system.brightness", v)`。
-3. 底部一條小把手（寬 32、高 4、`Theme.outline`）。
+3. `SettingItem`：`icon: "moon"`、`title: qsTr("Dark mode")`、`isSwitch: true`、`checked: Theme.dark`、`onToggled: (on) => Settings.set("appearance.mode", on ? "dark" : "light")`。（`SettingItem` 在 `qml/settings/`，同一個 QML 模組，直接用。）
+4. 底部一條小把手（寬 32、高 4、`Theme.outline`）。
 
 - [ ] **Step 6: 接到 `Main.qml`**
 
@@ -318,7 +319,7 @@ Run: 同 Step 2。Expected: `0 failed`。
 
 Run: `scripts/dev.sh -n && scripts/check.sh -l`
 Expected: `ok: N run(s)`。打開 `build/shots/quickpanel-light.png` 和 `quickpanel-dark.png` 看版面。
-再用 `scripts/dev.sh` 開視窗手動檢查：主頁與設定頁都能下拉；面板開著時左右滑不換頁；拖亮度滑桿，「設定 → 系統 → 背光」數值一致；按齒輪進設定。
+再用 `scripts/dev.sh` 開視窗手動檢查：主頁與設定頁都能下拉；面板開著時左右滑不換頁；拖亮度滑桿，「設定 → 系統 → 背光」數值一致；撥深色模式開關，整個畫面立刻換色，「設定 → 外觀」顯示同一個模式；按齒輪進設定。
 
 - [ ] **Step 8: Commit**
 
@@ -326,6 +327,52 @@ Expected: `ok: N run(s)`。打開 `build/shots/quickpanel-light.png` 和 `quickp
 git add qml/components/PullDownSheet.qml qml/components/QuickPanel.qml tests/tst_pulldown.qml CMakeLists.txt qml/Main.qml src/main.cpp scripts/check.sh
 git commit -m "frontend: pull down from the top for network status, backlight and settings"
 ```
+
+---
+
+### Task 5: 快速面板改成 Android 快速設定版面（在 Task 3 之後、Task 4 之前做）
+
+**Files:**
+- Modify: `qml/components/QuickPanel.qml`, `qml/Main.qml`, `qml/components/ScreenStack.qml`
+- Create: `qml/components/QuickTile.qml`, `qml/components/PillSlider.qml`
+- Modify: `CMakeLists.txt`（`QML_FILES` 加兩個新檔）
+
+**Interfaces:**
+- Consumes: `PullDownSheet`（不改）。
+- `QuickTile`：`property string icon`、`property string label`、`property bool active`、`signal clicked()`。64px 圓形，`active` 時底色 `Theme.primary`、圖示 `Theme.inkPrimary`，否則 `Theme.secondaryContainer` / `Theme.inkSecondaryContainer`；下方一行置中文字，過長 elide。
+- `PillSlider`：以 `QtQuick.Controls` 的 `Slider` 為基礎，`property string icon`；高 52px 的膠囊形軌道，已填部分 `Theme.primary`、其餘 `Theme.secondaryContainer`，圖示在軌道內左側且在已填與未填底色上都看得清楚，沒有突出的圓形把手。停用時 `opacity: Theme.stateDisabled`。
+- `QuickPanel` signals：`openHome()`、`openSettings(int section)`（-1 = 不指定分類）、`openPowerMenu()`。發出前都先 `close()`。
+
+版面（由上到下，左右邊距 24）：
+
+```
+時間(大) 日期                       [home] [gear]      IconButton，icon "home" / "gear"
+  (網路)    (深色模式)    (夜間調暗)    (電腦電源)       四個 QuickTile 平均分配
+[ PillSlider 亮度 ............................ ] [方按鈕 52x52]
+[ PillSlider 電腦音量 ......................... ]  (佔位 52 寬，讓兩條對齊)
+                       把手
+```
+
+| 元件 | icon | 文字 | active | 動作 |
+|---|---|---|---|---|
+| 網路 | `Network.wired ? "lan" : "wifi-" + Network.level` | `Network.wired ? qsTr("Ethernet (LAN)") : Network.connected ? Network.ssid : qsTr("Not connected")` | `Network.connected` | `openSettings(0)` |
+| 深色模式 | `"moon"` | `qsTr("Dark mode")` | `Theme.dark` | `Settings.set("appearance.mode", Theme.dark ? "light" : "dark")` |
+| 夜間調暗 | `external/ui-common/scripts/icons.json` 裡挑一個和 moon 不同的（例如 clock） | `qsTr("Night dim")` | `Settings.values["system.nightDim"]` | 反轉 `system.nightDim` |
+| 電腦電源 | `"power"` | `qsTr("PC power")` | false | `openPowerMenu()` |
+| 亮度滑桿 | `"sun"` | — | — | `from: 5`，`Settings.set("system.brightness", v)` |
+| 亮度旁方按鈕 | 同夜間調暗 | — | `system.nightDim` | 反轉 `system.nightDim` |
+| 音量滑桿 | `Pc.muted ? "mute" : "volume"` | — | `enabled: Pc.online` | `Pc.setVolume(v)` |
+
+時間與日期用現有的 `Clock` singleton（看 `qml/Clock.qml` 和 `ClockWeatherCard.qml` 怎麼用），日期要跟著 UI 語言。
+
+`Main.qml`：`onOpenHome` 關掉 App 畫面（`screens.shown = false`）並 `win.goTo(win.pageHome)`；`onOpenSettings: section => screens.open("settings", { section: section })`；`onOpenPowerMenu: quickMenu.open()`。
+
+`ScreenStack.open()`：畫面已經載入時 `onLoaded` 不會再跑，所以 section >= 0 且目前已是 settings 時要直接呼叫 `loader.item.openSection(section)`。
+
+- [ ] **Step 1:** 實作兩個新元件與面板版面。
+- [ ] **Step 2:** `scripts/dev.sh -n && scripts/check.sh -l`，Expected: `ok: N run(s)`；看 `build/shots/quickpanel-light.png`、`quickpanel-dark.png`，沒有重疊或被切掉。
+- [ ] **Step 3:** `QT_QPA_PLATFORM=offscreen /home/minexo79/Qt/6.8.3/gcc_64/bin/qmltestrunner -input tests`，Expected: `0 failed`。
+- [ ] **Step 4:** Commit：`frontend: lay out the quick panel like Android quick settings`
 
 ---
 

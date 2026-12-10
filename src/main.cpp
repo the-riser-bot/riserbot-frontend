@@ -79,7 +79,7 @@ struct DevOptions
                               QStringLiteral("name")};
     QCommandLineOption section{QStringLiteral("section"), QStringLiteral("Open settings category 0-7 on start."),
                                QStringLiteral("n"), QStringLiteral("-1")};
-    QCommandLineOption dialog{QStringLiteral("dialog"), QStringLiteral("Open a sample overlay (1 picker, 2 confirm, 3 quick menu, 4 Wi-Fi password)."),
+    QCommandLineOption dialog{QStringLiteral("dialog"), QStringLiteral("Open a sample overlay (1 picker, 2 confirm, 3 quick menu, 4 Wi-Fi password, 5 quick panel)."),
                               QStringLiteral("n"), QStringLiteral("0")};
     QCommandLineOption screenshot{QStringLiteral("screenshot"), QStringLiteral("Save a PNG and exit."),
                                   QStringLiteral("file")};

@@ -92,6 +92,7 @@ if (( ! quick )); then
       shot "dialog$d-$mode" --page 0 --dialog "$d" --theme "$mode"
       shot "dialog$d-$mode-1280x720" --page 0 --dialog "$d" --theme "$mode" --size 1280x720
     done
+    shot "quickpanel-$mode" --page 0 --dialog 5 --theme "$mode"
     shot "home-$mode-1280x720" --page 0 --theme "$mode" --size 1280x720
   done
 else
