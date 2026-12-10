@@ -7,6 +7,7 @@ import RiserBot
 //   property int topInset            top padding the content should keep (set to Theme.gap)
 //   property string screenTitle      title bar text
 //   property string screenIcon       title bar icon
+//   property Component screenActions buttons at the right end of the title bar
 //   function back(): bool            handle "back" itself (true = consumed, screen stays open)
 //
 // Leave a screen with the back arrow only: no swipe gesture, so touch drags always reach the content's Flickable.
@@ -81,6 +82,7 @@ Item {
             anchors.fill: parent
             title: loader.item && loader.item.screenTitle !== undefined ? loader.item.screenTitle : ""
             icon: loader.item && loader.item.screenIcon !== undefined ? loader.item.screenIcon : ""
+            actions: loader.item && loader.item.screenActions !== undefined ? loader.item.screenActions : null
             onBackRequested: root.back()
 
             Loader {

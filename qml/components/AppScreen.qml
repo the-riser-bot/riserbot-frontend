@@ -2,12 +2,13 @@ import QtQuick
 import RiserBot
 
 // Frame of one App screen (Android-app style): opaque surface, a 52 px title bar with a back
-// arrow, icon and title, and the content area below. Content goes into the default slot.
+// arrow, icon, title and optional actions at the right, and the content area below. Content goes into the default slot.
 Item {
     id: root
 
     property string title: ""
     property string icon: ""
+    property Component actions: null    // buttons at the right end of the title bar
     signal backRequested()
 
     default property alias content: body.data
@@ -46,6 +47,12 @@ Item {
                 color: Theme.inkSurface
                 font.pixelSize: Theme.titleL
             }
+        }
+        Loader {
+            anchors.right: parent.right
+            anchors.rightMargin: Theme.gap
+            anchors.verticalCenter: parent.verticalCenter
+            sourceComponent: root.actions
         }
     }
 

@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import RiserBot
 
 // Debug log: every Qt message of this run (qDebug / qInfo / qWarning, QML console.log), newest at the bottom.
-// Follows the newest line until the user scrolls up; the button clears the list.
+// Follows the newest line until the user scrolls up; the title bar button clears the list.
 Item {
     id: root
 
@@ -11,6 +11,12 @@ Item {
     property int topInset: Theme.gap
     readonly property string screenTitle: qsTr("Debug log")
     readonly property string screenIcon: "note"
+    readonly property Component screenActions: RbButton {
+        height: 32
+        text: qsTr("Clear")
+        kind: "text"
+        onClicked: DebugLog.clear()
+    }
 
     function levelColor(level) {
         switch (level) {
@@ -27,14 +33,6 @@ Item {
         anchors.topMargin: root.topInset
         anchors.bottomMargin: Theme.insetBottom
         title: qsTr("%1 lines").arg(DebugLog.count)
-        headerContent: [
-            RbButton {
-                height: 32
-                text: qsTr("Clear")
-                kind: "text"
-                onClicked: DebugLog.clear()
-            }
-        ]
 
         ListView {
             id: list
