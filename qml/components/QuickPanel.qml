@@ -44,6 +44,7 @@ PullDownSheet {
         // socket connection status to riserbotd, with traffic counters
         RowLayout {
             Layout.fillWidth: true
+            Layout.preferredHeight: 40
             spacing: 10
 
             Rectangle {
@@ -79,23 +80,47 @@ PullDownSheet {
                 font.pixelSize: Theme.bodyM
                 elide: Text.ElideRight
             }
-            Text {
+            // IP, date and time, and the gear: outlined, all the same height
+            component Chip: Rectangle {
+                property alias text: label.text
+
+                Layout.alignment: Qt.AlignVCenter
+                implicitWidth: label.implicitWidth + 24
+                implicitHeight: 32
+                radius: height / 2
+                color: "transparent"
+                border.color: Theme.outlineVariant
+
+                Text {
+                    id: label
+                    anchors.centerIn: parent
+                    anchors.verticalCenterOffset: -1   // CJK glyphs sit low in the line box
+                    color: Theme.inkSurfaceVariant
+                    font.pixelSize: Theme.bodyM
+                }
+            }
+            Chip {
                 visible: Network.ip !== ""
                 text: "IP " + Network.ip
-                color: Theme.inkSurfaceVariant
-                font.pixelSize: Theme.bodyM
             }
-            // date and time, small, beside the gear
-            Text {
+            Chip {
                 text: { LocaleManager.locale; return LocaleManager.dateText(Clock.now) + "  " + LocaleManager.timeText(Clock.now) }
-                color: Theme.inkSurfaceVariant
-                font.pixelSize: Theme.bodyM
             }
             IconButton {
+                Layout.alignment: Qt.AlignVCenter
+                implicitWidth: 32
+                implicitHeight: 32
                 icon: "gear"
                 onClicked: {
                     root.close()
                     root.openSettings(-1)
+                }
+
+                Rectangle {
+                    anchors.fill: parent
+                    radius: height / 2
+                    color: "transparent"
+                    border.color: Theme.outlineVariant
                 }
             }
         }
