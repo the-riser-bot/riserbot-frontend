@@ -8,7 +8,7 @@
 // pomodoro.state, weather.current, weather.forecast, weather.updated, calendar.events,
 // launcher.catalog, module.attached.
 //
-// Every line is a valid ("OK") message of shared/contracts/*.schema.json.
+// Every line is a valid ("OK") message of external/contracts/*.schema.json.
 inline QList<QByteArray> fakeSnapshotLines()
 {
     return {

@@ -6,7 +6,7 @@
 #include <QTimer>
 #include <QVariantMap>
 
-// UI side of the riserbotd link (plan.md §3.2/§3.3, shared/contracts/ipc.schema.json):
+// UI side of the riserbotd link (plan.md §3.2/§3.3, external/contracts/ipc.schema.json):
 // QLocalSocket + NDJSON. Sends `hello`, takes the snapshot and the pushed changes and feeds
 // them to the ViewModels through the same setters MockBackend uses; ViewModel
 // `commandRequested(type, args)` signals are sent as commands. Reconnects with back-off.

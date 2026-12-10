@@ -5,6 +5,12 @@ add_compile_definitions(RISERBOT_VERSION="${PROJECT_VERSION}")
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+# Palette, icon table, shared fonts and Singleton.h come from the riserbot-ui-common submodule
+set(RB_UI_COMMON external/ui-common)
+if(NOT EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/${RB_UI_COMMON}/src/Singleton.h)
+    message(FATAL_ERROR "${RB_UI_COMMON} is missing. Run: git submodule update --init")
+endif()
+
 find_package(Qt6 6.5 REQUIRED COMPONENTS Quick QuickControls2 Network LinguistTools)
 qt_standard_project_setup(REQUIRES 6.5)
 
@@ -13,15 +19,23 @@ qt_add_executable(riserbot-frontend src/main.cpp)
 # Licence texts are embedded (Settings > Licences reads them from the module); aliases drop the folder
 set(RB_LICENSE_FILES
     licenses/GPL-2.0.txt licenses/GPL-3.0.txt licenses/LGPL-3.0.txt)
-foreach(f Aldrich Bungee GoogleSansFlex NotoSansCJK PressStart2P)
+foreach(f Aldrich Bungee NotoSansCJK PressStart2P)
     list(APPEND RB_LICENSE_FILES fonts/licenses/${f}_OFL.txt)
 endforeach()
 list(APPEND RB_LICENSE_FILES fonts/licenses/TRSMillion_CC0.txt)
-list(APPEND RB_LICENSE_FILES fonts/licenses/MaterialSymbols_Apache2_LICENSE.txt)
+list(APPEND RB_LICENSE_FILES
+    ${RB_UI_COMMON}/fonts/licenses/GoogleSansFlex_OFL.txt
+    ${RB_UI_COMMON}/fonts/licenses/MaterialSymbols_Apache2_LICENSE.txt)
 foreach(f ${RB_LICENSE_FILES})
     get_filename_component(n ${f} NAME)
     set_source_files_properties(${f} PROPERTIES QT_RESOURCE_ALIAS licenses/${n})
 endforeach()
+
+# Shared JS keeps its old place inside the QML module, so `import "Palette.js"` still resolves
+set_source_files_properties(${RB_UI_COMMON}/qml/Palette.js
+    PROPERTIES QT_RESOURCE_ALIAS qml/theme/Palette.js)
+set_source_files_properties(${RB_UI_COMMON}/qml/IconGlyphs.js
+    PROPERTIES QT_RESOURCE_ALIAS qml/components/IconGlyphs.js)
 
 # QML singletons must be flagged before qt_add_qml_module
 set_source_files_properties(
@@ -37,7 +51,7 @@ qt_add_qml_module(riserbot-frontend
         qml/Main.qml
         qml/Clock.qml
         qml/theme/Theme.qml
-        qml/theme/Palette.js
+        ${RB_UI_COMMON}/qml/Palette.js
         qml/ClockMath.js
         qml/KeyboardLayout.js
         # building blocks
@@ -49,7 +63,7 @@ qt_add_qml_module(riserbot-frontend
         qml/components/PcControlCard.qml
         qml/components/AppScreen.qml
         qml/components/ScreenStack.qml
-        qml/components/IconGlyphs.js
+        ${RB_UI_COMMON}/qml/IconGlyphs.js
         qml/components/Card.qml
         qml/components/Surface.qml
         qml/components/RbButton.qml
@@ -107,9 +121,9 @@ qt_add_qml_module(riserbot-frontend
         qml/settings/LicenseText.qml
         qml/settings/LicenseData.js
     RESOURCES ${RB_LICENSE_FILES}
-        images/riserbot-logo.svg        # copy of 00_Image/logo (deploy.sh only uploads this folder)
+        images/riserbot-logo.svg        # copy of 00_Image/logo in the riserbot docs repo
     SOURCES
-        src/Singleton.h
+        ${RB_UI_COMMON}/src/Singleton.h
         src/PomodoroViewModel.h
         src/WeatherViewModel.h
         src/PcViewModel.h
@@ -137,12 +151,15 @@ qt_add_translations(riserbot-frontend
     RESOURCE_PREFIX /i18n
 )
 
-# Fonts (OFL / freebie licences in fonts/licenses) are loaded from <exe dir>/fonts
+# Fonts (OFL / freebie licences in fonts/licenses) are loaded from <exe dir>/fonts;
+# this repo's clock fonts and the shared UI / icon fonts are merged there
 add_custom_command(TARGET riserbot-frontend POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
-            ${CMAKE_CURRENT_SOURCE_DIR}/fonts $<TARGET_FILE_DIR:riserbot-frontend>/fonts)
+            ${CMAKE_CURRENT_SOURCE_DIR}/fonts $<TARGET_FILE_DIR:riserbot-frontend>/fonts
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+            ${CMAKE_CURRENT_SOURCE_DIR}/${RB_UI_COMMON}/fonts $<TARGET_FILE_DIR:riserbot-frontend>/fonts)
 
-target_include_directories(riserbot-frontend PRIVATE src)
+target_include_directories(riserbot-frontend PRIVATE src ${RB_UI_COMMON}/src)
 target_link_libraries(riserbot-frontend PRIVATE Qt6::Quick Qt6::QuickControls2 Qt6::Network)
 
 # Unit tests (ctest): RiserbotClient against a QLocalServer
@@ -164,7 +181,7 @@ if(RISERBOT_BUILD_TESTS)
         src/LauncherViewModel.h
         src/WeatherViewModel.h
     )
-    target_include_directories(tst_riserbotclient PRIVATE src)
+    target_include_directories(tst_riserbotclient PRIVATE src ${RB_UI_COMMON}/src)
     target_link_libraries(tst_riserbotclient PRIVATE Qt6::Test Qt6::Qml Qt6::Network Qt6::Gui)
     add_test(NAME tst_riserbotclient COMMAND tst_riserbotclient)
 

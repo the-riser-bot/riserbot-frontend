@@ -2,8 +2,8 @@ import QtQuick
 import RiserBot
 import "IconGlyphs.js" as G
 
-// Material Symbols Rounded glyph (static subset, see scripts/gen_icons.py), tinted with `color`.
-// `name` is the app's own icon name (scripts/icons.json); "wifi-0" .. "wifi-3" are the Wi-Fi
+// Material Symbols Rounded glyph (static subset, see external/ui-common/scripts/gen_icons.py), tinted with `color`.
+// `name` is the app's own icon name (external/ui-common/scripts/icons.json); "wifi-0" .. "wifi-3" are the Wi-Fi
 // signal levels (0 = off).
 Item {
     id: root

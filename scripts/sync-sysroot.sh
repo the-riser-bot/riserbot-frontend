@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 從 Pi 把 Qt 與系統的標頭、函式庫複製到 PC，供 deploy.sh --cross 交叉編譯使用。
 # Usage: scripts/sync-sysroot.sh        PI_HOST (default riserbot.local)  PI_USER (default pi)  RB_SYSROOT (default ~/sysroot-pi)
-# 前置：Pi 已跑過 device/scripts/setup-pi.sh（Qt dev 套件）；PC 已裝 clang、lld。
+# 前置：Pi 已跑過 riserbot-backend 的 scripts/setup-pi.sh（Qt dev 套件）；PC 已裝 clang、lld。
 # Pi 的 Qt 或 dev 套件更新後要重跑一次。
 # 流程（任一步失敗就停止）：
 #   ┌───────────────────────┐  連不上   ┌──────────────┐

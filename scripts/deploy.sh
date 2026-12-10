@@ -7,7 +7,7 @@
 #   PI_HOST (default riserbot.local)  PI_USER (default pi)  PI_DIR (default riserbot-frontend，位於 ~ 下)
 #   RB_SYSROOT (default ~/sysroot-pi)  RB_HOST_QT（--cross 用的 PC 端 Qt，default ~/Qt/6.8.3/gcc_64，版本最好與 Pi 的 6.8.2 相同）
 #   BUILD_TYPE (default Debug)  UI_BACKEND (default socket=/tmp/frontend.sock)  UI_ENV（額外環境變數，例如 QT_QPA_EGLFS_DEBUG=1）
-# 前置：先跑一次 device/scripts/setup-pi.sh。
+# 前置：先跑一次 riserbot-backend 的 scripts/setup-pi.sh；本 repo 的 submodule 要先抓好（git submodule update --init）。
 # 流程（任一步失敗就停止；執行時每步會印 ==> [n/5]）：
 #   ┌───────────────────────┐
 #   │ 1/5 建立 Pi 上的目錄      │
@@ -81,10 +81,11 @@ if [ $cross = 1 ]; then
   file "$cross_out/riserbot-frontend"
   # 字型（含圖示用的 Material Symbols）執行時從 <執行檔目錄>/fonts 載入，交叉編譯的 build 目錄不在 Pi 上，要一併傳
   rsync -av "$cross_out/riserbot-frontend" "$target:$dir/build/"
-  rsync -av --delete "$src/fonts/" "$target:$dir/build/fonts/"
+  rsync -av --delete "$src/fonts/" "$src/external/ui-common/fonts/" "$target:$dir/build/fonts/"
 elif [ $build = 1 ]; then
   step 2 "Syncing sources to the Pi"
-  rsync -a --delete --exclude build/ --exclude '*.user' "$src/" "$target:$dir/"
+  # external/ 是 submodule，要一起傳；git 資料與 .claude 在 Pi 上用不到
+  rsync -a --delete --exclude build/ --exclude '*.user' --exclude .git --exclude .claude "$src/" "$target:$dir/"
   step 3 "Building on the Pi"
   ssh -t "$target" "cd ~/$dir && cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=$type -DCMAKE_CXX_FLAGS=-g && cmake --build build --target riserbot-frontend"
   step 4 "Nothing to copy (built on the Pi)"
@@ -101,6 +102,6 @@ elif [ $debug = 1 ]; then
   if [ $cross = 1 ]; then cp "$cross_out/riserbot-frontend" "$src/build/pi/"
   else rsync -av "$target:$dir/build/riserbot-frontend" "$src/build/pi/"; fi
   echo "gdbserver on $PI_HOST:$port - press F5 in VS Code (Pi: riserbot-frontend). Ctrl+C to stop."
-  ssh -t "$target" "command -v gdbserver >/dev/null || { echo 'Pi: run device/scripts/setup-pi.sh' >&2; exit 1; }; cd ~/$dir && $env gdbserver :$port $exe $args"
+  ssh -t "$target" "command -v gdbserver >/dev/null || { echo 'Pi: run scripts/setup-pi.sh from riserbot-backend' >&2; exit 1; }; cd ~/$dir && $env gdbserver :$port $exe $args"
 fi
 if [ $run = 0 ] && [ $debug = 0 ]; then step 5 "Done (deployed only; add --run or --debug to start)"; fi

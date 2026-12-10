@@ -1,7 +1,8 @@
 // Third-party software (GPL family) and bundled resources (fonts, icons) shown in Settings > Licences.
 // `files` are the full licence texts, relative to the module root (see RESOURCES in CMakeLists.txt).
 // To add an entry: append it here and ship its licence text under licenses/ (software) or
-// fonts/licenses/ (fonts), then list that file in CMakeLists.txt.
+// fonts/licenses/ (fonts), then list that file in CMakeLists.txt. The licences of the two fonts shared
+// with the desktop app are in external/ui-common/fonts/licenses/.
 .pragma library
 
 var software = [
