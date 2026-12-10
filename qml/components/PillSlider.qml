@@ -3,7 +3,7 @@ import QtQuick.Controls
 import QtQuick.Controls.Material
 import RiserBot
 
-// Pill-shaped slider for the quick panel: a 52 px capsule track, filled from the left in primary.
+// Pill-shaped slider: a capsule track (trackHeight, 52 px by default), filled from the left in primary.
 // The icon sits inside the left end; the part of it under the fill is drawn in the fill's ink colour,
 // so it stays visible on both the filled and the empty track. No round handle.
 //
@@ -15,12 +15,13 @@ Slider {
     id: control
 
     property string icon: ""
+    property int trackHeight: 52
 
     from: 0
     to: 100
     stepSize: 1
     implicitWidth: 200
-    implicitHeight: 52
+    implicitHeight: trackHeight
     opacity: enabled ? 1 : Theme.stateDisabled
     Material.elevation: 0
 
@@ -28,7 +29,7 @@ Slider {
         x: control.leftPadding
         y: control.topPadding + control.availableHeight / 2 - height / 2
         width: control.availableWidth
-        height: 52
+        height: control.trackHeight
         radius: height / 2
         color: Theme.secondaryContainer
 

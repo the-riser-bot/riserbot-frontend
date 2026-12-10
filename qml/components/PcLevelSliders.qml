@@ -2,60 +2,89 @@ import QtQuick
 import QtQuick.Layouts
 import RiserBot
 
-// The PC's three levels (speaker, microphone, screen brightness), shared by the PC page and the
-// home card. Tap the microphone icon to mute it; moving a slider sends the new level.
+// The PC's three levels (speaker, microphone, screen brightness) on the PC page, drawn with the
+// quick panel's PillSlider. The microphone row has a square button on its right that mutes the mic;
+// the other two rows get an empty spacer of the same width so the three sliders line up.
+// Moving a slider sends the new level.
+//
+//   [ (vol)  speaker ............................ ]  [ spacer ]
+//   [ (mic)  microphone ......................... ]  [ mute ]
+//   [ (sun)  brightness ......................... ]  [ spacer ]
 ColumnLayout {
     id: root
 
-    spacing: 0
+    readonly property int trackHeight: 40
+
+    spacing: 6
     enabled: Pc.online
 
-    component LevelRow: RowLayout {
-        id: line
-
-        property string icon: ""
-        property int value: 0
-        property bool tappable: false        // the icon is a button
-        signal moved(int value)
-        signal iconTapped()
-
+    // speaker volume
+    RowLayout {
         Layout.fillWidth: true
+        spacing: 12
 
-        IconButton {
-            icon: line.icon
-            color: Theme.primary
-            enabled: line.tappable
-            onClicked: line.iconTapped()
-        }
-        RbSlider {
+        PillSlider {
+            id: speaker
             Layout.fillWidth: true
-            value: line.value
-            onMoved: line.moved(Math.round(value))
+            trackHeight: root.trackHeight
+            icon: Pc.muted ? "mute" : "volume"
+            value: Pc.volume
+            onMoved: Pc.setVolume(Math.round(speaker.value))
         }
-        Text {
-            Layout.preferredWidth: 34
-            text: line.value
-            color: Theme.inkSurface
-            font.pixelSize: Theme.bodyM
-            horizontalAlignment: Text.AlignRight
+        Item {   // same width as the mute button below
+            implicitWidth: root.trackHeight
+            implicitHeight: root.trackHeight
         }
     }
 
-    LevelRow {
-        icon: Pc.muted ? "mute" : "volume"
-        value: Pc.volume
-        onMoved: (v) => Pc.setVolume(v)
+    // microphone level, with the mute toggle
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: 12
+
+        PillSlider {
+            id: mic
+            Layout.fillWidth: true
+            trackHeight: root.trackHeight
+            icon: Pc.micMuted ? "mic-off" : "mic"
+            value: Pc.mic
+            onMoved: Pc.setMic(Math.round(mic.value))
+        }
+        // mute toggle, same look as the night-dim button in the quick panel
+        Rectangle {
+            implicitWidth: root.trackHeight
+            implicitHeight: root.trackHeight
+            radius: Theme.shapeLg
+            color: Pc.micMuted ? Theme.primary : Theme.secondaryContainer
+            Icon {
+                anchors.centerIn: parent
+                name: Pc.micMuted ? "mic-off" : "mic"
+                size: 24
+                color: Pc.micMuted ? Theme.inkPrimary : Theme.inkSecondaryContainer
+            }
+            MouseArea {
+                anchors.fill: parent
+                onClicked: Pc.toggleMicMute()
+            }
+        }
     }
-    LevelRow {
-        icon: Pc.micMuted ? "mic-off" : "mic"
-        value: Pc.mic
-        tappable: true
-        onMoved: (v) => Pc.setMic(v)
-        onIconTapped: Pc.toggleMicMute()
-    }
-    LevelRow {
-        icon: "sun"
-        value: Pc.brightness
-        onMoved: (v) => Pc.setBrightness(v)
+
+    // screen brightness
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: 12
+
+        PillSlider {
+            id: brightness
+            Layout.fillWidth: true
+            trackHeight: root.trackHeight
+            icon: "sun"
+            value: Pc.brightness
+            onMoved: Pc.setBrightness(Math.round(brightness.value))
+        }
+        Item {   // same width as the mute button above
+            implicitWidth: root.trackHeight
+            implicitHeight: root.trackHeight
+        }
     }
 }
