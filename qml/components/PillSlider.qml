@@ -19,6 +19,7 @@ Slider {
     property int trackHeight: 52
     property bool iconClickable: false
     signal iconClicked()
+    readonly property real iconX: Math.max(14, (trackHeight - 24) / 2)   // centred in the round end when tall
 
     from: 0
     to: 100
@@ -37,7 +38,7 @@ Slider {
         color: Theme.secondaryContainer
 
         Icon {
-            x: 14
+            x: control.iconX
             anchors.verticalCenter: parent.verticalCenter
             name: control.icon
             size: 24
@@ -58,7 +59,7 @@ Slider {
                 color: Theme.primary
             }
             Icon {
-                x: 14
+                x: control.iconX
                 anchors.verticalCenter: parent.verticalCenter
                 name: control.icon
                 size: 24
@@ -74,7 +75,7 @@ Slider {
 
     MouseArea {
         visible: control.iconClickable
-        width: control.leftPadding + 52        // the icon plus a finger's worth around it
+        width: control.leftPadding + Math.max(52, control.iconX + 38)   // the icon plus a finger's worth around it
         height: control.height
         onClicked: control.iconClicked()
     }

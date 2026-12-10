@@ -73,7 +73,8 @@ Token 輸入：
 - 頂端一行是 riserbotd 連線狀態：圓點加狀態文字（`Settings.backendState`：`online` 已連線、`offline` 離線、`mock` 模擬；顏色分別是主色、錯誤色、外框色），接著是傳送與接收的訊息數（`Settings.ipcSent`、`Settings.ipcReceived`，只計 JSON 物件），最後是最後接收時間（`Settings.ipcLastReceived`，HH:mm:ss，從沒收過顯示「—」）。計數只在前端的記憶體裡，重開就歸零，不寫進 `QSettings`。
 - 左卡：六個圓鈕。第一列：網路（顯示名稱與訊號，點了進網路設定）、深色模式（`appearance.mode` = `light` / `dark`，原本是「自動」時撥動後改為固定值）、夜間調暗（`system.nightDim`）。第二列：電腦電源（開現有的電源選單）、首頁（關面板後回主頁）。設定按鈕在面板右上角。滑桿樣式與 PC 頁相同（高 40）。
 - 面板高度為畫面的 3/4。
-- 右卡：三條滑桿，順序同 PC 頁：電腦音量、電腦麥克風（點圖示靜音）、Pi 亮度（`system.brightness`，下限 5）。電腦離線時前兩條停用。
+- Pi 亮度（`system.brightness`，下限 5）：獨立一條滑桿，在兩張卡片上方。
+- 右卡：電腦音量、電腦麥克風（點圖示靜音）兩條滑桿，平分並填滿卡片高度；電腦離線時停用。
 - 左卡另有「靜音」圓鈕，切換電腦喇叭靜音（內建 `mute` 巨集），電腦離線時停用。
 - 兩張卡並排、等高，底色用 `Theme.surface`，圓角 `Theme.shapeLg`；面板底色是 `Theme.surfaceContainerHigh`。圓鈕的圓形維持 64 px，若版面不夠可以縮小。
 - 面板不再顯示時間與日期（時間仍在主頁上）。

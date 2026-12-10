@@ -5,9 +5,9 @@ import RiserBot
 // Quick panel: pulled down from the top edge, laid out like Android quick settings.
 //
 //   socket status: [dot] state   Sent N   Received N   Last received HH:mm:ss      [gear]
+//   [ Pi backlight ................................................. ]
 //   [ 3 x 2 round tiles (QuickTile) ]  [ PC volume .................. ]
 //                                      [ PC microphone .............. ]
-//                                      [ Pi backlight ............... ]
 //                 grip
 // The panel is three quarters of the screen tall; the two cards take the space between status and grip.
 //
@@ -38,7 +38,7 @@ PullDownSheet {
         y: 24
         width: root.width - 48
         height: Math.round(root.height * 3 / 4) - y
-        spacing: 16
+        spacing: 12
 
         // socket connection status to riserbotd, with traffic counters
         RowLayout {
@@ -87,6 +87,19 @@ PullDownSheet {
             }
         }
 
+        // the Pi's own screen, on its own above the cards
+        PillSlider {
+            id: brightness
+            Layout.fillWidth: true
+            leftPadding: 0                // edges line up with the cards below
+            rightPadding: 0
+            trackHeight: 40
+            icon: "sun"
+            from: 5
+            value: Settings.values["system.brightness"]
+            onMoved: Settings.set("system.brightness", Math.round(brightness.value))
+        }
+
         // two cards side by side, same height
         RowLayout {
             Layout.fillWidth: true
@@ -109,7 +122,7 @@ PullDownSheet {
                     width: parent.width - 24
                     columns: 3
                     uniformCellWidths: true
-                    rowSpacing: 24
+                    rowSpacing: 4
                     columnSpacing: 0
 
                     // row 1
@@ -171,7 +184,7 @@ PullDownSheet {
                 }
             }
 
-            // right card: PC volume, PC microphone and the Pi's backlight
+            // right card: PC volume and microphone, sharing the card's height
             Rectangle {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
@@ -179,16 +192,17 @@ PullDownSheet {
                 color: Theme.surface
 
                 ColumnLayout {
-                    anchors.verticalCenter: parent.verticalCenter
-                    x: 12
-                    width: parent.width - 24
-                    spacing: 16
+                    anchors.fill: parent
+                    anchors.margins: 12
+                    spacing: 12
 
-                    // same order as the PC page; the first two are disabled while the PC is unreachable
+                    // both disabled while the PC is unreachable
                     PillSlider {
                         id: volume
                         Layout.fillWidth: true
-                        trackHeight: 40
+                        Layout.fillHeight: true
+                        Layout.preferredHeight: 1
+                        trackHeight: height
                         icon: Pc.muted ? "mute" : "volume"
                         enabled: Pc.online
                         value: Pc.volume
@@ -197,23 +211,15 @@ PullDownSheet {
                     PillSlider {
                         id: mic
                         Layout.fillWidth: true
-                        trackHeight: 40
+                        Layout.fillHeight: true
+                        Layout.preferredHeight: 1
+                        trackHeight: height
                         icon: Pc.micMuted ? "mic-off" : "mic"
                         iconClickable: true
                         enabled: Pc.online
                         value: Pc.mic
                         onMoved: Pc.setMic(Math.round(mic.value))
                         onIconClicked: Pc.toggleMicMute()
-                    }
-                    // the Pi's own screen
-                    PillSlider {
-                        id: brightness
-                        Layout.fillWidth: true
-                        trackHeight: 40
-                        icon: "sun"
-                        from: 5
-                        value: Settings.values["system.brightness"]
-                        onMoved: Settings.set("system.brightness", Math.round(brightness.value))
                     }
                 }
             }
