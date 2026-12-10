@@ -40,8 +40,8 @@ ask() { # ask <var> <prompt> <default>
   fi
   printf -v "$1" '%s' "$v"
 }
-ask PI_HOST "Pi host/IP" riserbot.local; ask PI_USER "Pi user" pi; ask PI_DIR "Pi dir (under ~)" riserbot-frontend
-target="$PI_USER@$PI_HOST"; dir="$PI_DIR"
+ask PI_HOST "Pi host/IP" riserbot.local; ask PI_USER "Pi user" pi
+target="$PI_USER@$PI_HOST"; dir="${PI_DIR:-riserbot-frontend}"
 type="${BUILD_TYPE:-Debug}"; port="${GDB_PORT:-2345}"
 build=1; cross=0; run=0; debug=0; app_args=()
 while [ $# -gt 0 ]; do
