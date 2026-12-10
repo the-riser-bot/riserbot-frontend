@@ -601,37 +601,37 @@
         <translation>最後收到 %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/QuickPanel.qml" line="156"/>
+        <location filename="../qml/components/QuickPanel.qml" line="162"/>
         <source>Ethernet (LAN)</source>
         <translation>有線網路 (LAN)</translation>
     </message>
     <message>
-        <location filename="../qml/components/QuickPanel.qml" line="157"/>
+        <location filename="../qml/components/QuickPanel.qml" line="163"/>
         <source>Not connected</source>
         <translation>未連線</translation>
     </message>
     <message>
-        <location filename="../qml/components/QuickPanel.qml" line="166"/>
+        <location filename="../qml/components/QuickPanel.qml" line="172"/>
         <source>Dark mode</source>
         <translation>暗色模式</translation>
     </message>
     <message>
-        <location filename="../qml/components/QuickPanel.qml" line="172"/>
+        <location filename="../qml/components/QuickPanel.qml" line="178"/>
         <source>Night dim</source>
         <translation>夜間調暗</translation>
     </message>
     <message>
-        <location filename="../qml/components/QuickPanel.qml" line="180"/>
+        <location filename="../qml/components/QuickPanel.qml" line="186"/>
         <source>PC power</source>
         <translation>電腦電源</translation>
     </message>
     <message>
-        <location filename="../qml/components/QuickPanel.qml" line="188"/>
+        <location filename="../qml/components/QuickPanel.qml" line="194"/>
         <source>Home</source>
         <translation>主畫面</translation>
     </message>
     <message>
-        <location filename="../qml/components/QuickPanel.qml" line="198"/>
+        <location filename="../qml/components/QuickPanel.qml" line="204"/>
         <source>Mute</source>
         <translation>靜音</translation>
     </message>
@@ -970,7 +970,7 @@
     </message>
     <message>
         <location filename="../qml/settings/SettingsNetwork.qml" line="58"/>
-        <location filename="../qml/settings/SettingsNetwork.qml" line="145"/>
+        <location filename="../qml/settings/SettingsNetwork.qml" line="152"/>
         <source>Forget</source>
         <translation>忘記</translation>
     </message>
@@ -990,12 +990,17 @@
         <translation>未連線</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsNetwork.qml" line="96"/>
+        <location filename="../qml/settings/SettingsNetwork.qml" line="94"/>
+        <source>IP address</source>
+        <translation>IP 位址</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsNetwork.qml" line="103"/>
         <source>Available networks</source>
         <translation>可用網路</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsNetwork.qml" line="105"/>
+        <location filename="../qml/settings/SettingsNetwork.qml" line="112"/>
         <source>Scanning…</source>
         <translation>掃描中…</translation>
     </message>
@@ -1216,7 +1221,7 @@
         <translation>顯示</translation>
     </message>
     <message>
-        <location filename="../qml/components/QuickPanel.qml" line="105"/>
+        <location filename="../qml/components/QuickPanel.qml" line="111"/>
         <location filename="../qml/settings/SettingsSystem.qml" line="29"/>
         <source>Backlight</source>
         <translation>背光亮度</translation>

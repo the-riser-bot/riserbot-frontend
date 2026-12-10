@@ -4,7 +4,7 @@ import RiserBot
 
 // Quick panel: pulled down from the top edge, laid out like Android quick settings.
 //
-//   socket status: [dot] state   Sent N   Received N   Last received HH:mm:ss    date time [gear]
+//   socket status: [dot] state   Sent N   Received N   Last received HH:mm:ss   IP   date time [gear]
 //   [ Pi backlight ................................................. ]
 //   [ 3 x 2 launcher tiles .......  ]  [ PC volume .................. ]
 //                                      [ PC microphone .............. ]
@@ -78,6 +78,12 @@ PullDownSheet {
                 color: Theme.inkSurfaceVariant
                 font.pixelSize: Theme.bodyM
                 elide: Text.ElideRight
+            }
+            Text {
+                visible: Network.ip !== ""
+                text: "IP " + Network.ip
+                color: Theme.inkSurfaceVariant
+                font.pixelSize: Theme.bodyM
             }
             // date and time, small, beside the gear
             Text {

@@ -88,6 +88,13 @@ SettingsDetail {
                  : Network.connected ? Network.ssid + " · " + Network.signal + "%" : qsTr("Not connected")
         info: true
     }
+    SettingItem {
+        width: parent.width
+        icon: "globe"
+        title: qsTr("IP address")
+        valueText: Network.ip || "—"
+        info: true
+    }
 
     Item {
         width: parent.width

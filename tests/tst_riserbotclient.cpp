@@ -508,6 +508,23 @@ private slots:
         QCOMPARE(s->values().value("agent.tokenSet").toBool(), false);
     }
 
+    void picksTheAddressOfTheActiveLink()
+    {
+        using Link = NetworkViewModel::Link;
+        const QList<Link> both{{false, QStringLiteral("10.0.0.5")}, {true, QStringLiteral("192.168.1.7")}};
+        QCOMPARE(NetworkViewModel::pickAddress(both, false), QStringLiteral("192.168.1.7"));   // Wi-Fi in use
+        QCOMPARE(NetworkViewModel::pickAddress(both, true), QStringLiteral("10.0.0.5"));       // cable in use
+        // no interface of the expected kind (e.g. type unknown): show what there is
+        QCOMPARE(NetworkViewModel::pickAddress({{false, QStringLiteral("10.0.0.5")}}, false), QStringLiteral("10.0.0.5"));
+        QCOMPARE(NetworkViewModel::pickAddress({}, false), QString());
+    }
+
+    void hasNoAddressWhileDisconnected()
+    {
+        NetworkViewModel::instance()->setStatus(false, false, QString(), 0);
+        QCOMPARE(NetworkViewModel::instance()->ip(), QString());
+    }
+
     void listsUpcomingEvents()
     {
         auto *cal = CalendarViewModel::instance();

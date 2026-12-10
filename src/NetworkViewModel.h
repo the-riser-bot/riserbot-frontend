@@ -3,8 +3,10 @@
 #ifndef RISERBOT_FRONTEND_NETWORKVIEWMODEL_H_
 #define RISERBOT_FRONTEND_NETWORKVIEWMODEL_H_
 
+#include <QList>
 #include <QObject>
 #include <QString>
+#include <QTimer>
 #include <QVariantList>
 #include <QVariantMap>
 #include <QtQml/qqmlregistration.h>
@@ -21,6 +23,7 @@ class NetworkViewModel : public QObject
     Q_PROPERTY(QString ssid READ ssid NOTIFY changed FINAL)
     Q_PROPERTY(int signal READ signal NOTIFY changed FINAL)   // 0-100 %
     Q_PROPERTY(int level READ level NOTIFY changed FINAL)     // 0 = off, 1-3 bars
+    Q_PROPERTY(QString ip READ ip NOTIFY changed FINAL)       // 本機 IPv4；沒連線時是空字串
     // 掃描清單；每列的鍵同 ipc.schema.json 的 network.list（ssid、signal、security、saved、active）
     Q_PROPERTY(QVariantList networks READ networks NOTIFY changed FINAL)
     Q_PROPERTY(bool scanning READ scanning NOTIFY changed FINAL)
@@ -38,6 +41,15 @@ public:
     QString ssid() const;
     int signal() const;
     int level() const;
+    QString ip() const;
+
+    // 一張可用網卡的 IPv4 位址。
+    struct Link {
+        bool wifi;
+        QString ip;
+    };
+    // 挑出目前在用的那種網卡（wired = 走網路線）；沒有同類的就用第一個。
+    static QString pickAddress(const QList<Link> &links, bool wired);
     QVariantList networks() const;
     bool scanning() const;
     bool busy() const;
@@ -70,11 +82,15 @@ signals:
 private:
     // 開始一個指令：忙碌中回傳 false，否則清掉上一次的錯誤。
     bool begin();
+    // 重新讀本機網卡的位址（後端的 network.status 不帶 IP，而 UI 和網卡在同一台機器上）。
+    void refreshIp();
 
     bool m_connected = false;
     bool m_wired = false;
     QString m_ssid;
     int m_signal = 0;
+    QString m_ip;
+    QTimer m_ipTimer;   // DHCP 可能比狀態通知晚拿到位址
     QVariantList m_networks;
     bool m_scanning = false;
     bool m_busy = false;
