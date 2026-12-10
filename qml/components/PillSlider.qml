@@ -6,6 +6,7 @@ import RiserBot
 // Pill-shaped slider: a capsule track (trackHeight, 52 px by default), filled from the left in primary.
 // The icon sits inside the left end; the part of it under the fill is drawn in the fill's ink colour,
 // so it stays visible on both the filled and the empty track. No round handle.
+// With iconClickable the left end is a button (iconClicked) and does not move the value.
 //
 //   drag or tap on the track
 //    |
@@ -16,6 +17,8 @@ Slider {
 
     property string icon: ""
     property int trackHeight: 52
+    property bool iconClickable: false
+    signal iconClicked()
 
     from: 0
     to: 100
@@ -67,5 +70,12 @@ Slider {
     handle: Item {
         width: 0
         height: 0
+    }
+
+    MouseArea {
+        visible: control.iconClickable
+        width: control.leftPadding + 52        // the icon plus a finger's worth around it
+        height: control.height
+        onClicked: control.iconClicked()
     }
 }
