@@ -29,7 +29,12 @@ SettingsDetail {
     SettingItem { width: parent.width; icon: "chip"; title: qsTr("Version"); valueText: root.a.version; info: true }
     SettingItem { width: parent.width; icon: "clock"; title: qsTr("Build date"); valueText: root.a.build; info: true }
     SettingItem { width: parent.width; icon: "apps"; title: "Qt"; valueText: root.a.qt; info: true }
-    SettingItem { width: parent.width; icon: "server"; title: qsTr("Backend"); valueText: root.a.backend; info: true }
+    SettingItem {
+        width: parent.width; icon: "server"; title: qsTr("Backend"); info: true
+        valueText: Settings.backendState === "online"  ? qsTr("Connected")
+                : Settings.backendState === "offline" ? qsTr("Offline")
+                : qsTr("Mock")
+    }
 
     SettingHeader { width: parent.width; text: qsTr("Device") }
     SettingItem { width: parent.width; icon: "monitor"; title: qsTr("Model"); valueText: root.a.device; info: true }

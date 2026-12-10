@@ -68,8 +68,7 @@ QVariantMap SettingsViewModel::about() const
         {"host", QSysInfo::machineHostName()},
         {"os", QSysInfo::prettyProductName()},
         {"qt", QString::fromLatin1(qVersion())},
-        {"build", QString::fromLatin1(__DATE__)},
-        {"backend", "Mock"},
+        {"build", QString::fromLatin1(__DATE__)}
     };
 }
 

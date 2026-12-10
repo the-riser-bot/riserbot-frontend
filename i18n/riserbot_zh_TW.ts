@@ -127,12 +127,12 @@
         <translation>除錯記錄</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DebugLogPage.qml" line="29"/>
+        <location filename="../qml/pages/DebugLogPage.qml" line="35"/>
         <source>%1 lines</source>
         <translation>%1 行</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DebugLogPage.qml" line="33"/>
+        <location filename="../qml/pages/DebugLogPage.qml" line="16"/>
         <source>Clear</source>
         <translation>清除</translation>
     </message>
@@ -437,47 +437,47 @@
         <translation>番茄鐘</translation>
     </message>
     <message>
-        <location filename="../qml/components/PomodoroCard.qml" line="21"/>
+        <location filename="../qml/components/PomodoroCard.qml" line="22"/>
         <source>Focus</source>
         <translation>專注</translation>
     </message>
     <message>
-        <location filename="../qml/components/PomodoroCard.qml" line="22"/>
+        <location filename="../qml/components/PomodoroCard.qml" line="23"/>
         <source>Paused</source>
         <translation>已暫停</translation>
     </message>
     <message>
-        <location filename="../qml/components/PomodoroCard.qml" line="23"/>
+        <location filename="../qml/components/PomodoroCard.qml" line="24"/>
         <source>Short break</source>
         <translation>短休息</translation>
     </message>
     <message>
-        <location filename="../qml/components/PomodoroCard.qml" line="24"/>
+        <location filename="../qml/components/PomodoroCard.qml" line="25"/>
         <source>Long break</source>
         <translation>長休息</translation>
     </message>
     <message>
-        <location filename="../qml/components/PomodoroCard.qml" line="25"/>
+        <location filename="../qml/components/PomodoroCard.qml" line="26"/>
         <source>Ready</source>
         <translation>就緒</translation>
     </message>
     <message>
-        <location filename="../qml/components/PomodoroCard.qml" line="78"/>
+        <location filename="../qml/components/PomodoroCard.qml" line="55"/>
         <source>Round %1/%2 · Today %3</source>
         <translation>第 %1/%2 輪 · 今日 %3 個</translation>
     </message>
     <message>
-        <location filename="../qml/components/PomodoroCard.qml" line="94"/>
+        <location filename="../qml/components/PomodoroCard.qml" line="70"/>
         <source>Start</source>
         <translation>開始</translation>
     </message>
     <message>
-        <location filename="../qml/components/PomodoroCard.qml" line="101"/>
+        <location filename="../qml/components/PomodoroCard.qml" line="77"/>
         <source>Pause</source>
         <translation>暫停</translation>
     </message>
     <message>
-        <location filename="../qml/components/PomodoroCard.qml" line="109"/>
+        <location filename="../qml/components/PomodoroCard.qml" line="85"/>
         <source>Resume</source>
         <translation>繼續</translation>
     </message>
@@ -610,27 +610,42 @@
         <translation>建置日期</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsAbout.qml" line="32"/>
+        <location filename="../qml/settings/SettingsAbout.qml" line="33"/>
         <source>Backend</source>
         <translation>後端</translation>
     </message>
     <message>
         <location filename="../qml/settings/SettingsAbout.qml" line="34"/>
+        <source>Connected</source>
+        <translation>已連線</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsAbout.qml" line="35"/>
+        <source>Offline</source>
+        <translation>離線</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsAbout.qml" line="36"/>
+        <source>Mock</source>
+        <translation>模擬</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsAbout.qml" line="39"/>
         <source>Device</source>
         <translation>裝置</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsAbout.qml" line="35"/>
+        <location filename="../qml/settings/SettingsAbout.qml" line="40"/>
         <source>Model</source>
         <translation>型號</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsAbout.qml" line="36"/>
+        <location filename="../qml/settings/SettingsAbout.qml" line="41"/>
         <source>Host name</source>
         <translation>主機名稱</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsAbout.qml" line="37"/>
+        <location filename="../qml/settings/SettingsAbout.qml" line="42"/>
         <source>Operating system</source>
         <translation>作業系統</translation>
     </message>
@@ -1145,7 +1160,7 @@
 <context>
     <name>SettingsViewModel</name>
     <message>
-        <location filename="../src/SettingsViewModel.cpp" line="80"/>
+        <location filename="../src/SettingsViewModel.cpp" line="79"/>
         <source>Licence text not found: %1</source>
         <translation>找不到授權全文：%1</translation>
     </message>
@@ -1299,27 +1314,27 @@
         <translation>黑</translation>
     </message>
     <message>
-        <location filename="../qml/theme/Theme.qml" line="116"/>
+        <location filename="../qml/theme/Theme.qml" line="117"/>
         <source>System font</source>
         <translation>系統字體</translation>
     </message>
     <message>
-        <location filename="../qml/theme/Theme.qml" line="117"/>
+        <location filename="../qml/theme/Theme.qml" line="118"/>
         <source>LCD dot matrix</source>
         <translation>LCD 點矩陣</translation>
     </message>
     <message>
-        <location filename="../qml/theme/Theme.qml" line="118"/>
+        <location filename="../qml/theme/Theme.qml" line="119"/>
         <source>Retro console</source>
         <translation>復古遊戲機</translation>
     </message>
     <message>
-        <location filename="../qml/theme/Theme.qml" line="119"/>
+        <location filename="../qml/theme/Theme.qml" line="120"/>
         <source>Aldrich</source>
         <translation>Aldrich</translation>
     </message>
     <message>
-        <location filename="../qml/theme/Theme.qml" line="120"/>
+        <location filename="../qml/theme/Theme.qml" line="121"/>
         <source>Bungee</source>
         <translation>Bungee</translation>
     </message>
