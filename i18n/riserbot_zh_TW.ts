@@ -155,7 +155,7 @@
         <translation>快速啟動</translation>
     </message>
     <message>
-        <location filename="../qml/components/LaunchCard.qml" line="64"/>
+        <location filename="../qml/components/LaunchCard.qml" line="56"/>
         <source>No shortcuts yet</source>
         <translation>尚無捷徑</translation>
     </message>
@@ -163,32 +163,32 @@
 <context>
     <name>Main</name>
     <message>
-        <location filename="../qml/Main.qml" line="133"/>
+        <location filename="../qml/Main.qml" line="135"/>
         <source>Backend offline – cannot connect</source>
         <translation>後端離線，無法連線</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="173"/>
+        <location filename="../qml/Main.qml" line="188"/>
         <source>Update interval</source>
         <translation>更新間隔</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="173"/>
+        <location filename="../qml/Main.qml" line="188"/>
         <source>min</source>
         <translation>分鐘</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="175"/>
+        <location filename="../qml/Main.qml" line="190"/>
         <source>Shut down PC?</source>
         <translation>將電腦關機？</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="175"/>
+        <location filename="../qml/Main.qml" line="190"/>
         <source>Unsaved work on the PC may be lost.</source>
         <translation>電腦上未儲存的工作可能會遺失。</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="175"/>
+        <location filename="../qml/Main.qml" line="190"/>
         <source>Shut down</source>
         <translation>關機</translation>
     </message>
@@ -276,9 +276,8 @@
 <context>
     <name>PcControlCard</name>
     <message>
-        <location filename="../qml/components/PcControlCard.qml" line="10"/>
         <source>PC controls</source>
-        <translation>電腦控制</translation>
+        <translation type="vanished">電腦控制</translation>
     </message>
 </context>
 <context>
@@ -447,47 +446,47 @@
         <translation>番茄鐘</translation>
     </message>
     <message>
-        <location filename="../qml/components/PomodoroCard.qml" line="22"/>
+        <location filename="../qml/components/PomodoroCard.qml" line="21"/>
         <source>Focus</source>
         <translation>專注</translation>
     </message>
     <message>
-        <location filename="../qml/components/PomodoroCard.qml" line="23"/>
+        <location filename="../qml/components/PomodoroCard.qml" line="22"/>
         <source>Paused</source>
         <translation>已暫停</translation>
     </message>
     <message>
-        <location filename="../qml/components/PomodoroCard.qml" line="24"/>
+        <location filename="../qml/components/PomodoroCard.qml" line="23"/>
         <source>Short break</source>
         <translation>短休息</translation>
     </message>
     <message>
-        <location filename="../qml/components/PomodoroCard.qml" line="25"/>
+        <location filename="../qml/components/PomodoroCard.qml" line="24"/>
         <source>Long break</source>
         <translation>長休息</translation>
     </message>
     <message>
-        <location filename="../qml/components/PomodoroCard.qml" line="26"/>
+        <location filename="../qml/components/PomodoroCard.qml" line="25"/>
         <source>Ready</source>
         <translation>就緒</translation>
     </message>
     <message>
-        <location filename="../qml/components/PomodoroCard.qml" line="55"/>
+        <location filename="../qml/components/PomodoroCard.qml" line="77"/>
         <source>Round %1/%2 · Today %3</source>
         <translation>第 %1/%2 輪 · 今日 %3 個</translation>
     </message>
     <message>
-        <location filename="../qml/components/PomodoroCard.qml" line="70"/>
+        <location filename="../qml/components/PomodoroCard.qml" line="92"/>
         <source>Start</source>
         <translation>開始</translation>
     </message>
     <message>
-        <location filename="../qml/components/PomodoroCard.qml" line="77"/>
+        <location filename="../qml/components/PomodoroCard.qml" line="99"/>
         <source>Pause</source>
         <translation>暫停</translation>
     </message>
     <message>
-        <location filename="../qml/components/PomodoroCard.qml" line="85"/>
+        <location filename="../qml/components/PomodoroCard.qml" line="107"/>
         <source>Resume</source>
         <translation>繼續</translation>
     </message>
@@ -567,6 +566,78 @@
         <location filename="../qml/components/QuickMenu.qml" line="56"/>
         <source>Lock</source>
         <translation>鎖定</translation>
+    </message>
+</context>
+<context>
+    <name>QuickPanel</name>
+    <message>
+        <location filename="../qml/components/QuickPanel.qml" line="59"/>
+        <source>Connected</source>
+        <translation>已連線</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/QuickPanel.qml" line="60"/>
+        <source>Offline</source>
+        <translation>離線</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/QuickPanel.qml" line="61"/>
+        <source>Mock</source>
+        <translation>模擬</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/QuickPanel.qml" line="66"/>
+        <source>Sent %1</source>
+        <translation>送出 %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/QuickPanel.qml" line="71"/>
+        <source>Received %1</source>
+        <translation>收到 %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/QuickPanel.qml" line="77"/>
+        <source>Last received %1</source>
+        <translation>最後收到 %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/QuickPanel.qml" line="156"/>
+        <source>Ethernet (LAN)</source>
+        <translation>有線網路 (LAN)</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/QuickPanel.qml" line="157"/>
+        <source>Not connected</source>
+        <translation>未連線</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/QuickPanel.qml" line="166"/>
+        <source>Dark mode</source>
+        <translation>暗色模式</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/QuickPanel.qml" line="172"/>
+        <source>Night dim</source>
+        <translation>夜間調暗</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/QuickPanel.qml" line="180"/>
+        <source>PC power</source>
+        <translation>電腦電源</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/QuickPanel.qml" line="188"/>
+        <source>Home</source>
+        <translation>主畫面</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/QuickPanel.qml" line="198"/>
+        <source>Mute</source>
+        <translation>靜音</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation type="vanished">設定</translation>
     </message>
 </context>
 <context>
@@ -699,18 +770,19 @@
         <translation>在「系統」設定的夜間時段使用暗色</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsAppearance.qml" line="30"/>
+        <location filename="../qml/settings/SettingsAppearance.qml" line="33"/>
+        <location filename="../qml/settings/SettingsAppearance.qml" line="35"/>
         <source>Accent color</source>
         <translation>主題色</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsAppearance.qml" line="37"/>
+        <location filename="../qml/settings/SettingsAppearance.qml" line="48"/>
         <source>Clock</source>
         <translation>時鐘</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsAppearance.qml" line="59"/>
-        <location filename="../qml/settings/SettingsAppearance.qml" line="61"/>
+        <location filename="../qml/settings/SettingsAppearance.qml" line="53"/>
+        <location filename="../qml/settings/SettingsAppearance.qml" line="55"/>
         <source>Clock font</source>
         <translation>時鐘字體</translation>
     </message>
@@ -996,6 +1068,46 @@
         <source>Ask before sleep, restart and shut down</source>
         <translation>睡眠、重新啟動、關機前先詢問</translation>
     </message>
+    <message>
+        <location filename="../qml/settings/SettingsPc.qml" line="46"/>
+        <source>Desktop connection</source>
+        <translation>與電腦連線</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsPc.qml" line="50"/>
+        <source>Connection token</source>
+        <translation>Token</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsPc.qml" line="51"/>
+        <source>The PC app must use the same token</source>
+        <translation>需與電腦端程式的 Token 相同</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsPc.qml" line="52"/>
+        <source>Set</source>
+        <translation>已設定</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsPc.qml" line="52"/>
+        <source>Not set</source>
+        <translation>未設定</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsPc.qml" line="54"/>
+        <source>New connection token</source>
+        <translation>新連線Token</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsPc.qml" line="55"/>
+        <source>8 to 63 characters, no spaces. The PC app disconnects until it uses the new token.</source>
+        <translation>8 至 63 個字元，不能有空格。電腦端改用新 Token 前會中斷連線</translation>
+    </message>
+    <message>
+        <location filename="../qml/settings/SettingsPc.qml" line="56"/>
+        <source>Save</source>
+        <translation>儲存</translation>
+    </message>
 </context>
 <context>
     <name>SettingsPomodoro</name>
@@ -1104,6 +1216,7 @@
         <translation>顯示</translation>
     </message>
     <message>
+        <location filename="../qml/components/QuickPanel.qml" line="105"/>
         <location filename="../qml/settings/SettingsSystem.qml" line="29"/>
         <source>Backlight</source>
         <translation>背光亮度</translation>
@@ -1170,7 +1283,7 @@
 <context>
     <name>SettingsViewModel</name>
     <message>
-        <location filename="../src/SettingsViewModel.cpp" line="79"/>
+        <location filename="../src/SettingsViewModel.cpp" line="81"/>
         <source>Licence text not found: %1</source>
         <translation>找不到授權全文：%1</translation>
     </message>
@@ -1443,32 +1556,32 @@
 <context>
     <name>WifiPasswordDialog</name>
     <message>
-        <location filename="../qml/components/WifiPasswordDialog.qml" line="60"/>
+        <location filename="../qml/components/WifiPasswordDialog.qml" line="38"/>
         <source>Password for %1</source>
         <translation>%1 的密碼</translation>
     </message>
     <message>
-        <location filename="../qml/components/WifiPasswordDialog.qml" line="96"/>
+        <location filename="../qml/components/WifiPasswordDialog.qml" line="109"/>
         <source>Hide</source>
         <translation>隱藏</translation>
     </message>
     <message>
-        <location filename="../qml/components/WifiPasswordDialog.qml" line="96"/>
+        <location filename="../qml/components/WifiPasswordDialog.qml" line="109"/>
         <source>Show</source>
         <translation>顯示</translation>
     </message>
     <message>
-        <location filename="../qml/components/WifiPasswordDialog.qml" line="106"/>
+        <location filename="../qml/components/WifiPasswordDialog.qml" line="38"/>
         <source>8 to 63 characters</source>
         <translation>8 到 63 個字元</translation>
     </message>
     <message>
-        <location filename="../qml/components/WifiPasswordDialog.qml" line="113"/>
+        <location filename="../qml/components/WifiPasswordDialog.qml" line="126"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location filename="../qml/components/WifiPasswordDialog.qml" line="118"/>
+        <location filename="../qml/components/WifiPasswordDialog.qml" line="38"/>
         <source>Connect</source>
         <translation>連接</translation>
     </message>
