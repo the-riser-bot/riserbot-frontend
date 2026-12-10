@@ -117,7 +117,7 @@ Window {
             anchors.right: parent.right
             y: shown ? parent.height - height : parent.height
             visible: y < parent.height
-            color: Theme.error
+            color: "#B3261E"   // 亮、暗主題都用同一個鮮紅色
 
             Behavior on y { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
 
