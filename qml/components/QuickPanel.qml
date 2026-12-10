@@ -4,8 +4,8 @@ import RiserBot
 
 // Quick panel: pulled down from the top edge, laid out like Android quick settings.
 //
-//   socket status: [dot] state   Sent N   Received N   Last received HH:mm:ss
-//   [ 3 x 2 round tiles (QuickTile) ]  [ brightness ................. ]
+//   socket status: [dot] state   Sent N   Received N   Last received HH:mm:ss      [gear]
+//   [ round tiles (QuickTile), 3 + 2 ]  [ brightness ................. ]
 //                                      [ PC volume .................. ]
 //                 grip
 // The panel is three quarters of the screen tall; the two cards take the space between status and grip.
@@ -77,6 +77,13 @@ PullDownSheet {
                 font.pixelSize: Theme.bodyM
                 elide: Text.ElideRight
             }
+            IconButton {
+                icon: "gear"
+                onClicked: {
+                    root.close()
+                    root.openSettings(-1)
+                }
+            }
         }
 
         // two cards side by side, same height
@@ -85,7 +92,7 @@ PullDownSheet {
             Layout.fillHeight: true
             spacing: 12
 
-            // left card: six round buttons in a 3 x 2 grid
+            // left card: five round buttons, three on top and two below
             Rectangle {
                 id: buttonCard
                 Layout.fillWidth: true
@@ -150,15 +157,6 @@ PullDownSheet {
                             root.openHome()
                         }
                     }
-                    QuickTile {
-                        Layout.fillWidth: true
-                        icon: "gear"
-                        label: qsTr("Settings")
-                        onClicked: {
-                            root.close()
-                            root.openSettings(-1)
-                        }
-                    }
                 }
             }
 
@@ -173,11 +171,12 @@ PullDownSheet {
                     anchors.verticalCenter: parent.verticalCenter
                     x: 12
                     width: parent.width - 24
-                    spacing: 32
+                    spacing: 16
 
                     PillSlider {
                         id: brightness
                         Layout.fillWidth: true
+                        trackHeight: 40
                         icon: "sun"
                         from: 5
                         value: Settings.values["system.brightness"]
@@ -188,6 +187,7 @@ PullDownSheet {
                     PillSlider {
                         id: volume
                         Layout.fillWidth: true
+                        trackHeight: 40
                         icon: Pc.muted ? "mute" : "volume"
                         enabled: Pc.online
                         value: Pc.volume

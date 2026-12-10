@@ -71,7 +71,7 @@ Token 輸入：
 - 收起：點面板外、往上滑，或點會跳走的按鈕。
 - 頂端邊緣只認下滑手勢，不能擋住原本在上方的按鈕點擊。
 - 頂端一行是 riserbotd 連線狀態：圓點加狀態文字（`Settings.backendState`：`online` 已連線、`offline` 離線、`mock` 模擬；顏色分別是主色、錯誤色、外框色），接著是傳送與接收的訊息數（`Settings.ipcSent`、`Settings.ipcReceived`，只計 JSON 物件），最後是最後接收時間（`Settings.ipcLastReceived`，HH:mm:ss，從沒收過顯示「—」）。計數只在前端的記憶體裡，重開就歸零，不寫進 `QSettings`。
-- 左卡：六個圓鈕，3 × 2。第一列：網路（顯示名稱與訊號，點了進網路設定）、深色模式（`appearance.mode` = `light` / `dark`，原本是「自動」時撥動後改為固定值）、夜間調暗（`system.nightDim`）。第二列：電腦電源（開現有的電源選單）、首頁（關面板後回主頁）、設定（關面板後進設定）。首頁與設定是原本標題列的按鈕，移到這裡。
+- 左卡：五個圓鈕。第一列：網路（顯示名稱與訊號，點了進網路設定）、深色模式（`appearance.mode` = `light` / `dark`，原本是「自動」時撥動後改為固定值）、夜間調暗（`system.nightDim`）。第二列：電腦電源（開現有的電源選單）、首頁（關面板後回主頁）。設定按鈕在面板右上角。滑桿樣式與 PC 頁相同（高 40）。
 - 面板高度為畫面的 3/4。
 - 右卡：上方滑桿 1 是 Pi 亮度（`system.brightness`，下限 5）；下方滑桿 2 是電腦音量，電腦離線時停用，沒有靜音鈕（協定沒有喇叭靜音指令）。兩條滑桿在卡內上下置中。
 - 兩張卡並排、等高，底色用 `Theme.surface`，圓角 `Theme.shapeLg`；面板底色是 `Theme.surfaceContainerHigh`。圓鈕的圓形維持 64 px，若版面不夠可以縮小。
