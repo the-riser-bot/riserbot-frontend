@@ -5,10 +5,10 @@ import RiserBot
 // Quick panel: pulled down from the top edge, laid out like Android quick settings.
 //
 //   socket status: [dot] state   Sent N   Received N   Last received HH:mm:ss
-//   [ 3 x 2 round tiles (QuickTile) ]  [ brightness + night-dim toggle ]
-//                                      [ PC volume ................ ]
+//   [ 3 x 2 round tiles (QuickTile) ]  [ brightness ................. ]
+//                                      [ PC volume .................. ]
 //                 grip
-// The panel is two thirds of the screen tall; the two cards take the space between status and grip.
+// The panel is three quarters of the screen tall; the two cards take the space between status and grip.
 //
 // Each action closes the panel first, except the toggles, which stay open so the change can be seen.
 PullDownSheet {
@@ -36,7 +36,7 @@ PullDownSheet {
         x: 24
         y: 24
         width: root.width - 48
-        height: Math.round(root.height * 2 / 3) - y
+        height: Math.round(root.height * 3 / 4) - y
         spacing: 16
 
         // socket connection status to riserbotd, with traffic counters
@@ -175,54 +175,23 @@ PullDownSheet {
                     width: parent.width - 24
                     spacing: 32
 
-                    RowLayout {
+                    PillSlider {
+                        id: brightness
                         Layout.fillWidth: true
-                        spacing: 12
-
-                        PillSlider {
-                            id: brightness
-                            Layout.fillWidth: true
-                            icon: "sun"
-                            from: 5
-                            value: Settings.values["system.brightness"]
-                            onMoved: Settings.set("system.brightness", Math.round(brightness.value))
-                        }
-                        // night dim toggle, same as its tile
-                        Rectangle {
-                            implicitWidth: 52
-                            implicitHeight: 52
-                            radius: Theme.shapeLg
-                            color: Settings.values["system.nightDim"] ? Theme.primary : Theme.secondaryContainer
-                            Icon {
-                                anchors.centerIn: parent
-                                name: "clock"
-                                size: 24
-                                color: Settings.values["system.nightDim"] ? Theme.inkPrimary : Theme.inkSecondaryContainer
-                            }
-                            MouseArea {
-                                anchors.fill: parent
-                                onClicked: Settings.set("system.nightDim", !Settings.values["system.nightDim"])
-                            }
-                        }
+                        icon: "sun"
+                        from: 5
+                        value: Settings.values["system.brightness"]
+                        onMoved: Settings.set("system.brightness", Math.round(brightness.value))
                     }
 
                     // PC volume: disabled while the PC is unreachable
-                    RowLayout {
+                    PillSlider {
+                        id: volume
                         Layout.fillWidth: true
-                        spacing: 12
-
-                        PillSlider {
-                            id: volume
-                            Layout.fillWidth: true
-                            icon: Pc.muted ? "mute" : "volume"
-                            enabled: Pc.online
-                            value: Pc.volume
-                            onMoved: Pc.setVolume(Math.round(volume.value))
-                        }
-                        Item {   // keeps the two sliders the same width
-                            implicitWidth: 52
-                            implicitHeight: 52
-                        }
+                        icon: Pc.muted ? "mute" : "volume"
+                        enabled: Pc.online
+                        value: Pc.volume
+                        onMoved: Pc.setVolume(Math.round(volume.value))
                     }
                 }
             }
