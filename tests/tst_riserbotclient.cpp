@@ -6,6 +6,7 @@
 #include <QtTest>
 
 #include "CalendarViewModel.h"
+#include "DebugLog.h"
 #include "LocaleManager.h"
 #include "NetworkViewModel.h"
 #include "PcViewModel.h"
@@ -71,7 +72,19 @@ private:
         QTRY_VERIFY(m_client->connected());
     }
 
+    // Debug log lines currently shown by the filtered view
+    static QStringList shownLines()
+    {
+        const QAbstractItemModel *view = DebugLog::instance()->view();
+        QStringList out;
+        for (int i = 0; i < view->rowCount(); ++i)
+            out << view->index(i, 0).data(DebugLog::TextRole).toString();
+        return out;
+    }
+
 private slots:
+    void initTestCase() { DebugLog::install(); }
+
     void init()
     {
         m_name = QStringLiteral("riserbot-test-%1").arg(QCoreApplication::applicationPid());
@@ -107,6 +120,58 @@ private slots:
         QTRY_COMPARE(NetworkViewModel::instance()->ssid(), QStringLiteral("Lab"));
         sendLine(R"({"type":"sync.done"})");
         QTRY_VERIFY(m_client->synced());
+    }
+
+    void logsEveryIpcLineBothWays()
+    {
+        QCoreApplication::processEvents();
+        DebugLog::instance()->clear();
+        DebugLog::instance()->setFilter(DebugLog::Ipc);
+        handshake();
+        QTRY_COMPARE(shownLines().size(), 2);
+        QVERIFY(shownLines().at(0).startsWith(QStringLiteral("→ {")));
+        QVERIFY(shownLines().at(0).contains(QStringLiteral("\"type\":\"hello\"")));
+        QCOMPARE(shownLines().at(1), QStringLiteral("← {\"proto\":1,\"type\":\"hello.ack\"}"));
+    }
+
+    void ipcLogHidesSecrets()
+    {
+        handshake();
+        QCoreApplication::processEvents();
+        DebugLog::instance()->clear();
+        DebugLog::instance()->setFilter(DebugLog::Ipc);
+
+        m_client->sendCommand(QStringLiteral("network.connect"),
+                              {{"ssid", "Lab"}, {"password", "hunter2hunter2"}});
+        m_client->sendCommand(QStringLiteral("config.set"), {{"weather.apiKey", "abcdef123456"}});
+        sendLine(R"({"type":"pair.code","code":"123456","expiresMs":1})");
+
+        QTRY_COMPARE(shownLines().size(), 3);
+        const QString all = shownLines().join(QLatin1Char('\n'));
+        QVERIFY(!all.contains(QStringLiteral("hunter2")));
+        QVERIFY(!all.contains(QStringLiteral("abcdef")));
+        QVERIFY(!all.contains(QStringLiteral("123456")));
+        QVERIFY(all.contains(QStringLiteral("Lab")));
+        // only the log is masked, the backend still gets the real value
+        QVERIFY(readLine().contains("hunter2hunter2"));
+    }
+
+    void debugLogFiltersAndKeepsSeparateLimits()
+    {
+        auto *log = DebugLog::instance();
+        QCoreApplication::processEvents();
+        log->clear();
+        log->append(DebugLog::Warning, QStringLiteral("t"), QStringLiteral("app line"), false);
+        for (int i = 0; i < 600; ++i)
+            log->append(DebugLog::Info, QStringLiteral("t"), QString::number(i), true);
+
+        log->setFilter(DebugLog::Other);
+        QCOMPARE(shownLines(), QStringList{QStringLiteral("app line")});   // IPC traffic did not push it out
+        log->setFilter(DebugLog::Ipc);
+        QCOMPARE(shownLines().size(), 500);
+        QCOMPARE(shownLines().first(), QStringLiteral("100"));
+        log->setFilter(DebugLog::All);
+        QCOMPARE(shownLines().size(), 501);
     }
 
     void splitsLinesAcrossReads()

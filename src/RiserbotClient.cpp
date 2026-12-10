@@ -9,6 +9,8 @@
 //   收到一行 ──> 依 type 寫進對應的 ViewModel
 //   ViewModel 發 commandRequested ──> 包成 JSON 送出
 //
+//   收發的每一行 JSON 都以 "ipc" 分類記到除錯記錄（密碼、金鑰、配對碼遮成 ***）
+//
 #include "RiserbotClient.h"
 #include "CalendarViewModel.h"
 #include "LauncherViewModel.h"
@@ -25,9 +27,34 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QLoggingCategory>
 #include <type_traits>
 
 namespace {
+
+// Info, not Debug: some distros (Raspberry Pi OS) switch Qt debug messages off
+Q_LOGGING_CATEGORY(lcIpc, "ipc")
+
+// Copy of a message that is safe to show on screen
+QJsonObject redacted(QJsonObject o)
+{
+    const bool pairing = o.value(QStringLiteral("type")).toString().startsWith(QLatin1String("pair."));
+    for (auto it = o.begin(); it != o.end(); ++it) {
+        const QString key = it.key();
+        if (key == QLatin1String("password") || key == QLatin1String("weather.apiKey")
+            || (pairing && key == QLatin1String("code")))
+            it.value() = QStringLiteral("***");
+        else if (it.value().isObject())
+            it.value() = redacted(it.value().toObject());
+    }
+    return o;
+}
+
+void logIpc(const char *direction, const QJsonObject &o)
+{
+    qCInfo(lcIpc).noquote() << direction
+                            << QString::fromUtf8(QJsonDocument(redacted(o)).toJson(QJsonDocument::Compact));
+}
 
 QVariantList numbers(const QJsonArray &a)
 {
@@ -147,6 +174,7 @@ void RiserbotClient::onReadyRead()
 
 void RiserbotClient::write(const QJsonObject &obj)
 {
+    logIpc("→", obj);
     m_socket.write(QJsonDocument(obj).toJson(QJsonDocument::Compact) + '\n');
 }
 
@@ -173,6 +201,7 @@ void RiserbotClient::handleLine(const QByteArray &line)
         return;
     }
     const QJsonObject msg = doc.object();
+    logIpc("←", msg);
     const QString type = msg.value(QStringLiteral("type")).toString();
     if (type.isEmpty()) {
         qWarning() << "riserbotd: message without type ignored";

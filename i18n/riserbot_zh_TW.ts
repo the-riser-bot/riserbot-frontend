@@ -122,17 +122,27 @@
 <context>
     <name>DebugLogPage</name>
     <message>
-        <location filename="../qml/pages/DebugLogPage.qml" line="12"/>
+        <location filename="../qml/pages/DebugLogPage.qml" line="13"/>
         <source>Debug log</source>
         <translation>除錯記錄</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DebugLogPage.qml" line="35"/>
+        <location filename="../qml/pages/DebugLogPage.qml" line="20"/>
+        <source>All</source>
+        <translation>全部</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/DebugLogPage.qml" line="22"/>
+        <source>Other</source>
+        <translation>其他</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/DebugLogPage.qml" line="54"/>
         <source>%1 lines</source>
         <translation>%1 行</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DebugLogPage.qml" line="16"/>
+        <location filename="../qml/pages/DebugLogPage.qml" line="34"/>
         <source>Clear</source>
         <translation>清除</translation>
     </message>

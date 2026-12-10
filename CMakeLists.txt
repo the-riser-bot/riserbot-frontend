@@ -170,6 +170,7 @@ if(RISERBOT_BUILD_TESTS)
     qt_add_executable(tst_riserbotclient
         tests/tst_riserbotclient.cpp
         src/RiserbotClient.cpp
+        src/DebugLog.cpp
         src/SettingsViewModel.cpp
         src/CalendarViewModel.cpp
         src/ModuleListModel.cpp
