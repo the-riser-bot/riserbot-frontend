@@ -8,6 +8,8 @@
 // Device configuration mirror of riserbotd's config.json. Keys are dotted
 // ("pomodoro.focus"); QML reads Settings.values["pomodoro.focus"] and writes
 // Settings.set(key, value). Language lives in LocaleManager.
+// agent.token is write-only: setAgentToken() sends it to riserbotd and keeps
+// only the agent.tokenSet flag here; it is never stored, logged or read back.
 class SettingsViewModel : public QObject
 {
     Q_OBJECT
@@ -35,6 +37,9 @@ public:
     void apply(const QVariantMap &values);
 
     Q_INVOKABLE void set(const QString &key, const QVariant &value);
+    // Token for the desktop agent: 8-63 printable ASCII, no spaces. False (and nothing sent) when invalid or offline.
+    Q_INVOKABLE bool validAgentToken(const QString &token) const;
+    Q_INVOKABLE bool setAgentToken(const QString &token);
     Q_INVOKABLE void resetDefaults();
     // Full text of a bundled file, path relative to the QML module root (licences; the About logo)
     Q_INVOKABLE QString licenseText(const QString &file) const;

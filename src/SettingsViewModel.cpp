@@ -5,6 +5,7 @@
 #include <QSettings>
 #include <QSysInfo>
 #include <QtGlobal>
+#include <algorithm>
 #include <cmath>
 
 SettingsViewModel::SettingsViewModel(QObject *parent) : QObject(parent), m_values(defaults())
@@ -104,6 +105,24 @@ void SettingsViewModel::set(const QString &key, const QVariant &value)
     QSettings().setValue(key, value);
     emit changed();
     emit commandRequested(QStringLiteral("config.set"), {{key, value}});
+}
+
+bool SettingsViewModel::validAgentToken(const QString &token) const
+{
+    return token.size() >= 8 && token.size() <= 63
+           && std::all_of(token.cbegin(), token.cend(),
+                          [](QChar ch) { return ch >= QLatin1Char('!') && ch <= QLatin1Char('~'); });
+}
+
+bool SettingsViewModel::setAgentToken(const QString &token)
+{
+    if (!validAgentToken(token) || m_backendState == QLatin1String("offline"))
+        return false;
+    // Not stored in QSettings or m_values: only the backend keeps the token
+    emit commandRequested(QStringLiteral("config.set"), {{QStringLiteral("agent.token"), token}});
+    m_values.insert(QStringLiteral("agent.tokenSet"), true);
+    emit changed();
+    return true;
 }
 
 void SettingsViewModel::resetDefaults()

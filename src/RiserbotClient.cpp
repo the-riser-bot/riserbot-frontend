@@ -42,6 +42,7 @@ QJsonObject redacted(QJsonObject o)
     for (auto it = o.begin(); it != o.end(); ++it) {
         const QString key = it.key();
         if (key == QLatin1String("password") || key == QLatin1String("weather.apiKey")
+            || key == QLatin1String("agent.token")
             || (pairing && key == QLatin1String("code")))
             it.value() = QStringLiteral("***");
         else if (it.value().isObject())

@@ -2,6 +2,7 @@
 #include <QJsonObject>
 #include <QLocalServer>
 #include <QLocalSocket>
+#include <QSettings>
 #include <QSignalSpy>
 #include <QtTest>
 
@@ -12,6 +13,7 @@
 #include "PcViewModel.h"
 #include "PomodoroViewModel.h"
 #include "RiserbotClient.h"
+#include "SettingsViewModel.h"
 
 // RiserbotClient against a QLocalServer playing riserbotd.
 class TstRiserbotClient : public QObject
@@ -83,7 +85,11 @@ private:
     }
 
 private slots:
-    void initTestCase() { DebugLog::install(); }
+    void initTestCase()
+    {
+        DebugLog::install();
+        QCoreApplication::setOrganizationName(QStringLiteral("RiserBotTest"));
+    }
 
     void init()
     {
@@ -435,6 +441,57 @@ private slots:
         QCOMPARE(pc->mic(), 20);
         QVERIFY(!pc->micMuted());
         QCOMPARE(next(), (QJsonObject{{"type", "pc.mic"}, {"value", 20}}));
+    }
+
+    void validatesAgentToken()
+    {
+        auto *s = SettingsViewModel::instance();
+        QVERIFY(s->validAgentToken(QStringLiteral("abcd1234")));
+        QVERIFY(s->validAgentToken(QString(63, QLatin1Char('~'))));
+        QVERIFY(!s->validAgentToken(QString()));
+        QVERIFY(!s->validAgentToken(QStringLiteral("abc1234")));            // 7
+        QVERIFY(!s->validAgentToken(QString(64, QLatin1Char('a'))));
+        QVERIFY(!s->validAgentToken(QStringLiteral("abcd 1234")));          // space
+        QVERIFY(!s->validAgentToken(QStringLiteral("abcd1234\u00e9")));     // non-ASCII
+    }
+
+    void sendsAgentTokenWithoutStoringOrLoggingIt()
+    {
+        auto *s = SettingsViewModel::instance();
+        s->setBackendState(QStringLiteral("online"));
+        handshake();
+        QCoreApplication::processEvents();
+        DebugLog::instance()->clear();
+        DebugLog::instance()->setFilter(DebugLog::Ipc);
+
+        QVERIFY(s->setAgentToken(QStringLiteral("s3cret-token")));
+        const QByteArray line = readLine();
+        QVERIFY(line.contains("\"config.set\""));
+        QVERIFY(line.contains("s3cret-token"));          // the backend gets the real value
+        QTRY_COMPARE(shownLines().size(), 1);
+        QVERIFY(!shownLines().first().contains(QStringLiteral("s3cret")));
+        QCOMPARE(s->values().value("agent.tokenSet").toBool(), true);
+        QVERIFY(!s->values().contains("agent.token"));
+        QVERIFY(!QSettings().contains("agent.token"));
+
+        // the backend's snapshot wins over the local flag
+        sendLine(R"({"type":"config.snapshot","values":{"agent.tokenSet":false}})");
+        QTRY_COMPARE(s->values().value("agent.tokenSet").toBool(), false);
+    }
+
+    void refusesAgentTokenWhenInvalidOrOffline()
+    {
+        auto *s = SettingsViewModel::instance();
+        s->apply({{"agent.tokenSet", false}});
+        QSignalSpy sent(s, &SettingsViewModel::commandRequested);
+
+        s->setBackendState(QStringLiteral("online"));
+        QVERIFY(!s->setAgentToken(QStringLiteral("short")));
+        s->setBackendState(QStringLiteral("offline"));
+        QVERIFY(!s->setAgentToken(QStringLiteral("s3cret-token")));
+
+        QCOMPARE(sent.count(), 0);
+        QCOMPARE(s->values().value("agent.tokenSet").toBool(), false);
     }
 
     void listsUpcomingEvents()

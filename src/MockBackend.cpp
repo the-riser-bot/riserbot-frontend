@@ -177,6 +177,8 @@ void MockBackend::onCommand(const QString &type, const QVariantMap &args)
             m_fwTimer.start();
             ModuleListModel::instance()->setUpdating(m_fwId, 0);
         }
+    } else if (type == QLatin1String("config.set") && args.contains(QLatin1String("agent.token"))) {   // 不能把 token 寫進 log
+        qInfo().noquote() << "[mock] command config.set agent.token ***";
     } else {
         qInfo().noquote() << "[mock] command" << type << args;
     }
