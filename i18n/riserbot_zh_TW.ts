@@ -824,18 +824,6 @@
         <translation>未連結</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsCalendar.qml" line="23"/>
-        <location filename="../qml/settings/SettingsCalendar.qml" line="37"/>
-        <source>Disconnect</source>
-        <translation>中斷連結</translation>
-    </message>
-    <message>
-        <location filename="../qml/settings/SettingsCalendar.qml" line="23"/>
-        <location filename="../qml/settings/SettingsCalendar.qml" line="37"/>
-        <source>Connect</source>
-        <translation>連結</translation>
-    </message>
-    <message>
         <location filename="../qml/settings/SettingsCalendar.qml" line="42"/>
         <source>Notifications</source>
         <translation>通知</translation>
@@ -857,15 +845,8 @@
         <translation>提醒時播放聲音</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsCalendar.qml" line="61"/>
-        <source>Sync</source>
-        <translation>同步</translation>
-    </message>
-    <message>
-        <location filename="../qml/settings/SettingsCalendar.qml" line="65"/>
-        <location filename="../qml/settings/SettingsCalendar.qml" line="67"/>
-        <source>Sync interval</source>
-        <translation>同步間隔</translation>
+        <source>Link accounts and set the sync interval in CatToolbox</source>
+        <translation>帳號連結與同步間隔請在 CatToolbox 設定</translation>
     </message>
 </context>
 <context>
