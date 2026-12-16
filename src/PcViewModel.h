@@ -14,7 +14,6 @@ class PcViewModel : public QObject
     QML_NAMED_ELEMENT(Pc)
     QML_SINGLETON
     Q_PROPERTY(bool online READ online NOTIFY changed FINAL)
-    Q_PROPERTY(bool waking READ waking NOTIFY changed FINAL)
     Q_PROPERTY(double cpu READ cpu NOTIFY changed FINAL)
     Q_PROPERTY(double gpu READ gpu NOTIFY changed FINAL)
     Q_PROPERTY(double ram READ ram NOTIFY changed FINAL)
@@ -47,7 +46,6 @@ public:
     RB_SINGLETON(PcViewModel)
 
     bool online() const { return m_online; }
-    bool waking() const { return m_waking; }
     double cpu() const { return m_cpu; }
     double gpu() const { return m_gpu; }
     double ram() const { return m_ram; }
@@ -78,9 +76,9 @@ public:
     QVariantList macros() const { return m_macros; }
 
     // Backend -> UI
-    void setConnection(bool online, bool waking)
+    void setConnection(bool online)
     {
-        m_online = online; m_waking = waking;
+        m_online = online;
         if (!online) m_netPeaks.clear();   // 重新上線不沿用舊峰值
         emit changed();
     }
@@ -116,7 +114,6 @@ public:
     void setMacros(const QVariantList &m) { m_macros = m; emit changed(); }
 
     // UI -> backend
-    Q_INVOKABLE void wake()     { emit commandRequested(QStringLiteral("pc.wake"), {}); }
     Q_INVOKABLE void shutdown() { emit commandRequested(QStringLiteral("pc.shutdown"), {}); }
     Q_INVOKABLE void sleep()    { emit commandRequested(QStringLiteral("pc.sleep"), {}); }
     Q_INVOKABLE void reboot()   { emit commandRequested(QStringLiteral("pc.reboot"), {}); }
@@ -175,7 +172,7 @@ private:
             .arg(tb ? QStringLiteral("TB") : QStringLiteral("GB"));
     }
     QString m_infoName, m_infoCpu, m_infoGpu, m_infoOs;
-    bool m_online = false, m_waking = false, m_muted = false;
+    bool m_online = false, m_muted = false;
     int m_lastVolume = 30;
     int m_lastMic = 30;
     int m_mic = 0;

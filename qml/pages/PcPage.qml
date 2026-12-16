@@ -32,7 +32,7 @@ Item {
                 headerContent: [
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: Pc.waking ? qsTr("Waking…") : Pc.online ? qsTr("Online") : qsTr("Offline")
+                        text: Pc.online ? qsTr("Online") : qsTr("Offline")
                         color: Pc.online ? Theme.primary : Theme.inkSurfaceVariant
                         font.pixelSize: Theme.labelM
                     }
@@ -47,7 +47,7 @@ Item {
                 Text {
                     visible: !Pc.online
                     anchors.centerIn: parent
-                    text: Pc.waking ? qsTr("Waking up the PC…") : qsTr("PC is off")
+                    text: qsTr("PC is off")
                     color: Theme.inkSurfaceVariant
                     font.pixelSize: Theme.bodyL
                 }

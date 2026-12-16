@@ -104,7 +104,6 @@ qt_add_qml_module(riserbot-frontend
         qml/components/CalendarCard.qml
         qml/components/CalendarGlance.qml
         qml/components/PcLevelSliders.qml
-        qml/components/PcOffline.qml
         # pages
         qml/pages/HomePage.qml
         qml/pages/WeatherPage.qml

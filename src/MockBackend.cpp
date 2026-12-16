@@ -87,7 +87,7 @@ MockBackend::MockBackend(QObject *parent) : QObject(parent)
     });
     pc->setLevels(45, 70, false, 60);
     pc->setHistory(toVariant(m_cpuHist), toVariant(m_gpuHist));
-    pc->setConnection(m_online, false);
+    pc->setConnection(m_online);
     tickPc();
 
     addModule();
@@ -144,27 +144,17 @@ void MockBackend::onCommand(const QString &type, const QVariantMap &args)
         m_remaining = m_total = 0;
         m_round = 1;
         publishPomodoro();
-    } else if (type == QLatin1String("pc.wake")) {
-        if (!m_online && !m_waking) {
-            m_waking = true;
-            pc->setConnection(false, true);
-            QTimer::singleShot(3000, this, [this] {
-                m_waking = false;
-                m_online = true;
-                PcViewModel::instance()->setConnection(true, false);
-            });
-        }
     } else if (type == QLatin1String("pc.shutdown") || type == QLatin1String("pc.sleep")) {
         m_online = false;
-        pc->setConnection(false, false);
+        pc->setConnection(false);
         tickPc();
     } else if (type == QLatin1String("pc.reboot")) {
         m_online = false;
-        pc->setConnection(false, false);
+        pc->setConnection(false);
         tickPc();
         QTimer::singleShot(4000, this, [this] {
             m_online = true;
-            PcViewModel::instance()->setConnection(true, false);
+            PcViewModel::instance()->setConnection(true);
         });
     } else if (type == QLatin1String("weather.refresh")) {
         if (m_networkUp)
@@ -340,7 +330,12 @@ void MockBackend::firmwareStep()
 
 void MockBackend::toggleOnline()
 {
-    onCommand(m_online ? QStringLiteral("pc.shutdown") : QStringLiteral("pc.wake"), {});
+    if (m_online) {
+        onCommand(QStringLiteral("pc.shutdown"), {});
+    } else {
+        m_online = true;
+        PcViewModel::instance()->setConnection(true);
+    }
 }
 
 void MockBackend::toggleNetwork()

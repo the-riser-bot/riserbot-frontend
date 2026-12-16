@@ -249,7 +249,7 @@ void RiserbotClient::dispatch(const QString &type, const QJsonObject &m)
     } else if (type == QLatin1String("network.result")) {
         NetworkViewModel::instance()->setResult(str("op"), str("ssid"), flag("ok"), str("code"));
     } else if (type == QLatin1String("pc.connection")) {
-        PcViewModel::instance()->setConnection(flag("online"), flag("waking"));
+        PcViewModel::instance()->setConnection(flag("online"));
     } else if (type == QLatin1String("pc.stats")) {
         // cpuTemp/gpuTemp may be null (plan.md §4); null becomes -1 here and PcDial.qml shows it as "--"
         PcViewModel::instance()->setStats(num("cpu"), num("gpu"), num("ramUsedGB"), num("ramTotalGB"),

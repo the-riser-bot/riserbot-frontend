@@ -46,10 +46,7 @@ QVariantMap SettingsViewModel::defaults()
         {"pomodoro.autoNext", true},
         {"pomodoro.sound", true},
 
-        {"pc.mac", "AA:BB:CC:DD:EE:FF"},
         {"pc.confirmPower", true},
-        {"pc.wakeRetries", 3},
-        {"pc.wakeTimeout", 90},                     // seconds
 
         {"appearance.mode", "light"},               // dark | light | auto (auto follows the night hours)
         {"appearance.accent", "blue"},              // red orange yellow green blue indigo violet white black
@@ -153,7 +150,7 @@ void SettingsViewModel::resetDefaults()
     const QVariantMap d = defaults();
     // Read-only facts stay as the backend reported them
     for (auto it = d.cbegin(); it != d.cend(); ++it) {
-        if (it.key().startsWith(QLatin1String("system.backend")) || it.key() == QLatin1String("pc.mac")
+        if (it.key().startsWith(QLatin1String("system.backend"))
             || it.key().startsWith(QLatin1String("weather.lat")) || it.key().startsWith(QLatin1String("weather.lon"))
             || it.key() == QLatin1String("weather.city"))
             continue;

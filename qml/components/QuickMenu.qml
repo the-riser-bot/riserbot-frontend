@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import RiserBot
 
-// PC power menu (power on, shut down, restart, sleep, log out, lock), opened from the power
+// PC power menu (shut down, restart, sleep, log out, lock), opened from the power
 // tile (PowerTile) on the home, PC and Apps pages. A centred M3 dialog over a dimmed scrim; rows are 52 px with a leading icon.
 Item {
     id: root
@@ -27,14 +27,13 @@ Item {
     function run(id) {
         close()
         switch (id) {
-        case "wake":     Pc.wake(); break
         case "lock":     Pc.lock(); break
         case "shutdown": guarded(qsTr("Shut down PC?"), qsTr("Unsaved work on the PC may be lost."),
                                  qsTr("Shut down"), function () { Pc.shutdown() }); break
         case "reboot":   guarded(qsTr("Restart PC?"), qsTr("Unsaved work on the PC may be lost."),
                                  qsTr("Restart"), function () { Pc.reboot() }); break
         case "sleep":    guarded(qsTr("Put PC to sleep?"),
-                                 qsTr("The PC will go to sleep. You can wake it with Power on."),
+                                 qsTr("The PC will go to sleep."),
                                  qsTr("Sleep"), function () { Pc.sleep() }); break
         case "logout":   guarded(qsTr("Log out of PC?"), qsTr("Unsaved work on the PC may be lost."),
                                  qsTr("Log out"), function () { Pc.logout() }); break
@@ -48,7 +47,6 @@ Item {
 
         Repeater {
             model: [
-                { id: "wake",     icon: "wake",    label: qsTr("Power on") },
                 { id: "shutdown", icon: "power",   label: qsTr("Shut down"), danger: true },
                 { id: "reboot",   icon: "restart", label: qsTr("Restart") },
                 { id: "sleep",    icon: "moon",    label: qsTr("Sleep") },
@@ -59,7 +57,7 @@ Item {
             Item {
                 id: row
                 required property var modelData
-                readonly property bool usable: modelData.id === "wake" ? (!Pc.online && !Pc.waking) : Pc.online
+                readonly property bool usable: Pc.online
 
                 Layout.fillWidth: true
                 Layout.preferredHeight: 52

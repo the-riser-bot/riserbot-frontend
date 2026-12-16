@@ -110,13 +110,11 @@ private slots:
         QCOMPARE(o["values"].toObject()["pomodoro.focus"].toInt(), 30);
     }
 
-    void pcShutdownAndWake()
+    void pcShutdown()
     {
         helloAndSync();
         send(R"({"type":"pc.shutdown"})");
         QCOMPARE(obj(readLine()), (QJsonObject{{"type", "pc.connection"}, {"online", false}, {"waking", false}}));
-        send(R"({"type":"pc.wake"})");
-        QCOMPARE(obj(readLine()), (QJsonObject{{"type", "pc.connection"}, {"online", true}, {"waking", false}}));
     }
 
     void micCommandsAnswerLevels()

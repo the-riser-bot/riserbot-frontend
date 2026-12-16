@@ -363,24 +363,6 @@
     </message>
 </context>
 <context>
-    <name>PcOffline</name>
-    <message>
-        <location filename="../qml/components/PcOffline.qml" line="11"/>
-        <source>Waking up the PC…</source>
-        <translation>正在喚醒電腦…</translation>
-    </message>
-    <message>
-        <location filename="../qml/components/PcOffline.qml" line="11"/>
-        <source>PC is off</source>
-        <translation>電腦已關機</translation>
-    </message>
-    <message>
-        <location filename="../qml/components/PcOffline.qml" line="19"/>
-        <source>Power on</source>
-        <translation>開機</translation>
-    </message>
-</context>
-<context>
     <name>PcPage</name>
     <message>
         <location filename="../qml/pages/PcPage.qml" line="97"/>
@@ -399,11 +381,6 @@
     </message>
     <message>
         <location filename="../qml/pages/PcPage.qml" line="35"/>
-        <source>Waking…</source>
-        <translation>開機中…</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/PcPage.qml" line="35"/>
         <source>Online</source>
         <translation>在線</translation>
     </message>
@@ -411,11 +388,6 @@
         <location filename="../qml/pages/PcPage.qml" line="35"/>
         <source>Offline</source>
         <translation>離線</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/PcPage.qml" line="50"/>
-        <source>Waking up the PC…</source>
-        <translation>正在喚醒電腦…</translation>
     </message>
     <message>
         <location filename="../qml/pages/PcPage.qml" line="50"/>
@@ -537,8 +509,8 @@
     </message>
     <message>
         <location filename="../qml/components/QuickMenu.qml" line="37"/>
-        <source>The PC will go to sleep. You can wake it with Power on.</source>
-        <translation>電腦將進入睡眠，可用「開機」喚醒。</translation>
+        <source>The PC will go to sleep.</source>
+        <translation>電腦將進入睡眠。</translation>
     </message>
     <message>
         <location filename="../qml/components/QuickMenu.qml" line="38"/>
@@ -556,11 +528,6 @@
         <location filename="../qml/components/QuickMenu.qml" line="55"/>
         <source>Log out</source>
         <translation>登出</translation>
-    </message>
-    <message>
-        <location filename="../qml/components/QuickMenu.qml" line="51"/>
-        <source>Power on</source>
-        <translation>開機</translation>
     </message>
     <message>
         <location filename="../qml/components/QuickMenu.qml" line="56"/>
@@ -995,39 +962,6 @@
         <location filename="../qml/settings/SettingsPc.qml" line="6"/>
         <source>PC</source>
         <translation>電腦</translation>
-    </message>
-    <message>
-        <location filename="../qml/settings/SettingsPc.qml" line="11"/>
-        <source>Power on</source>
-        <translation>開機</translation>
-    </message>
-    <message>
-        <location filename="../qml/settings/SettingsPc.qml" line="15"/>
-        <source>MAC address</source>
-        <translation>MAC 位址</translation>
-    </message>
-    <message>
-        <location filename="../qml/settings/SettingsPc.qml" line="16"/>
-        <source>Target of the Wake-on-LAN packet</source>
-        <translation>網路喚醒封包的目標</translation>
-    </message>
-    <message>
-        <location filename="../qml/settings/SettingsPc.qml" line="23"/>
-        <location filename="../qml/settings/SettingsPc.qml" line="25"/>
-        <source>Retries</source>
-        <translation>重試次數</translation>
-    </message>
-    <message>
-        <location filename="../qml/settings/SettingsPc.qml" line="30"/>
-        <location filename="../qml/settings/SettingsPc.qml" line="32"/>
-        <source>Wait for PC to come online</source>
-        <translation>等待電腦上線</translation>
-    </message>
-    <message>
-        <location filename="../qml/settings/SettingsPc.qml" line="31"/>
-        <location filename="../qml/settings/SettingsPc.qml" line="32"/>
-        <source>sec</source>
-        <translation>秒</translation>
     </message>
     <message>
         <location filename="../qml/settings/SettingsPc.qml" line="35"/>

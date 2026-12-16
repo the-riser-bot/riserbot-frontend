@@ -431,8 +431,8 @@ private slots:
         const auto sample = [pc](double down, double up) {
             pc->setStats(0, 0, 0, 0, 0, 0, 0, 0, 0, down, up);
         };
-        pc->setConnection(false, false);
-        pc->setConnection(true, false);
+        pc->setConnection(false);
+        pc->setConnection(true);
         QCOMPARE(pc->netScaleMBs(), 1.0);
         sample(0.2, 0.1);
         QCOMPARE(pc->netScaleMBs(), 1.0);          // floor
@@ -443,9 +443,9 @@ private slots:
         QCOMPARE(pc->netScaleMBs(), 8.0);          // still inside the 60 samples
         sample(3.0, 0.0);
         QCOMPARE(pc->netScaleMBs(), 3.0);          // peak dropped out
-        pc->setConnection(false, false);
+        pc->setConnection(false);
         QCOMPARE(pc->netScaleMBs(), 1.0);          // cleared when offline
-        pc->setConnection(true, false);
+        pc->setConnection(true);
         QCOMPARE(pc->netScaleMBs(), 1.0);
     }
 

@@ -114,8 +114,6 @@ void FakeServer::handleCommand(const QString &type, const QJsonObject &msg)
         sendPomodoro();
     } else if (type.startsWith(QLatin1String("pomodoro."))) {
         sendPomodoro();   // not valid in this state: just restate the truth
-    } else if (type == QLatin1String("pc.wake")) {
-        send({{"type", "pc.connection"}, {"online", true}, {"waking", false}});
     } else if (type == QLatin1String("pc.shutdown")) {
         send({{"type", "pc.connection"}, {"online", false}, {"waking", false}});
     } else if (type == QLatin1String("pc.volume")) {

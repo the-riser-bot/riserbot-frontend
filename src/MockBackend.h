@@ -51,7 +51,7 @@ private:
     QTimer m_fwTimer;
 
     // pc
-    bool m_online = true, m_waking = false;
+    bool m_online = true;
     static constexpr double kMockRamTotalGB = 64;   // try 192 to see the TB format
     static constexpr double kMockDiskTotalGB = 1862;   // all disks summed (~2 TB)
     double m_cpu = 28, m_gpu = 12, m_ram = 58;   // m_ram in %
