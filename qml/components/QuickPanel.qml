@@ -4,7 +4,7 @@ import RiserBot
 
 // Quick panel: pulled down from the top edge, laid out like Android quick settings.
 //
-//   socket status: [dot] state   Sent N   Received N   Last received HH:mm:ss   IP   date time [gear]
+//   socket status: [dot] state   IP   date time [gear]
 //   [ Pi backlight ................................................. ]
 //   [ 3 x 2 launcher tiles .......  ]  [ PC volume .................. ]
 //                                      [ PC microphone .............. ]
@@ -41,13 +41,13 @@ PullDownSheet {
         height: Math.round(root.height * 0.8) - y
         spacing: 8
 
-        // socket connection status to riserbotd, with traffic counters
+        // socket connection status to riserbotd
         RowLayout {
             Layout.fillWidth: true
             Layout.preferredHeight: 40
             spacing: 10
 
-            // state and counters share one outline, the same height as the chips on the right
+            // dot and state share one outline, the same height as the chips on the right
             Rectangle {
                 Layout.alignment: Qt.AlignVCenter
                 implicitWidth: status.implicitWidth + 24
@@ -76,21 +76,6 @@ PullDownSheet {
                               : Settings.backendState === "offline" ? qsTr("Offline")
                               : qsTr("Mock")
                         color: Theme.inkSurface
-                        font.pixelSize: Theme.bodyM
-                    }
-                    Text {
-                        text: qsTr("Sent %1").arg(Settings.ipcSent)
-                        color: Theme.inkSurfaceVariant
-                        font.pixelSize: Theme.bodyM
-                    }
-                    Text {
-                        text: qsTr("Received %1").arg(Settings.ipcReceived)
-                        color: Theme.inkSurfaceVariant
-                        font.pixelSize: Theme.bodyM
-                    }
-                    Text {
-                        text: qsTr("Last received %1").arg(Settings.ipcLastReceived || "—")
-                        color: Theme.inkSurfaceVariant
                         font.pixelSize: Theme.bodyM
                     }
                 }

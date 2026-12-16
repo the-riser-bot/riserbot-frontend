@@ -586,21 +586,6 @@
         <translation>模擬</translation>
     </message>
     <message>
-        <location filename="../qml/components/QuickPanel.qml" line="66"/>
-        <source>Sent %1</source>
-        <translation>送出 %1</translation>
-    </message>
-    <message>
-        <location filename="../qml/components/QuickPanel.qml" line="71"/>
-        <source>Received %1</source>
-        <translation>收到 %1</translation>
-    </message>
-    <message>
-        <location filename="../qml/components/QuickPanel.qml" line="77"/>
-        <source>Last received %1</source>
-        <translation>最後收到 %1</translation>
-    </message>
-    <message>
         <location filename="../qml/components/QuickPanel.qml" line="162"/>
         <source>Ethernet (LAN)</source>
         <translation>有線網路 (LAN)</translation>
