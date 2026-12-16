@@ -169,9 +169,11 @@ struct DevOptions
 
 int main(int argc, char *argv[])
 {
-    // 4x MSAA keeps Shape-drawn charts and rings smooth.
+    // MSAA off: it costs GPU time on the Pi, and only the dashed progress stroke in TrackTimer is not
+    // antialiased by itself. Don't use 2 as a middle ground: the CM4's V3D only does 4x.
+    // QSG_SAMPLES=4 turns it back on at runtime.
     QSurfaceFormat fmt;
-    fmt.setSamples(4);
+    fmt.setSamples(0);
     QSurfaceFormat::setDefaultFormat(fmt);
 
     // Grayscale text AA: fontconfig may ask for subpixel (RGB) AA, which Qt Quick draws as coloured
