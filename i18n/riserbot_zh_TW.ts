@@ -696,6 +696,11 @@
         <translation>模擬</translation>
     </message>
     <message>
+        <location filename="../qml/settings/SettingsAbout.qml" line="38"/>
+        <source>Backend version</source>
+        <translation>後端版本</translation>
+    </message>
+    <message>
         <location filename="../qml/settings/SettingsAbout.qml" line="39"/>
         <source>Device</source>
         <translation>裝置</translation>

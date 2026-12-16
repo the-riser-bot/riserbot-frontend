@@ -35,6 +35,7 @@ SettingsDetail {
                 : Settings.backendState === "offline" ? qsTr("Offline")
                 : qsTr("Mock")
     }
+    SettingItem { width: parent.width; icon: "server"; title: qsTr("Backend version"); valueText: Settings.backendVersion || "—"; info: true }
 
     SettingHeader { width: parent.width; text: qsTr("Device") }
     SettingItem { width: parent.width; icon: "monitor"; title: qsTr("Model"); valueText: root.a.device; info: true }
