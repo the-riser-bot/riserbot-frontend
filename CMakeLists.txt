@@ -1,6 +1,14 @@
 cmake_minimum_required(VERSION 3.21)
-project(riserbot-frontend VERSION 0.4.0 LANGUAGES CXX)
-add_compile_definitions(RISERBOT_VERSION="${PROJECT_VERSION}")
+project(riserbot-frontend VERSION 0.5.0 LANGUAGES CXX)
+# 版本字串 X.Y.Z+<commit>：X.Y.Z 改上面的 project(VERSION)，commit 每次 build 重新取
+set(RISERBOT_COMMIT "" CACHE STRING "Commit id to embed; empty = ask git")
+set(RB_VERSION_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated)
+add_custom_target(riserbot_version
+    COMMAND ${CMAKE_COMMAND} "-DRB_SRC=${CMAKE_CURRENT_SOURCE_DIR}" "-DRB_OUT=${RB_VERSION_DIR}/riserbot_version.h"
+            "-DRB_VERSION=${PROJECT_VERSION}" "-DRB_COMMIT=${RISERBOT_COMMIT}"
+            -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/version.cmake
+    BYPRODUCTS ${RB_VERSION_DIR}/riserbot_version.h
+    VERBATIM)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -163,7 +171,8 @@ add_custom_command(TARGET riserbot-frontend POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
             ${CMAKE_CURRENT_SOURCE_DIR}/${RB_UI_COMMON}/fonts $<TARGET_FILE_DIR:riserbot-frontend>/fonts)
 
-target_include_directories(riserbot-frontend PRIVATE src ${RB_UI_COMMON}/src)
+add_dependencies(riserbot-frontend riserbot_version)
+target_include_directories(riserbot-frontend PRIVATE src ${RB_UI_COMMON}/src ${RB_VERSION_DIR})
 target_link_libraries(riserbot-frontend PRIVATE Qt6::Quick Qt6::QuickControls2 Qt6::Network)
 
 # Unit tests (ctest): RiserbotClient against a QLocalServer
@@ -186,7 +195,8 @@ if(RISERBOT_BUILD_TESTS)
         src/LauncherViewModel.h
         src/WeatherViewModel.h
     )
-    target_include_directories(tst_riserbotclient PRIVATE src ${RB_UI_COMMON}/src)
+    add_dependencies(tst_riserbotclient riserbot_version)
+    target_include_directories(tst_riserbotclient PRIVATE src ${RB_UI_COMMON}/src ${RB_VERSION_DIR})
     target_link_libraries(tst_riserbotclient PRIVATE Qt6::Test Qt6::Qml Qt6::Network Qt6::Gui)
     add_test(NAME tst_riserbotclient COMMAND tst_riserbotclient)
 

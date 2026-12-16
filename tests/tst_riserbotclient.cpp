@@ -1,6 +1,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLocalServer>
+#include <QRegularExpression>
 #include <QLocalSocket>
 #include <QSettings>
 #include <QSignalSpy>
@@ -117,6 +118,26 @@ private slots:
         QCOMPARE(o["type"].toString(), QStringLiteral("hello"));
         QCOMPARE(o["proto"].toInt(), 1);
         QCOMPARE(o["client"].toString(), QStringLiteral("riserbot-frontend"));
+    }
+
+    void backendVersionFollowsTheConnection()
+    {
+        auto *s = SettingsViewModel::instance();
+        m_client->start();
+        QVERIFY(accept());
+        QVERIFY(!readLine().isEmpty());
+        sendLine(R"({"type":"hello.ack","proto":1,"version":"9.8.7"})");
+        QTRY_COMPARE(s->backendVersion(), QStringLiteral("9.8.7"));
+        m_peer->disconnectFromServer();   // a stale version must not stay on the About page
+        QTRY_COMPARE(s->backendVersion(), QString());
+    }
+
+    void aboutVersionCarriesTheCommit()
+    {
+        const QString v = SettingsViewModel::instance()->about().value(QStringLiteral("version")).toString();
+        // X.Y.Z+<commit>[-dirty]; "unknown" when built outside a git checkout
+        const QRegularExpression re(QStringLiteral(R"(^\d+\.\d+\.\d+\+([0-9a-f]{7,}(-dirty)?|unknown)$)"));
+        QVERIFY2(re.match(v).hasMatch(), qPrintable(v));
     }
 
     void snapshotUpdatesViewModels()

@@ -1,5 +1,7 @@
 #include "SettingsViewModel.h"
 
+#include "riserbot_version.h"
+
 #include <QDate>
 #include <QTime>
 #include <QFile>
@@ -95,6 +97,14 @@ void SettingsViewModel::setBackendState(const QString &state)
 
     m_backendState = state; // 切換狀態
     emit backendStateChanged();
+}
+
+void SettingsViewModel::setBackendVersion(const QString &version)
+{
+    if (m_backendVersion == version)
+        return;
+    m_backendVersion = version;
+    emit backendVersionChanged();
 }
 
 void SettingsViewModel::countIpcSent()

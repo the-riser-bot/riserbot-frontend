@@ -87,7 +87,9 @@ elif [ $build = 1 ]; then
   # external/ 是 submodule，要一起傳；git 資料與 .claude 在 Pi 上用不到
   rsync -a --delete --exclude build/ --exclude '*.user' --exclude .git --exclude .claude "$src/" "$target:$dir/"
   step 3 "Building on the Pi"
-  ssh -t "$target" "cd ~/$dir && cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=$type -DCMAKE_CXX_FLAGS=-g && cmake --build build --target riserbot-frontend"
+  # Pi 上沒有 .git，commit id 在 PC 上取好傳過去（拿不到就是空字串 -> unknown）
+  commit="$(git -C "$src" describe --always --dirty --abbrev=7 --exclude='*' 2>/dev/null || true)"
+  ssh -t "$target" "cd ~/$dir && cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=$type -DRISERBOT_COMMIT=$commit -DCMAKE_CXX_FLAGS=-g && cmake --build build --target riserbot-frontend"
   step 4 "Nothing to copy (built on the Pi)"
 else
   step 2 "Skipped sync (--no-build)"; step 3 "Skipped build (--no-build)"; step 4 "Nothing to copy"

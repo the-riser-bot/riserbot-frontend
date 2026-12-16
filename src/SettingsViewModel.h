@@ -21,6 +21,8 @@ class SettingsViewModel : public QObject
 public:
     explicit SettingsViewModel(QObject *parent);
     Q_PROPERTY(QString backendState READ backendState NOTIFY backendStateChanged FINAL)
+    // riserbotd version from hello.ack; empty while not connected
+    Q_PROPERTY(QString backendVersion READ backendVersion NOTIFY backendVersionChanged FINAL)
     // Socket traffic counters for the quick panel: messages sent / received (JSON objects only)
     Q_PROPERTY(int ipcSent READ ipcSent NOTIFY ipcStatsChanged FINAL)
     Q_PROPERTY(int ipcReceived READ ipcReceived NOTIFY ipcStatsChanged FINAL)
@@ -37,6 +39,9 @@ public:
     // "mock" | "online" | "offline"
     QString backendState() const { return m_backendState; }
     void setBackendState(const QString &state);
+
+    QString backendVersion() const { return m_backendVersion; }
+    void setBackendVersion(const QString &version);
 
     int ipcSent() const { return m_ipcSent; }
     int ipcReceived() const { return m_ipcReceived; }
@@ -61,12 +66,14 @@ public:
 signals:
     void changed();
     void backendStateChanged();
+    void backendVersionChanged();
     void ipcStatsChanged();
     void commandRequested(const QString &type, const QVariantMap &args);
 
 private:
     static QVariantMap defaults();
     QString m_backendState = QStringLiteral("mock");
+    QString m_backendVersion;
     int m_ipcSent = 0;
     int m_ipcReceived = 0;
     QString m_ipcLastReceived;

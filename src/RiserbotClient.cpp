@@ -127,6 +127,7 @@ void RiserbotClient::onDisconnected()
 {
     m_buf.clear();
     m_synced = false;
+    SettingsViewModel::instance()->setBackendVersion({});
     NetworkViewModel::instance()->resetPending();   // 進行中的掃描／連線不會再有回應
     if (m_ready) {
         m_ready = false;
@@ -228,6 +229,7 @@ void RiserbotClient::dispatch(const QString &type, const QJsonObject &m)
         }
         m_ready = true;
         m_attempt = 0;
+        SettingsViewModel::instance()->setBackendVersion(str("version"));
         NetworkViewModel::instance()->resetPending();   // 離線時按的指令沒送出去
         emit connectionChanged(true);
     } else if (type == QLatin1String("sync.done")) {
