@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import RiserBot
 
 // PC status as a four-part dial (used on the PC page): CPU top left, RAM top right,
-// GPU bottom left, network speeds bottom right
+// GPU bottom left, network speeds bottom right.
 // `detailed` adds a detail line under each value (GPU temperature, memory in use) and larger digits.
 Item {
     id: root
@@ -26,7 +26,7 @@ Item {
 
         Column {
             anchors.centerIn: parent
-            width: parent.width - 16          // keeps clear of the centre circle
+            width: parent.width - 16
             Text {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
