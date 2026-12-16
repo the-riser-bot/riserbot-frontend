@@ -41,15 +41,8 @@ SettingsDetail {
         width: parent.width
         icon: "globe"
         title: qsTr("Coordinates")
-        summary: qsTr("Edit in the desktop app")
+        summary: qsTr("Set in CatToolbox")
         valueText: Number(root.s["weather.lat"]).toFixed(3) + ", " + Number(root.s["weather.lon"]).toFixed(3)
-        info: true
-    }
-    SettingItem {
-        width: parent.width
-        icon: "key"
-        title: qsTr("OpenWeather API key")
-        valueText: root.s["weather.apiKeySet"] ? qsTr("Configured") : qsTr("Not set")
         info: true
     }
 
@@ -62,5 +55,11 @@ SettingsDetail {
                                : qsTr("Updated %1").arg(LocaleManager.timeText(Weather.updatedAtMs))
         chevron: true
         onClicked: Weather.refresh()
+    }
+    SettingItem {
+        width: parent.width
+        icon: "cloud"
+        title: qsTr("Weather data by Open-Meteo.com")
+        info: true
     }
 }

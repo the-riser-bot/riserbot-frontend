@@ -149,7 +149,7 @@ private slots:
 
         m_client->sendCommand(QStringLiteral("network.connect"),
                               {{"ssid", "Lab"}, {"password", "hunter2hunter2"}});
-        m_client->sendCommand(QStringLiteral("config.set"), {{"weather.apiKey", "abcdef123456"}});
+        m_client->sendCommand(QStringLiteral("config.set"), {{"agent.token", "abcdef123456"}});
         sendLine(R"({"type":"pair.code","code":"123456","expiresMs":1})");
 
         QTRY_COMPARE(shownLines().size(), 3);

@@ -35,7 +35,7 @@ public:
     bool stale() const { return m_stale; }
 
     // Backend -> UI. `description` is the one display string the backend
-    // supplies (OpenWeather, already in the active language).
+    // supplies (from the WMO weather code, already in the active language).
     void setCurrent(double temp, double feels, int humidity,
                     const QString &condition, const QString &description)
     {

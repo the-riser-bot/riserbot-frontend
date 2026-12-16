@@ -56,7 +56,7 @@ MockBackend::MockBackend(QObject *parent) : QObject(parent)
     connect(ModuleListModel::instance(), &ModuleListModel::commandRequested, this, &MockBackend::onCommand);
     connect(SettingsViewModel::instance(), &SettingsViewModel::commandRequested, this, &MockBackend::onCommand);
     connect(LocaleManager::instance(), &LocaleManager::commandRequested, this, &MockBackend::onCommand);
-    // Weather description follows the UI language (as OpenWeather would with lang=...)
+    // Weather description follows the UI language (as riserbotd does)
     connect(LocaleManager::instance(), &LocaleManager::localeChanged, this, &MockBackend::publishWeather);
 
     m_weatherAt = QDateTime::currentMSecsSinceEpoch();

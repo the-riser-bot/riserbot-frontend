@@ -30,7 +30,6 @@ QVariantMap SettingsViewModel::defaults()
         {"weather.city", "Taipei"},
         {"weather.lat", 25.033},
         {"weather.lon", 121.565},
-        {"weather.apiKeySet", true},
 
         {"calendar.google", true},
         {"calendar.outlook", false},
@@ -146,7 +145,7 @@ void SettingsViewModel::resetDefaults()
     for (auto it = d.cbegin(); it != d.cend(); ++it) {
         if (it.key().startsWith(QLatin1String("system.backend")) || it.key() == QLatin1String("pc.mac")
             || it.key().startsWith(QLatin1String("weather.lat")) || it.key().startsWith(QLatin1String("weather.lon"))
-            || it.key() == QLatin1String("weather.city") || it.key() == QLatin1String("weather.apiKeySet"))
+            || it.key() == QLatin1String("weather.city"))
             continue;
         m_values.insert(it.key(), it.value());
         QSettings().remove(it.key());

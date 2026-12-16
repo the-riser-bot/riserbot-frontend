@@ -1355,18 +1355,12 @@
     </message>
     <message>
         <location filename="../qml/settings/SettingsWeather.qml" line="44"/>
-        <source>Edit in the desktop app</source>
-        <translation>請在桌面端編輯</translation>
+        <source>Set in CatToolbox</source>
+        <translation>請在 CatToolbox 設定</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsWeather.qml" line="51"/>
-        <source>OpenWeather API key</source>
-        <translation>OpenWeather API 金鑰</translation>
-    </message>
-    <message>
-        <location filename="../qml/settings/SettingsWeather.qml" line="52"/>
-        <source>Configured</source>
-        <translation>已設定</translation>
+        <source>Weather data by Open-Meteo.com</source>
+        <translation>天氣資料由 Open-Meteo.com 提供</translation>
     </message>
     <message>
         <location filename="../qml/settings/SettingsWeather.qml" line="52"/>
