@@ -11,6 +11,7 @@
 #include <QSurfaceFormat>
 #include <QTimer>
 
+#include "riserbot_version.h"
 #include "DebugLog.h"
 #include "LocaleManager.h"
 #include "MockBackend.h"
@@ -180,6 +181,7 @@ int main(int argc, char *argv[])
 
     QGuiApplication app(argc, argv);
     app.setApplicationName(QStringLiteral("riserbot-frontend"));
+    app.setApplicationVersion(QStringLiteral(RISERBOT_VERSION));   // sent to riserbotd in hello
     app.setOrganizationName(QStringLiteral("RiserBot"));   // QSettings location
     DebugLog::install();   // 之後所有訊息都進「其他 > 除錯記錄」
 

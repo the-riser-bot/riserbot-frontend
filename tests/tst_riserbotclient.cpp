@@ -112,12 +112,14 @@ private slots:
 
     void sendsHelloOnConnect()
     {
+        QCoreApplication::setApplicationVersion(QStringLiteral("9.9.9"));
         m_client->start();
         QVERIFY(accept());
         const QJsonObject o = QJsonDocument::fromJson(readLine()).object();
         QCOMPARE(o["type"].toString(), QStringLiteral("hello"));
         QCOMPARE(o["proto"].toInt(), 1);
         QCOMPARE(o["client"].toString(), QStringLiteral("riserbot-frontend"));
+        QCOMPARE(o["version"].toString(), QStringLiteral("9.9.9"));
     }
 
     void backendVersionFollowsTheConnection()
