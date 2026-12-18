@@ -84,12 +84,24 @@ component ClockWeatherCard inherits Card {
 
     VerticalLayout {
         spacing: 2px;
-        VerticalLayout {
+        Rectangle {
             vertical-stretch: 1;
-            alignment: center;
-            spacing: 4px;
-            ClockView { height: 74px; family-key: SettingsVM.appearance-clock-font; }
-            Text { text: ClockVM.date; color: Theme.ink-surface-variant; font-size: 14px; horizontal-alignment: center; overflow: elide; }
+            // clock and date centred together; the date sits right under the digits
+            clk := ClockView {
+                width: parent.width;
+                height: parent.height - 20px;
+                y: (parent.height - (self.visual-height + 4px + 20px)) / 2 + self.visual-height / 2 - self.height / 2;
+                family-key: SettingsVM.appearance-clock-font;
+            }
+            Text {
+                y: clk.y + clk.height / 2 + clk.visual-height / 2 + 4px;
+                width: parent.width;
+                text: ClockVM.date;
+                color: Theme.ink-surface-variant;
+                font-size: 14px;
+                horizontal-alignment: center;
+                overflow: elide;
+            }
         }
         HorizontalLayout {
             height: 26px;

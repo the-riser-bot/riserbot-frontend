@@ -51,6 +51,15 @@ export global Theme {
         return key == "lcd" ? 0.16 : key == "aldrich" ? 0.09 : key == "bungee" ? 0.045 : 0.0;
     }
 
+    // measured with Qt (QFontMetricsF at 100 px): height of the digits and how far they sit off the text box's centre,
+    // both as fractions of the font size (a font's line box is not centred on its digits, e.g. Aldrich)
+    public pure function clock-digit-h(key: string) -> float {
+        return key == "system" ? 0.76 : key == "lcd" ? 0.78 : key == "pixel" ? 1.0 : key == "aldrich" ? 0.71 : 0.76;
+    }
+    public pure function clock-digit-shift(key: string) -> float {
+        return key == "system" ? 0.02 : key == "lcd" ? -0.02 : key == "aldrich" ? 0.045 : 0.0;
+    }
+
     out property <length> gap: 10px;
     out property <length> radius: 8px;      // card corners (Qt shapeSm)
     out property <length> dots-h: 20px;

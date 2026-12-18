@@ -12,6 +12,8 @@ export component ClockView inherits Rectangle {
     property <float> cell-r: max(m0.preferred-width, m1.preferred-width, m2.preferred-width, m3.preferred-width, m4.preferred-width,
                                  m5.preferred-width, m6.preferred-width, m7.preferred-width, m8.preferred-width, m9.preferred-width) / 100px;
     property <float> colon-r: mc.preferred-width / 100px;
+    // height of what is drawn (the digits), so a caller can put the date right under them
+    out property <length> visual-height: Theme.clock-digit-h(family-key) * fs;
     property <length> fs: min(root.height * 0.85, root.width / (4 * cell-r + colon-r)) * Theme.clock-scale(family-key);
 
     // measuring texts (invisible): the widest digit and the colon
@@ -46,6 +48,6 @@ export component ClockView inherits Rectangle {
     for d[i] in ClockVM.digits: Rectangle {
         x: root.x0 + (i < 2 ? i : i - 2) * root.cell-r * root.fs + (i < 2 ? 0px : 2 * root.cell-r * root.fs + root.colon-r * root.fs);
         width: root.cell-r * root.fs;
-        Text { width: parent.width; height: root.height; text: d; font-family: root.family; font-size: root.fs; color: root.ink; horizontal-alignment: center; vertical-alignment: center; }
+        Text { y: Theme.clock-digit-shift(root.family-key) * root.fs; width: parent.width; height: root.height; text: d; font-family: root.family; font-size: root.fs; color: root.ink; horizontal-alignment: center; vertical-alignment: center; }
     }
 }
