@@ -49,8 +49,21 @@ struct LauncherApp {
     std::string id, name, icon;   // the desktop agent owns the real command; the UI only sends the id
 };
 
+struct PcMacro {
+    std::string id, name;   // built-in ids (mute, screenshot, lock) are translated by the View; others show `name`
+};
+
 struct PcSnapshot {
     bool online = true;
+    double cpu = 0, gpu = 0;                 // percent
+    double ramUsedGB = 0, ramTotalGB = 0;
+    int cpuMHz = 0;                          // 0 = unknown
+    int gpuTemp = -1;                        // -1 = unknown
+    double netDownMBs = 0, netUpMBs = 0;
+    int volume = 0, brightness = 0, mic = 0; // percent
+    bool muted = false, micMuted = false;
+    std::string infoName, infoCpu, infoGpu, infoOs;
+    std::vector<PcMacro> macros;
 };
 
 class IBackend {

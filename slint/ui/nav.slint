@@ -1,6 +1,11 @@
-// Which full screen is open. Pure View state: no C++ involved. Home is always underneath.
+// Navigation state. Pure View state: no C++ involved.
+//   page   : which swipe page is shown (0 Home, 1 PC)
+//   screen : a full screen opened over the pages (weather, calendar, apps)
+//   locked : a slider is being dragged; swiping between pages is off until it is released
 export enum Screen { home, apps, weather, calendar }
 
 export global Nav {
+    in-out property <int> page: 0;
     in-out property <Screen> screen: Screen.home;
+    in-out property <bool> locked: false;
 }

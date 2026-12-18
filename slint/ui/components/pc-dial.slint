@@ -1,0 +1,59 @@
+import { Theme } from "../theme.slint";
+import { Icons } from "../generated/icons.slint";
+import { PcVM } from "../viewmodels.slint";
+import { Icon } from "icon.slint";
+
+// One quarter of the dial: label and percentage on a tinted block (orange from 86 %).
+component Quarter inherits Rectangle {
+    in property <string> label;
+    in property <float> value;   // 0..100
+    in property <string> sub;
+    in property <color> tint: Theme.primary-container;
+    property <bool> hot: value >= 86;
+
+    border-radius: 8px;
+    background: hot ? Theme.orange.with-alpha(0.3) : tint;
+    VerticalLayout {
+        alignment: center;
+        padding-left: 8px;
+        padding-right: 8px;
+        Text { text: root.label; color: root.hot ? Theme.orange : Theme.ink-surface-variant; font-size: 12px; horizontal-alignment: center; }
+        Text { text: Math.round(root.value) + "%"; color: root.hot ? Theme.orange : Theme.ink-surface; font-size: 30px; horizontal-alignment: center; }
+        Text { text: root.sub == "" ? " " : root.sub; color: Theme.ink-surface-variant; font-size: 12px; horizontal-alignment: center; overflow: elide; }
+    }
+}
+
+component SpeedRow inherits HorizontalLayout {
+    in property <string> glyph;
+    in property <color> tint;
+    in property <string> speed;
+    alignment: center;
+    spacing: 4px;
+    Icon { text: root.glyph; size: 18px; color: root.tint; width: 20px; }
+    Text { text: root.speed; color: Theme.ink-surface; font-size: 16px; vertical-alignment: center; }
+}
+
+// PC status as a four-part dial: CPU, RAM, GPU and the network speeds.
+export component PcDial inherits Rectangle {
+    GridLayout {
+        spacing: 3px;
+        Row {
+            Quarter { label: @tr("CPU"); value: PcVM.cpu; sub: PcVM.cpu-sub; tint: Theme.primary-container; }
+            Quarter { label: @tr("RAM"); value: PcVM.ram; sub: PcVM.ram-sub; tint: Theme.secondary-container; }
+        }
+        Row {
+            Quarter { label: @tr("GPU"); value: PcVM.gpu; sub: PcVM.gpu-sub; tint: Theme.tertiary.with-alpha(0.3); }
+            Rectangle {
+                border-radius: 8px;
+                background: Theme.surface-container-high;
+                VerticalLayout {
+                    alignment: center;
+                    spacing: 8px;
+                    Text { text: @tr("LAN"); color: Theme.ink-surface-variant; font-size: 12px; horizontal-alignment: center; }
+                    SpeedRow { glyph: Icons.arrow-down; tint: Theme.primary; speed: PcVM.net-down; }
+                    SpeedRow { glyph: Icons.arrow-up; tint: Theme.tertiary; speed: PcVM.net-up; }
+                }
+            }
+        }
+    }
+}

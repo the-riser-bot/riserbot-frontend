@@ -25,9 +25,15 @@ public:
 
 private:
     void publish();
+    void publishPc();
+    void walkPc();
+    void pcCommand(const std::string &type, const Args &args);
     void enter(PomodoroSnapshot::Phase p, int seconds);
 
     Durations m_d;
     PomodoroSnapshot m_s;
     std::function<void(const PomodoroSnapshot &)> m_listener;
+    PcSnapshot m_pc;
+    std::function<void(const PcSnapshot &)> m_pcListener;
+    unsigned m_seed = 12345;
 };

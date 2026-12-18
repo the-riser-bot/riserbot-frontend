@@ -70,6 +70,36 @@ export global LauncherVM {
     callback launch(string);   // app id
 }
 
+export struct MacroItem { id: string, name: string, glyph: string }
+
 export global PcVM {
     in property <bool> online: true;
+    // status dial
+    in property <float> cpu;   // percent
+    in property <float> ram;
+    in property <float> gpu;
+    in property <string> cpu-sub;   // "3800 MHz"
+    in property <string> ram-sub;   // "12.3 GB"
+    in property <string> gpu-sub;   // "62°C" or "--"
+    in property <string> net-down;  // "4.2 MB/s"
+    in property <string> net-up;
+    // info card
+    in property <string> info-name;
+    in property <string> info-cpu;
+    in property <string> info-gpu;
+    in property <string> info-memory;
+    in property <string> info-os;
+    // levels (percent)
+    in property <int> volume;
+    in property <int> mic;
+    in property <int> brightness;
+    in property <bool> muted;
+    in property <bool> mic-muted;
+    in property <[MacroItem]> macros;
+
+    callback set-volume(int);
+    callback set-mic(int);
+    callback toggle-mic-mute();
+    callback set-brightness(int);
+    callback run-macro(string);
 }

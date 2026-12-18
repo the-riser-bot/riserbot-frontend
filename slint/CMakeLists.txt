@@ -17,15 +17,20 @@ endif()
 add_library(rb_core STATIC src/MockBackend.cpp src/TimeFormat.cpp)
 target_include_directories(rb_core PUBLIC src)
 
-add_executable(riserbot-slint
-    src/main.cpp
+# View + ViewModels: the .slint files and the C++ that feeds them (shared by the app and ui_check)
+add_library(rb_ui STATIC
     src/ClockViewModel.cpp
     src/PomodoroViewModel.cpp
     src/WeatherViewModel.cpp
     src/CalendarViewModel.cpp
-    src/LauncherViewModel.cpp)
-slint_target_sources(riserbot-slint ui/app.slint)
-target_link_libraries(riserbot-slint PRIVATE Slint::Slint rb_core)
+    src/LauncherViewModel.cpp
+    src/PcViewModel.cpp)
+slint_target_sources(rb_ui ui/app.slint)
+target_link_libraries(rb_ui PUBLIC Slint::Slint rb_core)
+
+add_executable(riserbot-slint src/main.cpp)
+target_link_libraries(riserbot-slint PRIVATE rb_ui)
+target_include_directories(riserbot-slint PRIVATE tests)   # png.h for --snapshot
 
 # Windows: put the Slint DLL next to the exe
 if(WIN32)
@@ -38,3 +43,13 @@ enable_testing()
 add_executable(tst_mockbackend tests/tst_mockbackend.cpp)
 target_link_libraries(tst_mockbackend PRIVATE rb_core)
 add_test(NAME mockbackend COMMAND tst_mockbackend)
+
+# UI check without a window on screen: Slint testing backend, synthetic clicks, PNG snapshots
+add_executable(ui_check tests/ui_check.cpp)
+target_link_libraries(ui_check PRIVATE rb_ui)
+add_test(NAME ui_check COMMAND ui_check)
+if(WIN32)
+    add_custom_command(TARGET ui_check POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_RUNTIME_DLLS:ui_check> $<TARGET_FILE_DIR:ui_check>
+        COMMAND_EXPAND_LISTS)
+endif()

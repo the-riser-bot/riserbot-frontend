@@ -1,10 +1,12 @@
 import { Theme } from "theme.slint";
 import { Nav, Screen } from "nav.slint";
 import { HomePage } from "pages/home.slint";
+import { PcPage } from "pages/pc.slint";
 import { WeatherPage } from "pages/weather.slint";
 import { CalendarPage } from "pages/calendar.slint";
 import { AppsPage } from "pages/apps.slint";
 import { AppScreen } from "components/app-screen.slint";
+import { PageDots } from "components/page-dots.slint";
 
 // C++ needs the globals and enums re-exported from the window file to see them.
 export { ClockVM, PomodoroVM, PomodoroPhase, WeatherVM, CalendarVM, LauncherVM, PcVM } from "viewmodels.slint";
@@ -17,7 +19,34 @@ export component MainWindow inherits Window {
     background: Theme.surface;
     default-font-family: "Google Sans Flex";
 
-    HomePage {}
+    property <int> page-count: 2;
+    property <length> dots-h: 20px;
+
+    // swipe pages (a swipe left shows the next one, wrapping around)
+    Rectangle {
+        height: parent.height - dots-h;
+        clip: true;
+        SwipeGestureHandler {
+            enabled: !Nav.locked && Nav.screen == Screen.home;
+            handle-swipe-left: true;
+            handle-swipe-right: true;
+            swiped => {
+                if (self.current-position.x < self.pressed-position.x) {
+                    Nav.page = mod(Nav.page + 1, page-count);
+                } else {
+                    Nav.page = mod(Nav.page + page-count - 1, page-count);
+                }
+            }
+            HomePage { x: (0 - Nav.page) * parent.width; width: parent.width; animate x { duration: 250ms; easing: ease-out; } }
+            PcPage { x: (1 - Nav.page) * parent.width; width: parent.width; animate x { duration: 250ms; easing: ease-out; } }
+        }
+    }
+    PageDots {
+        y: parent.height - dots-h;
+        height: dots-h;
+        count: page-count;
+        current: Nav.page;
+    }
 
     if Nav.screen != Screen.home: AppScreen {
         title: Nav.screen == Screen.weather ? @tr("Weather")

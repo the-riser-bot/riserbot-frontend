@@ -2,6 +2,8 @@
 #include "MockBackend.h"
 #include "TimeFormat.h"
 
+#include <cstdlib>
+
 using Phase = PomodoroSnapshot::Phase;
 
 void MockBackend::setPomodoroListener(std::function<void(const PomodoroSnapshot &)> fn)
@@ -23,8 +25,12 @@ void MockBackend::enter(Phase p, int seconds)
     m_s.totalSec = seconds;
 }
 
-void MockBackend::command(const std::string &type, const Args &)
+void MockBackend::command(const std::string &type, const Args &args)
 {
+    if (type.rfind("pc.", 0) == 0) {
+        pcCommand(type, args);
+        return;
+    }
     if (type == "pomodoro.start" && m_s.phase == Phase::Idle)
         enter(Phase::Focus, m_d.focus);
     else if (type == "pomodoro.pause" && m_s.phase == Phase::Focus)
@@ -41,6 +47,8 @@ void MockBackend::command(const std::string &type, const Args &)
 
 void MockBackend::tick()
 {
+    walkPc();
+    publishPc();
     if (m_s.phase == Phase::Idle || m_s.phase == Phase::Paused)
         return;
     if (--m_s.remainingSec > 0) {
@@ -101,5 +109,59 @@ void MockBackend::setLauncherListener(std::function<void(const std::vector<Launc
 
 void MockBackend::setPcListener(std::function<void(const PcSnapshot &)> fn)
 {
-    fn(PcSnapshot{true});
+    m_pcListener = std::move(fn);
+    if (m_pc.macros.empty()) {
+        m_pc.infoName = "DESKTOP-RISER";
+        m_pc.infoCpu = "AMD Ryzen 7 5800X";
+        m_pc.infoGpu = "NVIDIA GeForce RTX 3070";
+        m_pc.infoOs = "Windows 11 Pro 23H2";
+        m_pc.ramTotalGB = 32;
+        m_pc.volume = 45; m_pc.brightness = 70; m_pc.mic = 60;
+        m_pc.macros = {{"mute", "Mute"}, {"screenshot", "Screenshot"}, {"lock", "Lock"}};
+        walkPc();
+    }
+    publishPc();
+}
+
+void MockBackend::publishPc()
+{
+    if (m_pcListener)
+        m_pcListener(m_pc);
+}
+
+// Random walk of the load numbers (a small LCG, so runs repeat)
+void MockBackend::walkPc()
+{
+    auto step = [this](double v, double d, double lo, double hi) {
+        m_seed = m_seed * 1664525u + 1013904223u;
+        const double r = (double(m_seed >> 8) / double(1u << 24)) * 2 - 1;   // -1..1
+        const double x = v + r * d;
+        return x < lo ? lo : x > hi ? hi : x;
+    };
+    m_pc.cpu = step(m_pc.cpu ? m_pc.cpu : 30, 8, 3, 95);
+    m_pc.gpu = step(m_pc.gpu ? m_pc.gpu : 20, 5, 1, 90);
+    m_pc.ramUsedGB = step(m_pc.ramUsedGB ? m_pc.ramUsedGB : 14, 0.3, 8, 28);
+    m_pc.cpuMHz = int(step(m_pc.cpuMHz ? m_pc.cpuMHz : 3800, 150, 2200, 4700));
+    m_pc.gpuTemp = int(step(m_pc.gpuTemp > 0 ? m_pc.gpuTemp : 55, 2, 35, 85));
+    m_pc.netDownMBs = step(m_pc.netDownMBs, 1.5, 0, 25);
+    m_pc.netUpMBs = step(m_pc.netUpMBs, 0.5, 0, 6);
+}
+
+void MockBackend::pcCommand(const std::string &type, const Args &args)
+{
+    auto num = [&](const char *key) {
+        auto it = args.find(key);
+        return it == args.end() ? 0 : std::atoi(it->second.c_str());
+    };
+    if (type == "pc.volume") { m_pc.volume = num("value"); m_pc.muted = false; }
+    else if (type == "pc.mic") { m_pc.mic = num("value"); m_pc.micMuted = false; }
+    else if (type == "pc.micMute") { auto it = args.find("muted"); m_pc.micMuted = it != args.end() && it->second == "true"; }
+    else if (type == "pc.brightness") m_pc.brightness = num("value");
+    else if (type == "pc.macro") {
+        auto it = args.find("id");
+        if (it != args.end() && it->second == "mute")
+            m_pc.muted = !m_pc.muted;
+    } else
+        return;
+    publishPc();
 }

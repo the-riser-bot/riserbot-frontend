@@ -1,0 +1,19 @@
+import { Theme } from "../theme.slint";
+
+// One dot per page; the current one is wide and in primary.
+export component PageDots inherits Rectangle {
+    in property <int> count: 2;
+    in property <int> current: 0;
+
+    HorizontalLayout {
+        alignment: center;
+        spacing: 6px;
+        for i in root.count: Rectangle {
+            width: i == root.current ? 18px : 6px;
+            height: 6px;
+            border-radius: 3px;
+            background: i == root.current ? Theme.primary : Theme.outline-variant;
+            animate width { duration: 150ms; }
+        }
+    }
+}

@@ -1,0 +1,96 @@
+import { Theme } from "../theme.slint";
+import { Icons } from "../generated/icons.slint";
+import { PcVM } from "../viewmodels.slint";
+import { Card } from "../components/card.slint";
+import { PcDial } from "../components/pc-dial.slint";
+import { PillSlider } from "../components/pill-slider.slint";
+import { TileButton } from "../components/tile-button.slint";
+
+component InfoRow inherits HorizontalLayout {
+    in property <string> label;
+    in property <string> value;
+    vertical-stretch: 1;
+    spacing: 10px;
+    Text { text: root.label; width: 56px; color: Theme.ink-surface-variant; font-size: 12px; vertical-alignment: center; }
+    Text { text: root.value != "" ? root.value : "-"; color: Theme.ink-surface; font-size: 14px; vertical-alignment: center; overflow: elide; }
+}
+
+// Status dial and PC info on the left, levels and macros on the right.
+export component PcPage inherits Rectangle {
+    HorizontalLayout {
+        padding: Theme.gap;
+        spacing: Theme.gap;
+
+        VerticalLayout {
+            horizontal-stretch: 2;
+            spacing: Theme.gap;
+            Card {
+                vertical-stretch: 3;
+                background: transparent;
+                title: @tr("Status");
+                title-color: PcVM.online ? Theme.primary : Theme.ink-surface-variant;
+                subtitle: PcVM.online ? @tr("Online") : @tr("Offline");
+                subtitle-color: PcVM.online ? Theme.primary : Theme.ink-surface-variant;
+                if PcVM.online: PcDial {}
+                if !PcVM.online: Text { text: @tr("PC is off"); color: Theme.ink-surface-variant; font-size: 16px; horizontal-alignment: center; vertical-alignment: center; }
+            }
+            Card {
+                vertical-stretch: 2;
+                title: @tr("PC info");
+                VerticalLayout {
+                    InfoRow { label: @tr("Name"); value: PcVM.info-name; }
+                    InfoRow { label: @tr("CPU"); value: PcVM.info-cpu; }
+                    InfoRow { label: @tr("GPU"); value: PcVM.info-gpu; }
+                    InfoRow { label: @tr("Memory"); value: PcVM.info-memory; }
+                    InfoRow { label: @tr("System"); value: PcVM.info-os; }
+                }
+            }
+        }
+
+        Card {
+            horizontal-stretch: 3;
+            title: @tr("Controls");
+            VerticalLayout {
+                spacing: 16px;
+                PillSlider {
+                    enabled: PcVM.online;
+                    icon: PcVM.muted ? Icons.mute : Icons.volume;
+                    level: PcVM.volume;
+                    committed(v) => { PcVM.set-volume(v); }
+                }
+                PillSlider {
+                    enabled: PcVM.online;
+                    icon: PcVM.mic-muted ? Icons.mic-off : Icons.mic;
+                    icon-clickable: true;
+                    level: PcVM.mic;
+                    committed(v) => { PcVM.set-mic(v); }
+                    icon-clicked => { PcVM.toggle-mic-mute(); }
+                }
+                PillSlider {
+                    enabled: PcVM.online;
+                    icon: Icons.sun;
+                    level: PcVM.brightness;
+                    committed(v) => { PcVM.set-brightness(v); }
+                }
+                // macros, two per row. (The power tile comes with the quick menu.)
+                Rectangle {
+                    vertical-stretch: 1;
+                    for m[i] in PcVM.macros: TileButton {
+                        x: mod(i, 2) * (parent.width / 2);
+                        y: floor(i / 2) * 84px;
+                        width: parent.width / 2;
+                        height: 84px;
+                        enabled: PcVM.online;
+                        // mute is a toggle: label and icon show the action the press will do
+                        glyph: m.id == "mute" ? (PcVM.muted ? Icons.volume : Icons.mute) : m.glyph;
+                        label: m.id == "mute" ? (PcVM.muted ? @tr("Unmute") : @tr("Mute"))
+                             : m.id == "screenshot" ? @tr("Screenshot")
+                             : m.id == "lock" ? @tr("Lock")
+                             : m.name;
+                        clicked => { PcVM.run-macro(m.id); }
+                    }
+                }
+            }
+        }
+    }
+}

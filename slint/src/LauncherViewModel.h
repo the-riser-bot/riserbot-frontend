@@ -1,6 +1,6 @@
-// LauncherViewModel.h - launcher catalog and PC online state -> LauncherVM / PcVM.
+// LauncherViewModel.h - launcher catalog -> LauncherVM.
 //
-//   catalog (id, name, icon) --> LauncherVM.apps        PcSnapshot.online --> PcVM.online
+//   catalog (id, name, icon) --> LauncherVM.apps (icon name -> font glyph)
 //   View launch(id) --> backend.command("app.launch", {id})   (the UI never sends a command line)
 #pragma once
 #include "Backend.h"
