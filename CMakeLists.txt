@@ -1,6 +1,6 @@
 # riserbot-frontend: the Pi touch UI of RiserBot, C++ + Slint (MVVM). Needs the Slint C++ SDK 1.18.x: -DCMAKE_PREFIX_PATH=<sdk dir>, or it is built from source (needs Rust).
 cmake_minimum_required(VERSION 3.21)
-project(riserbot-frontend VERSION 0.6.1 LANGUAGES CXX)
+project(riserbot-frontend VERSION 0.6.2 LANGUAGES CXX)
 
 # Version string vX.Y.Z-<6-character commit> (-dirty when the working tree has changes); change X.Y.Z in project(VERSION).
 # Read when CMake configures; a build outside a git checkout can pass -DRB_COMMIT=<id>.
