@@ -11,6 +11,12 @@ component Quarter inherits Rectangle {
     in property <color> tint: Theme.primary-container;
     property <bool> hot: value >= 86;
 
+    // equal cells whatever the text says: only the stretch decides the size
+    horizontal-stretch: 1;
+    vertical-stretch: 1;
+    preferred-width: 1px;
+    preferred-height: 1px;
+    min-width: 0px;
     border-radius: 8px;
     background: hot ? Theme.orange.with-alpha(0.3) : tint;
     VerticalLayout {
@@ -27,10 +33,12 @@ component SpeedRow inherits HorizontalLayout {
     in property <string> glyph;
     in property <color> tint;
     in property <string> speed;
+    padding-left: 8px;
+    padding-right: 8px;
     alignment: center;
     spacing: 4px;
     Icon { text: root.glyph; size: 18px; color: root.tint; width: 20px; }
-    Text { text: root.speed; color: Theme.ink-surface; font-size: 16px; vertical-alignment: center; }
+    Text { text: root.speed; color: Theme.ink-surface; font-size: 16px; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
 }
 
 // PC status as a four-part dial: CPU, RAM, GPU and the network speeds.
@@ -44,6 +52,11 @@ export component PcDial inherits Rectangle {
         Row {
             Quarter { label: @tr("GPU"); value: PcVM.gpu; sub: PcVM.gpu-sub; tint: Theme.tertiary.with-alpha(0.3); }
             Rectangle {
+                horizontal-stretch: 1;
+                vertical-stretch: 1;
+                preferred-width: 1px;
+                preferred-height: 1px;
+                min-width: 0px;
                 border-radius: 8px;
                 background: Theme.surface-container-high;
                 VerticalLayout {

@@ -93,7 +93,7 @@ int main()
     f.ui().global<Nav>().set_page(1);
     slint::private_api::testing::mock_elapsed_time(500);   // page animation
     auto &pc = f.ui().global<PcVM>();
-    f.click(545, 181);
+    f.click(465, 181);
     CHECK(pc.get_brightness() >= 28 && pc.get_brightness() <= 32);
     CHECK(!pc.get_muted());
     f.click(528, 262);

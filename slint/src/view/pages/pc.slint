@@ -13,7 +13,7 @@ component InfoRow inherits HorizontalLayout {
     vertical-stretch: 1;
     spacing: 10px;
     Text { text: root.label; width: 56px; color: Theme.ink-surface-variant; font-size: 12px; vertical-alignment: center; }
-    Text { text: root.value != "" ? root.value : "-"; color: Theme.ink-surface; font-size: 14px; vertical-alignment: center; overflow: elide; }
+    Text { text: root.value != "" ? root.value : "-"; min-width: 0px; horizontal-stretch: 1; color: Theme.ink-surface; font-size: 14px; vertical-alignment: center; overflow: elide; }
 }
 
 // Status dial and PC info on the left, levels and macros on the right.
@@ -24,11 +24,13 @@ export component PcPage inherits Rectangle {
 
         VerticalLayout {
             horizontal-stretch: 2;
+            min-width: 0px;
             preferred-width: 1px;
             spacing: Theme.gap;
             Card {
                 vertical-stretch: 3;
                 preferred-height: 1px;
+                min-width: 0px;
                 background: transparent;
                 title: @tr("Status");
                 title-color: PcVM.online ? Theme.primary : Theme.ink-surface-variant;
@@ -40,6 +42,7 @@ export component PcPage inherits Rectangle {
             Card {
                 vertical-stretch: 2;
                 preferred-height: 1px;
+                min-width: 0px;
                 title: @tr("PC info");
                 VerticalLayout {
                     InfoRow { label: @tr("Name"); value: PcVM.info-name; }
