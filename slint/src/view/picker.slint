@@ -39,6 +39,7 @@ export component PickerDialog inherits Rectangle {
             padding: 12px;
             Text { text: Picker.title; color: Theme.ink-surface; font-size: 20px; height: 48px; vertical-alignment: center; horizontal-alignment: left; }
             Flickable {
+            interactive: true;
                 VerticalLayout {
                     alignment: start;
                     for o in Picker.options: Rectangle {

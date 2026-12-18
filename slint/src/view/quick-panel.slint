@@ -194,7 +194,7 @@ export component QuickPanel inherits Rectangle {
                         spacing: 12px;
                         PillSlider {
                             vertical-stretch: 1;
-                            preferred-height: 1px;
+                            fill: true;
                             icon: PcVM.muted ? Icons.mute : Icons.volume;
                             enabled: PcVM.online;
                             level: PcVM.volume;
@@ -202,7 +202,7 @@ export component QuickPanel inherits Rectangle {
                         }
                         PillSlider {
                             vertical-stretch: 1;
-                            preferred-height: 1px;
+                            fill: true;
                             icon: PcVM.mic-muted ? Icons.mic-off : Icons.mic;
                             icon-clickable: true;
                             enabled: PcVM.online;
@@ -212,7 +212,7 @@ export component QuickPanel inherits Rectangle {
                         }
                         PillSlider {
                             vertical-stretch: 1;
-                            preferred-height: 1px;
+                            fill: true;
                             icon: Icons.sun;
                             enabled: PcVM.online;
                             level: PcVM.brightness;

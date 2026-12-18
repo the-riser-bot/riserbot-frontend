@@ -1,6 +1,6 @@
 import { Theme } from "../theme.slint";
 import { Icons } from "../generated/icons.slint";
-import { SettingsVM, WeatherVM, NetworkVM, WifiItem, LinkVM } from "../../viewmodel/viewmodels.slint";
+import { LicenseVM, SettingsVM, WeatherVM, NetworkVM, WifiItem, LinkVM } from "../../viewmodel/viewmodels.slint";
 import { Nav } from "../nav.slint";
 import { ClockView } from "../components/clock-view.slint";
 import { Confirm, TextEntry } from "../dialogs.slint";
@@ -158,6 +158,10 @@ component AppearanceSettings inherits VerticalLayout {
 
 component AboutSettings inherits VerticalLayout {
     alignment: start;
+    Rectangle {
+        height: 156px;
+        Image { source: @image-url("../../../../images/riserbot-logo.svg"); colorize: Theme.primary; width: 240px; height: 156px; image-fit: contain; }
+    }
     SettingHeader { text: @tr("Software"); }
     SettingItem { glyph: Icons.chip; title: @tr("Version"); value-text: SettingsVM.about-version; info: true; }
     SettingItem { glyph: Icons.clock; title: @tr("Build date"); value-text: SettingsVM.about-build; info: true; }
@@ -304,26 +308,46 @@ component SystemSettings inherits VerticalLayout {
     }
 }
 
-// ---- licences: third-party software, fonts and icons (full texts: licenses/ in the repo) ----
+// ---- licences: third-party software, fonts and icons; a row opens the full text (LicenseViewModel reads the file) ----
+struct LicenseEntry { name: string, license: string, holder: string, note: string, files: string }
+
 component LicenseSettings inherits VerticalLayout {
     alignment: start;
-    property <[{ name: string, license: string, holder: string, note: string }]> software: [
-        { name: "Slint 1.18", license: "GPL-3.0-only", holder: "SixtyFPS GmbH", note: "UI toolkit, statically linked" },
-        { name: "Mongoose 7.24", license: "GPL-2.0-only", holder: "Cesanta Software Limited", note: "riserbotd (Pi backend)" },
+    property <[LicenseEntry]> software: [
+        { name: "Slint 1.18", license: "GPL-3.0-only", holder: "SixtyFPS GmbH", note: "UI toolkit, statically linked", files: "licenses/GPL-3.0.txt" },
+        { name: "Mongoose 7.24", license: "GPL-2.0-only", holder: "Cesanta Software Limited", note: "riserbotd (Pi backend)", files: "licenses/GPL-2.0.txt" },
     ];
-    property <[{ name: string, license: string, holder: string, note: string }]> fonts: [
-        { name: "Google Sans Flex", license: "OFL-1.1", holder: "The Google Sans Flex Authors", note: "" },
-        { name: "TRS Million", license: "CC0-1.0", holder: "Raymond Larabie (Typodermic Fonts)", note: "Clock font" },
-        { name: "Press Start 2P", license: "OFL-1.1", holder: "The Press Start 2P Project Authors", note: "Clock font" },
-        { name: "Aldrich", license: "OFL-1.1", holder: "Matthew Desmond", note: "Clock font" },
-        { name: "Bungee", license: "OFL-1.1", holder: "The Bungee Project Authors", note: "Clock font" },
-        { name: "Noto Sans CJK TC", license: "OFL-1.1", holder: "Adobe, Google", note: "Traditional Chinese text (system package)" },
-        { name: "Material Symbols Rounded", license: "Apache-2.0", holder: "Google LLC", note: "All UI and weather icons" },
+    property <[LicenseEntry]> fonts: [
+        { name: "Noto Sans CJK TC", license: "OFL-1.1", holder: "Adobe, Google", note: "Traditional Chinese text (system package)", files: "fonts/licenses/NotoSansCJK_OFL.txt" },
+        { name: "Google Sans Flex", license: "OFL-1.1", holder: "The Google Sans Flex Authors", note: "", files: "external/ui-common/fonts/licenses/GoogleSansFlex_OFL.txt" },
+        { name: "TRS Million", license: "CC0-1.0", holder: "Raymond Larabie (Typodermic Fonts)", note: "Clock font", files: "fonts/licenses/TRSMillion_CC0.txt" },
+        { name: "Press Start 2P", license: "OFL-1.1", holder: "The Press Start 2P Project Authors", note: "Clock font", files: "fonts/licenses/PressStart2P_OFL.txt" },
+        { name: "Aldrich", license: "OFL-1.1", holder: "Matthew Desmond", note: "Clock font", files: "fonts/licenses/Aldrich_OFL.txt" },
+        { name: "Bungee", license: "OFL-1.1", holder: "The Bungee Project Authors", note: "Clock font", files: "fonts/licenses/Bungee_OFL.txt" },
     ];
-    SettingHeader { text: @tr("Software"); }
-    for e in software: SettingItem { title: e.name; summary: e.note; value-text: e.license; info: true; }
-    SettingHeader { text: @tr("Fonts and icons"); }
-    for e in fonts: SettingItem { title: e.name; summary: e.note != "" ? e.note : e.holder; value-text: e.license; info: true; }
+    property <[LicenseEntry]> icons: [
+        { name: "Material Symbols Rounded", license: "Apache-2.0", holder: "Google LLC", note: "All UI and weather icons", files: "external/ui-common/fonts/licenses/MaterialSymbols_Apache2_LICENSE.txt" },
+    ];
+    if !LicenseVM.viewing: SettingHeader { text: @tr("Software"); }
+    if !LicenseVM.viewing: VerticalLayout {
+        for e in software: SettingItem { glyph: Icons.key; title: e.name; summary: e.license + " \u{b7} " + e.holder; chevron: true; clicked => { LicenseVM.open(e.name, e.files); } }
+    }
+    if !LicenseVM.viewing: SettingHeader { text: @tr("Fonts"); }
+    if !LicenseVM.viewing: VerticalLayout {
+        for e in fonts: SettingItem { glyph: Icons.key; title: e.name; summary: e.license + " \u{b7} " + e.holder; chevron: true; clicked => { LicenseVM.open(e.name, e.files); } }
+    }
+    if !LicenseVM.viewing: SettingHeader { text: @tr("Icons"); }
+    if !LicenseVM.viewing: VerticalLayout {
+        for e in icons: SettingItem { glyph: Icons.key; title: e.name; summary: e.license + " \u{b7} " + e.holder; chevron: true; clicked => { LicenseVM.open(e.name, e.files); } }
+    }
+    if LicenseVM.viewing: HorizontalLayout {
+        height: 56px;
+        padding-left: 8px;
+        spacing: 4px;
+        Rectangle { width: 48px; Icon { text: Icons.chevron-left; size: 24px; } TouchArea { clicked => { LicenseVM.close(); } } }
+        Text { text: LicenseVM.title; color: Theme.ink-surface; font-size: 18px; vertical-alignment: center; }
+    }
+    if LicenseVM.viewing: Text { text: LicenseVM.body; color: Theme.ink-surface; font-size: 12px; wrap: word-wrap; }
 }
 
 // Master-detail: a narrow icon rail on the left, the selected category on the right.
@@ -354,7 +378,11 @@ export component SettingsPage inherits Rectangle {
         Card {
             horizontal-stretch: 1;
             Flickable {
-                if Nav.settings-section == 0: NetworkSettings {}
+                interactive: true;
+                viewport-height: max(self.height, content.preferred-height);
+                content := VerticalLayout {
+                    alignment: start;
+                    if Nav.settings-section == 0: NetworkSettings {}
                 if Nav.settings-section == 1: WeatherSettings {}
                 if Nav.settings-section == 2: CalendarSettings {}
                 if Nav.settings-section == 3: PcSettings {}
@@ -362,6 +390,7 @@ export component SettingsPage inherits Rectangle {
                 if Nav.settings-section == 5: SystemSettings {}
                 if Nav.settings-section == 6: AboutSettings {}
                 if Nav.settings-section == 7: LicenseSettings {}
+                }
             }
         }
     }
@@ -372,7 +401,9 @@ export component PomodoroSettingsPage inherits Rectangle {
     Rectangle {
         Rectangle {
             Flickable {
-                VerticalLayout {
+                interactive: true;
+                viewport-height: max(self.height, content.preferred-height);
+                content := VerticalLayout {
                     alignment: start;
                     SettingHeader { text: @tr("Durations"); }
                     SettingItem {

@@ -20,7 +20,7 @@ import { Icon } from "components/icon.slint";
 
 // C++ needs the globals and enums re-exported from the window file to see them.
 export { ClockVM, PomodoroVM, PomodoroPhase, WeatherVM, CalendarVM, LauncherVM, PcVM, SettingsVM,
-         LinkVM, NetworkVM, ModulesVM, ReminderVM, DebugLogVM, TextEntryVM } from "../viewmodel/viewmodels.slint";
+         LinkVM, NetworkVM, ModulesVM, ReminderVM, DebugLogVM, TextEntryVM, LicenseVM } from "../viewmodel/viewmodels.slint";
 export { Nav, Screen } from "nav.slint";
 export { Palette } from "generated/palette.slint";
 export { Confirm, TextEntry } from "dialogs.slint";
@@ -34,6 +34,14 @@ export component MainWindow inherits Window {
 
     property <int> page-count: 5;   // Home, PC, Apps, Modules, Others
     property <length> dots-h: Theme.dots-h;
+    // continuous page position: it only ever moves by the shortest way round, so 5 -> 1 slides on instead of jumping back
+    property <int> nav-page: Nav.page;
+    property <float> pos: Nav.page;
+    animate pos { duration: 250ms; easing: ease-out; }
+    changed nav-page => {
+        // shortest signed distance to the new page, in -2..2
+        root.pos = root.pos + (mod(mod(self.nav-page - root.pos + 2.5, page-count) + page-count, page-count) - 2.5);
+    }
     property <bool> dialog-open: Picker.open || Confirm.open || TextEntry.open || Nav.power-menu-open;
 
     // A swipe down that starts in the top strip pulls the quick panel. It wraps the content (never overlays it),
@@ -70,11 +78,11 @@ export component MainWindow inherits Window {
                             Nav.page = mod(Nav.page + page-count - 1, page-count);
                         }
                     }
-                    HomePage { x: (0 - Nav.page) * parent.width; width: parent.width; animate x { duration: 250ms; easing: ease-out; } }
-                    PcPage { x: (1 - Nav.page) * parent.width; width: parent.width; animate x { duration: 250ms; easing: ease-out; } }
-                    AppsPage { x: (2 - Nav.page) * parent.width; width: parent.width; animate x { duration: 250ms; easing: ease-out; } }
-                    ModulesPage { x: (3 - Nav.page) * parent.width; width: parent.width; animate x { duration: 250ms; easing: ease-out; } }
-                    OthersPage { x: (4 - Nav.page) * parent.width; width: parent.width; animate x { duration: 250ms; easing: ease-out; } }
+                    HomePage { x: (mod(mod(0 - root.pos + 2.5, page-count) + page-count, page-count) - 2.5) * parent.width; width: parent.width; }
+                    PcPage { x: (mod(mod(1 - root.pos + 2.5, page-count) + page-count, page-count) - 2.5) * parent.width; width: parent.width; }
+                    AppsPage { x: (mod(mod(2 - root.pos + 2.5, page-count) + page-count, page-count) - 2.5) * parent.width; width: parent.width; }
+                    ModulesPage { x: (mod(mod(3 - root.pos + 2.5, page-count) + page-count, page-count) - 2.5) * parent.width; width: parent.width; }
+                    OthersPage { x: (mod(mod(4 - root.pos + 2.5, page-count) + page-count, page-count) - 2.5) * parent.width; width: parent.width; }
                 }
             }
             PageDots {

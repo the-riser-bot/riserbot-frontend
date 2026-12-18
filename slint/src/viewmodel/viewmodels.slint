@@ -223,6 +223,15 @@ export global DebugLogVM {
     callback clear();
 }
 
+// ---- licence text page (Settings > Licences) ----
+export global LicenseVM {
+    in property <bool> viewing;
+    in property <string> title;
+    in property <string> body;
+    callback open(string, string);   // title, files separated by ";" (relative to the repository root)
+    callback close();
+}
+
 // ---- text entry (Wi-Fi password) ----
 // The ViewModel owns the typed text, so the View never edits strings.
 export global TextEntryVM {

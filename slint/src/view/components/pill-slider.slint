@@ -11,6 +11,7 @@ export component PillSlider inherits Rectangle {
     in property <int> level;     // 0..100
     in property <bool> icon-clickable: false;
     in property <bool> enabled: true;
+    in property <bool> fill: false;   // true: take the height the layout offers (quick panel), else 40 px
     callback committed(int);
     callback icon-clicked();
 
@@ -18,8 +19,9 @@ export component PillSlider inherits Rectangle {
     property <float> pos: 0;     // 0..1 while dragging
     property <float> shown: dragging ? pos : level / 100.0;
 
-    preferred-height: 40px;
-    min-height: 24px;
+    preferred-height: root.fill ? 1px : 40px;
+    min-height: root.fill ? 24px : 40px;
+    max-height: root.fill ? 10000px : 40px;
     border-radius: self.height / 2;
     background: Theme.secondary-container;
     opacity: root.enabled ? 1.0 : 0.38;

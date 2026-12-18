@@ -23,6 +23,7 @@ export component DebugLogPage inherits Rectangle {
         Card {
             vertical-stretch: 1;
             flick := Flickable {
+            interactive: true;
                 content-height: max(self.height, DebugLogVM.lines.length * root.line-h);
                 // follow the newest line
                 property <int> count: DebugLogVM.lines.length;

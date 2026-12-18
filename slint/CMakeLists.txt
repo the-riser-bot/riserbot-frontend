@@ -39,6 +39,7 @@ add_library(rb_ui STATIC
     src/viewmodel/NetworkViewModel.cpp
     src/viewmodel/ModulesViewModel.cpp
     src/viewmodel/DebugLogViewModel.cpp
+    src/viewmodel/LicenseViewModel.cpp
     src/viewmodel/TextEntryViewModel.cpp)
 slint_target_sources(rb_ui src/view/app.slint)
 target_include_directories(rb_ui PUBLIC src/viewmodel)
@@ -46,6 +47,7 @@ target_link_libraries(rb_ui PUBLIC Slint::Slint rb_core)
 
 add_executable(riserbot-slint src/main.cpp)
 target_link_libraries(riserbot-slint PRIVATE rb_ui)
+target_compile_definitions(riserbot-slint PRIVATE RB_REPO_DIR="${CMAKE_CURRENT_SOURCE_DIR}/..")   # licence texts
 target_include_directories(riserbot-slint PRIVATE test)   # png.h for --snapshot
 
 # Windows: put the Slint DLL next to the exe

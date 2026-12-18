@@ -26,6 +26,7 @@
 #include "NetworkViewModel.h"
 #include "ModulesViewModel.h"
 #include "DebugLogViewModel.h"
+#include "LicenseViewModel.h"
 #include "TextEntryViewModel.h"
 #include "DebugLog.h"
 #include "app.h"
@@ -103,6 +104,7 @@ int main(int argc, char **argv)
     NetworkViewModel network(*ui, backend);
     ModulesViewModel modules(*ui, backend);
     DebugLogViewModel debugLog(*ui);
+    LicenseViewModel license(*ui, RB_REPO_DIR);
     TextEntryViewModel textEntry(*ui);
     rb::log(rb::LogLevel::Info, socketPath.empty() ? "riserbot-slint started, backend: mock" : "riserbot-slint started, backend: socket " + socketPath);
     if (socketPath.empty())

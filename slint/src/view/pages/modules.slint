@@ -20,6 +20,7 @@ export component ModulesPage inherits Rectangle {
             title: @tr("Expansion modules");
             subtitle: @tr("{} connected", ModulesVM.items.length);
             Flickable {
+            interactive: true;
                 VerticalLayout {
                     alignment: start;
                     for m[i] in ModulesVM.items: Rectangle {

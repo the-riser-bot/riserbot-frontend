@@ -93,10 +93,10 @@ int main()
     f.ui().global<Nav>().set_page(1);
     slint::private_api::testing::mock_elapsed_time(500);   // page animation
     auto &pc = f.ui().global<PcVM>();
-    f.click(545, 290);   // headless layout (no fonts) is taller than the snapshot: brightness is the third slider
+    f.click(545, 181);
     CHECK(pc.get_brightness() >= 28 && pc.get_brightness() <= 32);
     CHECK(!pc.get_muted());
-    f.click(500, 398);
+    f.click(528, 262);
     CHECK(pc.get_muted());
 
     // quick panel: opens from Nav, its backlight and tiles reach the settings

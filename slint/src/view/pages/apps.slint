@@ -17,6 +17,7 @@ export component AppsPage inherits Rectangle {
         subtitle-color: PcVM.online ? Theme.ink-surface-variant : Theme.orange;
 
         Flickable {
+            interactive: true;
             for app[i] in LauncherVM.apps: TileButton {
                 x: mod(i, 5) * (parent.width / 5);
                 y: floor(i / 5) * 104px;

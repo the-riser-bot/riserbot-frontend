@@ -12,6 +12,7 @@ export component CalendarPage inherits Rectangle {
         title: @tr("Next 7 days");
 
         Flickable {
+            interactive: true;
           VerticalLayout {
             alignment: start;
             for e in CalendarVM.rows: Rectangle {

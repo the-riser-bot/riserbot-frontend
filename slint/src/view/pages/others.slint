@@ -14,6 +14,7 @@ export component OthersPage inherits Rectangle {
         title: @tr("Others");
 
         Flickable {
+            interactive: true;
             TileButton { y: 0; x: 0 * (parent.width / 5); width: parent.width / 5; height: 104px; glyph: Icons.partly; label: @tr("Weather"); clicked => { Nav.screen = Screen.weather; } }
             TileButton { y: 0; x: 1 * (parent.width / 5); width: parent.width / 5; height: 104px; glyph: Icons.calendar; label: @tr("Calendar"); clicked => { Nav.screen = Screen.calendar; } }
             TileButton { y: 0; x: 2 * (parent.width / 5); width: parent.width / 5; height: 104px; glyph: Icons.timer; label: @tr("Pomodoro"); clicked => { Nav.screen = Screen.pomodoro; } }
