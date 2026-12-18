@@ -22,6 +22,7 @@ const EXTRA = {
   "Operating system": "作業系統",
   "Device": "裝置",
   "Software": "軟體",
+  "Clear sky": "晴",   // weather; plain "Clear" is the Debug log button (清除)
   "Fonts": "字型",
   "Feels like {} · Humidity {}": "體感 {} · 濕度 {}",
   "{} connected": "已連接 {} 個",
@@ -42,7 +43,7 @@ while ((m = re.exec(ts))) {
   if (/type="unfinished"|type="vanished"/.test(m[2]) && !m[3].trim()) continue;
   const src = unescapeXml(m[1]).replace(/%(\d)/g, "{}");
   const tr = unescapeXml(m[3]).replace(/%(\d)/g, "{}");
-  if (tr.trim()) table[src] = tr;
+  if (tr.trim() && !(src in table)) table[src] = tr;   // first wins: the same English word can mean different things in Qt ("Clear" = clear log / clear sky)
 }
 
 // --- strings used by the UI

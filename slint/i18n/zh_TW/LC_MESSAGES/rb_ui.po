@@ -89,6 +89,9 @@ msgid "City"
 msgstr "城市"
 
 msgid "Clear"
+msgstr "清除"
+
+msgid "Clear sky"
 msgstr "晴"
 
 msgid "Clock"
@@ -320,7 +323,7 @@ msgid "No module connected"
 msgstr "沒有連接模組"
 
 msgid "No shortcuts yet"
-msgstr "尚無捷徑"
+msgstr "尚未加入捷徑"
 
 msgid "No upcoming events"
 msgstr "沒有即將到來的行程"
@@ -410,7 +413,7 @@ msgid "Put PC to sleep?"
 msgstr "讓電腦睡眠？"
 
 msgid "Quick launch"
-msgstr "快速啟動"
+msgstr "快速開啟"
 
 msgid "RAM"
 msgstr "RAM"

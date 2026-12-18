@@ -10,7 +10,7 @@
 
 static std::string conditionText(const std::string &c)
 {
-    if (c == "clear") return rb::tr("Clear");
+    if (c == "clear") return rb::tr("Clear sky");
     if (c == "partly") return rb::tr("Partly cloudy");
     if (c == "cloudy") return rb::tr("Cloudy");
     if (c == "rain") return rb::tr("Rain");
