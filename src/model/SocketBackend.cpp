@@ -167,6 +167,7 @@ void SocketBackend::dispatch(const std::string &type, const Json &m, std::int64_
         }
         m_ready = true;
         m_attempt = 0;
+        m_backendVersion = m["version"].str();
         setLink(LinkState::Online);
     } else if (type == "sync.done") {
         // nothing to do: every message is applied as it arrives

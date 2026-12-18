@@ -12,6 +12,7 @@ export global ClockVM {
 
 export global PomodoroVM {
     in property <PomodoroPhase> phase;
+    in property <[string]> remaining-chars;   // remaining-text split per character, so the view can give each one a fixed cell
     in property <string> remaining-text;   // "24:59"; idle shows the focus length
     in property <float> progress;          // 0..1 of the phase still left (the ring shrinks as time passes)
     in property <int> round;
@@ -142,10 +143,13 @@ export global SettingsVM {
     in property <string> system-backend;       // socket path or "mock"
 
     // About (read-only)
-    in property <string> about-version;
-    in property <string> about-build;
-    in property <string> about-toolkit;
-    in property <string> about-backend;
+    in property <string> about-system;    // /etc/os-release VERSION
+    in property <string> about-version;   // frontend
+    in property <string> about-backend;   // "Mock" or the riserbotd version
+    in property <string> about-build;     // date and time
+    in property <string> about-board;
+    in property <string> about-cpu;
+    in property <string> about-memory;
     in property <string> about-host;
     in property <string> about-os;
 

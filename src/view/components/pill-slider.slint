@@ -51,6 +51,10 @@ export component PillSlider inherits Rectangle {
                     root.dragging = false;
                     Nav.locked = false;
                     root.committed(Math.round(root.pos * 100));
+                } else if (e.kind == PointerEventKind.cancel && root.dragging) {
+                    // the touch was taken over (e.g. by the Flickable around the slider): no "up" will come, so release the lock here
+                    root.dragging = false;
+                    Nav.locked = false;
                 }
             }
         }

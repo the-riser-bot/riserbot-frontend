@@ -2,6 +2,7 @@
 #include "SettingsViewModel.h"
 #include "app.h"
 #include "I18n.h"
+#include "SysInfo.h"
 
 #include <chrono>
 #include <cstdio>
@@ -19,13 +20,6 @@ const SettingValue &get(const SettingsMap &m, const char *k)
 }
 
 slint::SharedString str(const SettingsMap &m, const char *k) { return slint::SharedString(get(m, k).s); }
-
-std::string hostName()
-{
-    const char *h = std::getenv("COMPUTERNAME");
-    if (!h) h = std::getenv("HOSTNAME");
-    return h ? h : "-";
-}
 
 }   // namespace
 
@@ -61,16 +55,18 @@ SettingsViewModel::SettingsViewModel(MainWindow &ui, IBackend &backend) : m_ui(u
     });
     g.on_reset_defaults([this] { m_backend.command("config.reset"); });
 
-    g.set_about_version("0.1.0-slint");
-    g.set_about_build(__DATE__);
-    g.set_about_toolkit("Slint");
-    g.set_about_backend("Mock");
-    g.set_about_host(slint::SharedString(hostName()));
-#ifdef _WIN32
-    g.set_about_os("Windows");
-#else
-    g.set_about_os("Linux");
-#endif
+    {
+        const rb::SysInfo si = rb::readSysInfo();
+        g.set_about_system(slint::SharedString(si.osVersion));
+        g.set_about_version(RB_VERSION);
+        g.set_about_backend("-");   // LinkViewModel fills it: "Mock" or the riserbotd version
+        g.set_about_build(slint::SharedString(std::string(__DATE__) + " " + __TIME__));   // when this file was last compiled
+        g.set_about_board(slint::SharedString(si.board));
+        g.set_about_cpu(slint::SharedString(si.cpu));
+        g.set_about_memory(slint::SharedString(si.memory));
+        g.set_about_host(slint::SharedString(si.host));
+        g.set_about_os(slint::SharedString(si.osName));
+    }
 
     backend.addSettingsListener([this](const SettingsMap &m) {
         m_s = m;

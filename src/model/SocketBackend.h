@@ -32,6 +32,7 @@ public:
     static int backoffMs(int attempt);
 
     void command(const std::string &type, const Args &args = {}) override;
+    std::string backendVersion() const override { return m_backendVersion; }
     void setPomodoroListener(std::function<void(const PomodoroSnapshot &)> fn) override;
     void setWeatherListener(std::function<void(const WeatherSnapshot &)> fn) override;
     void setCalendarListener(std::function<void(const std::vector<CalendarEvent> &)> fn) override;
@@ -55,7 +56,7 @@ private:
     void publishSettings();
     void publishModules();
 
-    std::string m_path, m_version;
+    std::string m_path, m_version, m_backendVersion;
     UnixSocket m_sock;
     std::string m_buf;
     bool m_ready = false, m_applying = false;

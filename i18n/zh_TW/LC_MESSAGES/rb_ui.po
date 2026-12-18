@@ -627,3 +627,18 @@ msgstr "{} 行"
 
 msgid "{} min"
 msgstr "{} 分鐘"
+
+msgid "System version"
+msgstr "系統版本"
+
+msgid "Frontend version"
+msgstr "前端版本"
+
+msgid "Backend version"
+msgstr "後端版本"
+
+msgid "Build time"
+msgstr "建置時間"
+
+msgid "Board"
+msgstr "板子名稱"

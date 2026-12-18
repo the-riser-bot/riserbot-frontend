@@ -28,13 +28,23 @@ component PomodoroCard inherits Card {
                 progress: PomodoroVM.progress;
                 ring-color: root.main-color;
             }
-            Text {
-                text: PomodoroVM.remaining-text;
-                color: PomodoroVM.phase == PomodoroPhase.paused ? Theme.ink-surface-variant : Theme.ink-surface;
-                font-size: 44px;
-                font-weight: 700;
-                horizontal-alignment: center;
-                vertical-alignment: center;
+            // Every character sits in a fixed-width cell (digits are proportional in this font), so the countdown
+            // never changes width and the layout around it stays still.
+            HorizontalLayout {
+                alignment: center;
+                for ch in PomodoroVM.remaining-chars: Rectangle {
+                    width: ch == ":" ? 16px : 27px;
+                    Text {
+                        width: parent.width;
+                        height: parent.height;
+                        text: ch;
+                        color: PomodoroVM.phase == PomodoroPhase.paused ? Theme.ink-surface-variant : Theme.ink-surface;
+                        font-size: 44px;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
             }
         }
         VerticalLayout {

@@ -97,7 +97,7 @@ int main(int argc, char **argv)
         }
         if (!settingsFile.empty()) mock.setStorePath(settingsFile);
     }
-    SocketBackend socketBackend(socketPath.empty() ? "unused" : socketPath, "0.1.0-slint");
+    SocketBackend socketBackend(socketPath.empty() ? "unused" : socketPath, RB_VERSION);
     IBackend &backend = socketPath.empty() ? static_cast<IBackend &>(mock) : socketBackend;
     ClockViewModel clock(*ui);
     PomodoroViewModel pomodoro(*ui, backend);

@@ -172,11 +172,14 @@ component AboutSettings inherits VerticalLayout {
         Image { source: @image-url("../../../images/riserbot-logo.svg"); colorize: Theme.primary; width: 240px; height: 156px; image-fit: contain; }
     }
     SettingHeader { text: @tr("Software"); }
-    SettingItem { glyph: Icons.chip; title: @tr("Version"); value-text: SettingsVM.about-version; info: true; }
-    SettingItem { glyph: Icons.clock; title: @tr("Build date"); value-text: SettingsVM.about-build; info: true; }
-    SettingItem { glyph: Icons.apps; title: @tr("UI toolkit"); value-text: SettingsVM.about-toolkit; info: true; }
-    SettingItem { glyph: Icons.server; title: @tr("Backend"); value-text: SettingsVM.about-backend; info: true; }
+    SettingItem { glyph: Icons.gear; title: @tr("System version"); value-text: SettingsVM.about-system; info: true; }
+    SettingItem { glyph: Icons.apps; title: @tr("Frontend version"); value-text: SettingsVM.about-version; info: true; }
+    SettingItem { glyph: Icons.server; title: @tr("Backend version"); value-text: SettingsVM.about-backend; info: true; }
+    SettingItem { glyph: Icons.clock; title: @tr("Build time"); value-text: SettingsVM.about-build; info: true; }
     SettingHeader { text: @tr("Device"); }
+    SettingItem { glyph: Icons.chip; title: @tr("Board"); value-text: SettingsVM.about-board; info: true; }
+    SettingItem { glyph: Icons.chip; title: @tr("CPU"); value-text: SettingsVM.about-cpu; info: true; }
+    SettingItem { glyph: Icons.chip; title: @tr("Memory"); value-text: SettingsVM.about-memory; info: true; }
     SettingItem { glyph: Icons.pin; title: @tr("Host name"); value-text: SettingsVM.about-host; info: true; }
     SettingItem { glyph: Icons.gear; title: @tr("Operating system"); value-text: SettingsVM.about-os; info: true; }
 }

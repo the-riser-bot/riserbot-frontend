@@ -121,6 +121,7 @@ public:
     virtual ~IBackend() = default;
     // UI -> backend. `type` is the protocol command name, e.g. "pomodoro.start", "app.launch".
     virtual void command(const std::string &type, const Args &args = {}) = 0;
+    virtual std::string backendVersion() const { return {}; }   // riserbotd version from hello.ack; "" for the mock
 
     // Backend -> UI. Each listener is called on every change and once right after it is set.
     virtual void setPomodoroListener(std::function<void(const PomodoroSnapshot &)> fn) = 0;

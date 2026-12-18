@@ -35,6 +35,9 @@ export component MainWindow inherits Window {
     property <int> page-count: 5;   // Home, PC, Apps, Modules, Others
     property <length> dots-h: Theme.dots-h;
     // continuous page position: it only ever moves by the shortest way round, so 5 -> 1 slides on instead of jumping back
+    property <Screen> nav-screen: Nav.screen;
+    // a slider that disappears mid-drag (screen closed) must not leave page swiping locked
+    changed nav-screen => { Nav.locked = false; }
     property <int> nav-page: Nav.page;
     property <float> pos: Nav.page;
     animate pos { duration: 250ms; easing: ease-out; }
@@ -49,7 +52,8 @@ export component MainWindow inherits Window {
     SwipeGestureHandler {
         width: parent.width;
         height: parent.height;
-        enabled: !Nav.quick-open && !root.dialog-open && !Nav.locked;
+        // home only: on a scrolling screen (Settings, ...) this handler would compete with the Flickable for vertical drags
+        enabled: Nav.screen == Screen.home && !Nav.quick-open && !root.dialog-open && !Nav.locked;
         handle-swipe-down: true;
         swiped => {
             if (self.pressed-position.y < 48px) { Nav.quick-open = true; }

@@ -3,6 +3,9 @@
 #include "app.h"   // generated from ui/app.slint
 
 #include <cstdio>
+#include <memory>
+#include <string>
+#include <vector>
 
 namespace {
 
@@ -47,6 +50,9 @@ void PomodoroViewModel::render()
     char buf[16];
     std::snprintf(buf, sizeof buf, "%02d:%02d", shown / 60, shown % 60);
     g.set_remaining_text(slint::SharedString(buf));
+    std::vector<slint::SharedString> chars;
+    for (const char *c = buf; *c; ++c) chars.emplace_back(std::string(1, *c));
+    g.set_remaining_chars(std::make_shared<slint::VectorModel<slint::SharedString>>(chars));
     g.set_phase(toSlint(m_s.phase));
     g.set_progress(m_s.totalSec > 0 ? float(m_s.remainingSec) / float(m_s.totalSec) : 0.0f);
     g.set_round(m_s.round);
