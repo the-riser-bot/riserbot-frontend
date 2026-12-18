@@ -6,6 +6,7 @@ export enum PomodoroPhase { idle, focus, paused, short-break, long-break }
 
 export global ClockVM {
     in property <string> time;   // "14:05"
+    in property <[string]> digits;   // ["1", "4", "0", "5"]: the clock draws one cell per digit
     in property <string> date;   // "Fri 12/18"
 }
 
@@ -125,6 +126,7 @@ export global SettingsVM {
     in property <bool> pc-confirm-power;
     in property <string> appearance-mode;     // dark | light | auto
     in property <string> appearance-accent;
+    in property <string> appearance-clock-font;   // system | lcd | pixel | aldrich | bungee
     in property <string> locale;               // stored only: translations are not ported yet
     in property <int> system-brightness;       // Pi backlight, percent
     in property <bool> system-night-dim;

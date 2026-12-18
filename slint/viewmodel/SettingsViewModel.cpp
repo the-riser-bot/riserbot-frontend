@@ -93,6 +93,7 @@ void SettingsViewModel::apply()
     g.set_appearance_mode(str(m_s, "appearance.mode"));
     g.set_appearance_accent(str(m_s, "appearance.accent"));
     g.set_locale(str(m_s, "locale"));
+    g.set_appearance_clock_font(str(m_s, "appearance.clockFont"));
     g.set_system_brightness(get(m_s, "system.brightness").i);
     g.set_system_night_dim(get(m_s, "system.nightDim").b);
     g.set_system_night_from(get(m_s, "system.nightFrom").i);

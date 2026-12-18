@@ -10,9 +10,12 @@
 //          --screen <name>    open weather | calendar | settings | pomodoro | debuglog, or page apps | pc | modules | others, at start
 //          --section <n>      Settings category to show (0 network ... 7 licences)
 //          --quick            open the quick panel at start
+//          --backend socket[=path]   talk to riserbotd (default path /run/riserbot/frontend.sock); default is the mock
+//          --settings <file>  mock backend: keep settings in this JSON file (default: user config dir)
 //          --dialog <name>    open power | confirm | password at start
 #include "ClockViewModel.h"
 #include "MockBackend.h"
+#include "SocketBackend.h"
 #include "CalendarViewModel.h"
 #include "LauncherViewModel.h"
 #include "PcViewModel.h"
@@ -40,6 +43,7 @@ int main(int argc, char **argv)
     int exitAfterMs = 0;
     std::string screen, snapshot, dialog;
     int section = 0;
+    std::string socketPath, settingsFile;   // empty = mock backend
     bool quick = false;
     for (int i = 1; i < argc; ++i)
         if (!std::strcmp(argv[i], "--quick")) quick = true;
@@ -48,8 +52,14 @@ int main(int argc, char **argv)
             exitAfterMs = std::atoi(argv[i + 1]);
         else if (!std::strcmp(argv[i], "--screen"))
             screen = argv[i + 1];
-        else if (!std::strcmp(argv[i], "--dialog"))
+        else if (!std::strcmp(argv[i], "--backend")) {
+            const std::string v = argv[i + 1];
+            if (v.rfind("socket", 0) == 0)
+                socketPath = v.size() > 7 && v[6] == '=' ? v.substr(7) : "/run/riserbot/frontend.sock";
+        } else if (!std::strcmp(argv[i], "--dialog"))
             dialog = argv[i + 1];
+        else if (!std::strcmp(argv[i], "--settings"))
+            settingsFile = argv[i + 1];
         else if (!std::strcmp(argv[i], "--section"))
             section = std::atoi(argv[i + 1]);
         else if (!std::strcmp(argv[i], "--snapshot"))
@@ -70,7 +80,18 @@ int main(int argc, char **argv)
     if (dialog == "power") ui->global<Nav>().set_power_menu_open(true);
     else if (dialog == "confirm") ui->global<Confirm>().invoke_ask("Shut down PC?", "Unsaved work on the PC may be lost.", "Shut down", "power", "shutdown");
     else if (dialog == "password") ui->global<TextEntry>().invoke_ask_password("Cafe");
-    MockBackend backend;
+    MockBackend mock;
+    if (socketPath.empty()) {
+        if (settingsFile.empty()) {   // %APPDATA%\\riserbot-slint or ~/.config/riserbot-slint
+            const char *base = std::getenv("APPDATA");
+            const char *home = std::getenv("HOME");
+            settingsFile = base ? std::string(base) + "/riserbot-slint/settings.json"
+                         : home ? std::string(home) + "/.config/riserbot-slint/settings.json" : "";
+        }
+        if (!settingsFile.empty()) mock.setStorePath(settingsFile);
+    }
+    SocketBackend socketBackend(socketPath.empty() ? "unused" : socketPath, "0.1.0-slint");
+    IBackend &backend = socketPath.empty() ? static_cast<IBackend &>(mock) : socketBackend;
     ClockViewModel clock(*ui);
     PomodoroViewModel pomodoro(*ui, backend);
     WeatherViewModel weather(*ui, backend);
@@ -83,12 +104,18 @@ int main(int argc, char **argv)
     ModulesViewModel modules(*ui, backend);
     DebugLogViewModel debugLog(*ui);
     TextEntryViewModel textEntry(*ui);
-    rb::log(rb::LogLevel::Info, "riserbot-slint started, backend: mock");
-    rb::log(rb::LogLevel::Warning, "no riserbotd socket client yet (planned after the UI port)");
-    backend.command("network.scan");   // shows an IPC line in the Debug log
+    rb::log(rb::LogLevel::Info, socketPath.empty() ? "riserbot-slint started, backend: mock" : "riserbot-slint started, backend: socket " + socketPath);
+    if (socketPath.empty())
+        backend.command("network.scan");   // shows an IPC line in the Debug log
 
     slint::Timer tick;
-    tick.start(slint::TimerMode::Repeated, std::chrono::seconds(1), [&backend] { backend.tick(); });
+    if (socketPath.empty())
+        tick.start(slint::TimerMode::Repeated, std::chrono::seconds(1), [&mock] { mock.tick(); });
+    else
+        tick.start(slint::TimerMode::Repeated, std::chrono::milliseconds(50), [&socketBackend] {
+            socketBackend.poll(std::chrono::duration_cast<std::chrono::milliseconds>(
+                std::chrono::steady_clock::now().time_since_epoch()).count());
+        });
 
     slint::Timer quit;
     if (exitAfterMs > 0)

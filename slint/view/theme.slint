@@ -3,6 +3,11 @@ import { Palette } from "generated/palette.slint";
 // Fonts from the shared riserbot-ui-common submodule (registered when this file is loaded)
 import "../../external/ui-common/fonts/GoogleSansFlex.ttf";
 import "../../external/ui-common/fonts/MaterialSymbolsRounded.ttf";
+// Clock fonts (shared with the Qt UI, licences in fonts/licenses/)
+import "../../fonts/Aldrich-Regular.ttf";
+import "../../fonts/Bungee-Regular.ttf";
+import "../../fonts/PressStart2P-Regular.ttf";
+import "../../fonts/TRSMillion-Regular.otf";
 
 // Material 3 roles (generated Palette, same as the Qt UI) under the names the views use.
 // "on-X" roles are named ink-X, like in the Qt Theme. Dark/light and accent: Palette.dark / Palette.accent.
@@ -32,6 +37,15 @@ export global Theme {
     out property <color> ink-inverse-variant: Palette.c.surface.with-alpha(0.75);
     // warning colour (not an M3 role)
     out property <color> orange: Palette.dark ? #FF7A1A : #D95A00;
+
+    // Clock font table (same as the Qt Theme.clockFonts): key -> family, size scale, how far the colon is raised (x font size)
+    public pure function clock-family(key: string) -> string {
+        return key == "lcd" ? "TRS Million" : key == "pixel" ? "Press Start 2P" : key == "aldrich" ? "Aldrich" : key == "bungee" ? "Bungee" : "Google Sans Flex";
+    }
+    public pure function clock-scale(key: string) -> float { return key == "system" ? 0.85 : 1.0; }
+    public pure function clock-colon-raise(key: string) -> float {
+        return key == "lcd" ? 0.16 : key == "aldrich" ? 0.09 : key == "bungee" ? 0.045 : 0.0;
+    }
 
     out property <length> gap: 10px;
     out property <length> radius: 16px;

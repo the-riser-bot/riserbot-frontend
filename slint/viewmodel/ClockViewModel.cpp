@@ -3,6 +3,9 @@
 #include "app.h"
 
 #include <chrono>
+#include <memory>
+#include <string>
+#include <vector>
 #include <ctime>
 
 ClockViewModel::ClockViewModel(MainWindow &ui) : m_ui(ui)
@@ -25,5 +28,8 @@ void ClockViewModel::update()
     std::strftime(d, sizeof d, "%a %m/%d", &tm);
     auto &g = m_ui.global<ClockVM>();
     g.set_time(slint::SharedString(t));
+    g.set_digits(std::make_shared<slint::VectorModel<slint::SharedString>>(std::vector<slint::SharedString>{
+        slint::SharedString(std::string(1, t[0])), slint::SharedString(std::string(1, t[1])),
+        slint::SharedString(std::string(1, t[3])), slint::SharedString(std::string(1, t[4]))}));
     g.set_date(slint::SharedString(d));
 }

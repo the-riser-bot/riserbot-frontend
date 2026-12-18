@@ -44,7 +44,7 @@ PcViewModel::PcViewModel(MainWindow &ui, IBackend &backend) : m_ui(ui), m_backen
         m_backend.command("pc.macro", {{"id", std::string(id)}});
     });
 
-    g.on_power([this](slint::SharedString id) { m_backend.command("pc.power", {{"id", std::string(id)}}); });
+    g.on_power([this](slint::SharedString id) { m_backend.command("pc." + std::string(id)); });   // pc.shutdown | reboot | sleep | logout | lock
 
     backend.setPcListener([this](const PcSnapshot &s) {
         m_s = s;

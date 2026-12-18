@@ -1,0 +1,51 @@
+import { Theme } from "../theme.slint";
+import { ClockVM } from "../../viewmodel/viewmodels.slint";
+
+// The home clock "HH:MM" in one of the clock fonts. Digits sit in fixed-width cells (the widest digit of the
+// font, measured below), so the clock does not jitter when the time changes, even in proportional fonts.
+export component ClockView inherits Rectangle {
+    in property <string> family-key: "system";
+    in property <color> ink: Theme.ink-surface;
+
+    property <string> family: Theme.clock-family(family-key);
+    // widest digit and colon of the font at 100 px, as ratios of the font size
+    property <float> cell-r: max(m0.preferred-width, m1.preferred-width, m2.preferred-width, m3.preferred-width, m4.preferred-width,
+                                 m5.preferred-width, m6.preferred-width, m7.preferred-width, m8.preferred-width, m9.preferred-width) / 100px;
+    property <float> colon-r: mc.preferred-width / 100px;
+    property <length> fs: min(root.height * 0.85, root.width / (4 * cell-r + colon-r)) * Theme.clock-scale(family-key);
+
+    // measuring texts (invisible): the widest digit and the colon
+    m0 := Text { opacity: 0; text: "0"; font-family: root.family; font-size: 100px; }
+    m1 := Text { opacity: 0; text: "1"; font-family: root.family; font-size: 100px; }
+    m2 := Text { opacity: 0; text: "2"; font-family: root.family; font-size: 100px; }
+    m3 := Text { opacity: 0; text: "3"; font-family: root.family; font-size: 100px; }
+    m4 := Text { opacity: 0; text: "4"; font-family: root.family; font-size: 100px; }
+    m5 := Text { opacity: 0; text: "5"; font-family: root.family; font-size: 100px; }
+    m6 := Text { opacity: 0; text: "6"; font-family: root.family; font-size: 100px; }
+    m7 := Text { opacity: 0; text: "7"; font-family: root.family; font-size: 100px; }
+    m8 := Text { opacity: 0; text: "8"; font-family: root.family; font-size: 100px; }
+    m9 := Text { opacity: 0; text: "9"; font-family: root.family; font-size: 100px; }
+    mc := Text { opacity: 0; text: ":"; font-family: root.family; font-size: 100px; }
+
+    // laid out by hand (a layout would feed the width back into fs)
+    property <length> total: (4 * cell-r + colon-r) * fs;
+    property <length> x0: (root.width - total) / 2;
+    Rectangle {
+        x: root.x0 + 2 * root.cell-r * root.fs;
+        width: root.colon-r * root.fs;
+        Text {
+            y: (root.height - self.preferred-height) / 2 - Theme.clock-colon-raise(root.family-key) * root.fs;
+            width: parent.width;
+            text: ":";
+            font-family: root.family;
+            font-size: root.fs;
+            color: root.ink;
+            horizontal-alignment: center;
+        }
+    }
+    for d[i] in ClockVM.digits: Rectangle {
+        x: root.x0 + (i < 2 ? i : i - 2) * root.cell-r * root.fs + (i < 2 ? 0px : 2 * root.cell-r * root.fs + root.colon-r * root.fs);
+        width: root.cell-r * root.fs;
+        Text { width: parent.width; height: root.height; text: d; font-family: root.family; font-size: root.fs; color: root.ink; horizontal-alignment: center; vertical-alignment: center; }
+    }
+}

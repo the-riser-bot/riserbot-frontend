@@ -16,6 +16,7 @@ endif()
 # Model layer (model/) and helpers (util/): no Slint, no Qt. This is what the unit tests link.
 add_library(rb_core STATIC
     model/DebugLog.cpp
+    model/SocketBackend.cpp
     model/MockBackend.cpp
     model/Json.cpp
     model/UnixSocket.cpp
@@ -72,3 +73,7 @@ endif()
 add_executable(tst_json tests/tst_json.cpp)
 target_link_libraries(tst_json PRIVATE rb_core)
 add_test(NAME json COMMAND tst_json)
+
+add_executable(tst_socketbackend tests/tst_socketbackend.cpp)
+target_link_libraries(tst_socketbackend PRIVATE rb_core)
+add_test(NAME socketbackend COMMAND tst_socketbackend)

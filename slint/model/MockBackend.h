@@ -30,6 +30,8 @@ public:
     void setModuleListener(std::function<void(const std::vector<ModuleInfo> &)> fn) override;
     void setLinkListener(std::function<void(LinkState)> fn) override;
     void tick();   // one second passed
+    // Keep the settings in this JSON file: loaded now (known keys only), saved after every change. "" = off.
+    void setStorePath(const std::string &path);
 
 private:
     void publish();
@@ -43,6 +45,7 @@ private:
     void enter(PomodoroSnapshot::Phase p, int seconds);
 
     void applySettings();
+    void saveSettings() const;
     void publishSettings();
     int settingInt(const char *key) const;
     bool settingBool(const char *key) const;
@@ -50,6 +53,7 @@ private:
     Durations m_d;
     bool m_fixedDurations = false;
     SettingsMap m_settings;
+    std::string m_storePath;
     std::vector<std::function<void(const SettingsMap &)>> m_settingsListeners;
     PomodoroSnapshot m_s;
     std::function<void(const PomodoroSnapshot &)> m_listener;

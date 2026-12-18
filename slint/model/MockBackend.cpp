@@ -4,6 +4,9 @@
 #include "DebugLog.h"
 
 #include <cstdlib>
+#include <filesystem>
+#include <fstream>
+#include <sstream>
 
 using Phase = PomodoroSnapshot::Phase;
 
@@ -29,6 +32,7 @@ SettingsMap defaultSettings()
         {"pc.confirmPower", V::ofBool(true)},
         {"appearance.mode", V::ofString("dark")},
         {"appearance.accent", V::ofString("blue")},
+        {"appearance.clockFont", V::ofString("system")},
         {"system.brightness", V::ofInt(80)},
         {"system.nightDim", V::ofBool(true)},
         {"system.nightFrom", V::ofInt(22)},
@@ -48,6 +52,40 @@ MockBackend::MockBackend() : m_settings(defaultSettings())
 MockBackend::MockBackend(Durations d) : m_d(d), m_fixedDurations(true), m_settings(defaultSettings())
 {
     m_settings["pomodoro.autoNext"] = SettingValue::ofBool(false);
+}
+
+void MockBackend::setStorePath(const std::string &path)
+{
+    m_storePath = path;
+    std::ifstream in(path);
+    if (in) {
+        std::stringstream ss;
+        ss << in.rdbuf();
+        Json j;
+        if (Json::parse(ss.str(), j) && j.isObject())
+            for (auto &kv : m_settings) {   // only keys the app knows, typed like their defaults
+                const Json &v = j[kv.first];
+                SettingValue &s = kv.second;
+                if (s.type == SettingValue::Type::Bool && v.isBool()) s.b = v.flag();
+                else if (s.type == SettingValue::Type::Int && v.isNumber()) s.i = v.integer();
+                else if (s.type == SettingValue::Type::String && v.isString()) s.s = v.str();
+            }
+        applySettings();
+        publishSettings();
+    }
+}
+
+void MockBackend::saveSettings() const
+{
+    if (m_storePath.empty()) return;
+    Json j = Json::object();
+    for (const auto &kv : m_settings) {
+        const SettingValue &s = kv.second;
+        j.set(kv.first, s.type == SettingValue::Type::Bool ? Json(s.b) : s.type == SettingValue::Type::Int ? Json(s.i) : Json(s.s));
+    }
+    std::error_code ec;
+    std::filesystem::create_directories(std::filesystem::path(m_storePath).parent_path(), ec);
+    std::ofstream(m_storePath) << j.dump() << "\n";
 }
 
 int MockBackend::settingInt(const char *key) const { return m_settings.at(key).i; }
@@ -104,6 +142,7 @@ void MockBackend::command(const std::string &type, const Args &args)
     if (type == "config.reset") {
         m_settings = defaultSettings();
         applySettings();
+        saveSettings();
         publishSettings();
         return;
     }
@@ -125,6 +164,7 @@ void MockBackend::command(const std::string &type, const Args &args)
         else if (s.type == SettingValue::Type::Int) s.i = std::atoi(v->second.c_str());
         else s.s = v->second;
         applySettings();
+        saveSettings();
         publishSettings();
         return;
     }
@@ -276,13 +316,11 @@ void MockBackend::pcCommand(const std::string &type, const Args &args)
     else if (type == "pc.mic") { m_pc.mic = num("value"); m_pc.micMuted = false; }
     else if (type == "pc.micMute") { auto it = args.find("muted"); m_pc.micMuted = it != args.end() && it->second == "true"; }
     else if (type == "pc.brightness") m_pc.brightness = num("value");
-    else if (type == "pc.power") {
-        auto it = args.find("id");
-        const std::string id = it == args.end() ? "" : it->second;
-        if (id == "shutdown" || id == "reboot" || id == "sleep") {
-            m_pc.online = false;
-            m_bootTicks = 6;
-        }
+    else if (type == "pc.shutdown" || type == "pc.reboot" || type == "pc.sleep") {
+        m_pc.online = false;
+        m_bootTicks = 6;
+    } else if (type == "pc.lock" || type == "pc.logout") {
+        // nothing to show in the mock
     } else if (type == "pc.macro") {
         auto it = args.find("id");
         if (it != args.end() && it->second == "mute")

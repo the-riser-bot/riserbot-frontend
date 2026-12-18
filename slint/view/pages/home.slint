@@ -1,10 +1,11 @@
 import { Theme } from "../theme.slint";
-import { ClockVM, PomodoroVM, PomodoroPhase, WeatherVM, CalendarVM, LauncherVM, PcVM } from "../../viewmodel/viewmodels.slint";
+import { ClockVM, PomodoroVM, PomodoroPhase, WeatherVM, CalendarVM, LauncherVM, PcVM, SettingsVM } from "../../viewmodel/viewmodels.slint";
 import { Nav, Screen } from "../nav.slint";
 import { Icons } from "../generated/icons.slint";
 import { WeatherGlyph } from "../components/weather-glyph.slint";
 import { TileButton } from "../components/tile-button.slint";
 import { Card } from "../components/card.slint";
+import { ClockView } from "../components/clock-view.slint";
 import { RbButton } from "../components/rb-button.slint";
 import { ProgressRing } from "../components/progress-ring.slint";
 
@@ -93,7 +94,7 @@ component ClockWeatherCard inherits Card {
         VerticalLayout {
             vertical-stretch: 1;
             alignment: center;
-            Text { text: ClockVM.time; color: Theme.ink-surface; font-size: 52px; font-weight: 700; horizontal-alignment: center; }
+            ClockView { height: 64px; family-key: SettingsVM.appearance-clock-font; }
             Text { text: ClockVM.date; color: Theme.ink-surface-variant; font-size: 16px; horizontal-alignment: center; }
         }
         HorizontalLayout {

@@ -1,7 +1,7 @@
 import { Theme } from "../theme.slint";
 
 // Ring that fills clockwise from 12 o'clock. `progress` is 0..1.
-// Smooth stroke for now; the dashed TrackTimer look of the Qt UI is still to do.
+// Like the Qt TrackTimer: the stroke shades from `ring-color` at 12 o'clock to a lighter tone all the way round.
 export component ProgressRing {
     in property <float> progress;
     in property <color> ring-color: Theme.primary;
@@ -32,7 +32,7 @@ export component ProgressRing {
         viewbox-width: s;
         viewbox-height: s;
         commands: "M \{s / 2} \{s / 2 - r} A \{r} \{r} 0 \{a > 180deg ? 1 : 0} 1 \{ex} \{ey}";
-        stroke: root.ring-color;
+        stroke: @conic-gradient(root.ring-color 0deg, root.ring-color.brighter(0.35) 360deg);
         stroke-width: thickness;
         stroke-line-cap: round;
     }
