@@ -1,6 +1,6 @@
 # AGENTS.md
 
-riserbot-frontend: the Pi touch UI of RiserBot. Qt 6 QML (MVVM) with C++ ViewModels; it talks to `riserbotd` (riserbot-backend) over a local socket, and runs on a PC with a mock backend.
+riserbot-frontend: the Pi touch UI of RiserBot. C++17 + Slint (MVVM): `.slint` views, C++ ViewModels, a mock and a socket backend; it talks to `riserbotd` (riserbot-backend) over a local socket, and runs on a PC with a mock backend.
 These rules apply to every contributor, human or AI.
 
 ## Read first
@@ -13,7 +13,7 @@ These rules apply to every contributor, human or AI.
 
 - Submodules first: `git submodule update --init`
 - Linux: `scripts/dev.sh` (build and run), `scripts/dev.sh -n` (build only), `ctest --test-dir build/linux --output-on-failure`
-- Screenshots: `scripts/shot.sh`; full smoke check: `scripts/check.sh -l`
+- Screenshots: `scripts/shot.sh`; full smoke check: `scripts/check.sh`
 - Windows: CMake commands in [README.md](README.md)
 
 ## Workflow
@@ -34,13 +34,13 @@ These rules apply to every contributor, human or AI.
 
 - Protocol: only edit schemas in [riserbot-contracts](https://github.com/the-riser-bot/riserbot-contracts) (here: `external/contracts/`), then update the submodule; UI, backend and desktop implement from them.
 - Palette, icons, UI / icon fonts and `Singleton.h`: [riserbot-ui-common](https://github.com/the-riser-bot/riserbot-ui-common) (here: `external/ui-common/`). The desktop app uses them too. Never copy them back into this repo.
-- State is sent as codes; text is translated in QML with `qsTr()`. Update `i18n/riserbot_zh_TW.ts` (and English) with every new string.
+- State is sent as codes; text is translated with `@tr()` in `.slint` and `rb::tr()` in ViewModels. Add the zh_TW text and run `node scripts/gen-i18n.js` (see docs/ui-guide.md) with every new string.
 - Verify the UI on PC with the mock backend.
 - Settings and secrets live in `/etc/riserbot/config.json` on the Pi; never put them in code or commits.
 
 ## Coding style
 
-Follow `docs/coding-style.md` in the [riserbot](https://github.com/the-riser-bot/riserbot) repo: file layout (`.h`/`.cpp`), naming, formatting, and comments (every source file starts with a flowchart). QML follows the existing files.
+Follow `docs/coding-style.md` in the [riserbot](https://github.com/the-riser-bot/riserbot) repo: file layout (`.h`/`.cpp`), naming, formatting, and comments (every source file starts with a flowchart). .slint follows the existing files; developer guide: docs/ui-guide.md.
 
 ## Ground rules
 

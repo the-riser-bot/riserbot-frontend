@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Build and run riserbot-frontend on Linux (Qt 6 + CMake + Ninja).
-# Usage: scripts/dev.sh [-n|--no-run] [-c|--clean] [-- app args, e.g. --lang en --page 1]
-# Socket backend: run  build/linux/<path>/fake-riserbotd --name /tmp/riserbot-test.sock  in another
-# terminal, then  scripts/dev.sh -- --backend socket=/tmp/riserbot-test.sock
+# Build and run riserbot-frontend on Linux (C++ + Slint + CMake + Ninja), mock backend by default.
+# Usage: scripts/dev.sh [-n|--no-run] [-c|--clean] [-- app args, e.g. --lang zh_TW --screen weather]
+# Slint SDK: export SLINT_DIR=/path/to/slint-sdk (a prebuilt 1.18.x package); without it Slint is built from source (needs Rust).
+# Socket backend: scripts/dev.sh -- --backend socket=/run/riserbot/frontend.sock   (needs riserbotd from riserbot-backend)
 # 流程（執行時每步會印 ==> [n/3]）：
 #   [-c 先刪 build/linux] -> 1/3 cmake 設定 -> 2/3 ninja 建置 -> 3/3 啟動 app（-n 則只印 Done）
 set -euo pipefail
@@ -18,10 +18,8 @@ while [[ $# -gt 0 ]]; do
     *)           break ;;        # 其餘一律交給 app
   esac
 done
-# Qt 不在系統路徑時，先 export CMAKE_PREFIX_PATH=/path/to/Qt/6.8.3/gcc_64
 step 1 "Configuring (cmake)"
-cmake -S "$src" -B "$build" -G Ninja -DCMAKE_BUILD_TYPE=Debug \
-      -DRISERBOT_BUILD_FAKE=ON -DRISERBOT_BUILD_TESTS=ON
+cmake -S "$src" -B "$build" -G Ninja -DCMAKE_BUILD_TYPE=Release ${SLINT_DIR:+-DCMAKE_PREFIX_PATH="$SLINT_DIR"}
 step 2 "Building (ninja)"
 cmake --build "$build"
 if (( run )); then step 3 "Running riserbot-frontend"; exec "$build/riserbot-frontend" "$@"; fi
