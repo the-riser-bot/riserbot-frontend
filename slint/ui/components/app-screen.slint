@@ -1,11 +1,13 @@
 import { Theme } from "../theme.slint";
+import { Icons } from "../generated/icons.slint";
+import { Icon } from "icon.slint";
 
 // Frame of one full screen: opaque surface, 52 px title bar with a back button, content below.
 export component AppScreen inherits Rectangle {
     in property <string> title;
     callback back();
 
-    background: Theme.surface-opaque;
+    background: Theme.surface;
     TouchArea {}   // swallow touches so nothing reaches the pages below
 
     VerticalLayout {
@@ -16,12 +18,12 @@ export component AppScreen inherits Rectangle {
                 spacing: 8px;
                 Rectangle {
                     width: 52px;
-                    Text { text: "\u{2039}"; color: Theme.text; font-size: 36px; }
+                    Icon { text: Icons.chevron-left; size: 32px; }
                     TouchArea { clicked => { root.back(); } }
                 }
                 Text {
                     text: root.title;
-                    color: Theme.text;
+                    color: Theme.ink-surface;
                     font-size: 22px;
                     vertical-alignment: center;
                 }

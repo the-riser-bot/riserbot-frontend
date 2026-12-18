@@ -21,13 +21,13 @@ component PomodoroCard inherits Card {
                 height: parent.height;
                 progress: PomodoroVM.progress;
                 ring-color: PomodoroVM.phase == PomodoroPhase.short-break || PomodoroVM.phase == PomodoroPhase.long-break
-                    ? #5fd38d : Theme.accent;
+                    ? Theme.tertiary : Theme.primary;
             }
             VerticalLayout {
                 alignment: center;
                 Text {
                     text: PomodoroVM.remaining-text;
-                    color: Theme.text;
+                    color: Theme.ink-surface;
                     font-size: 40px;
                     font-weight: 700;
                     horizontal-alignment: center;
@@ -38,7 +38,7 @@ component PomodoroCard inherits Card {
                         : PomodoroVM.phase == PomodoroPhase.short-break ? @tr("Short break")
                         : PomodoroVM.phase == PomodoroPhase.long-break ? @tr("Long break")
                         : @tr("Ready");
-                    color: Theme.text-dim;
+                    color: Theme.ink-surface-variant;
                     font-size: 16px;
                     horizontal-alignment: center;
                 }
@@ -50,7 +50,7 @@ component PomodoroCard inherits Card {
             spacing: 12px;
             Text {
                 text: @tr("Round {} · Today {}", PomodoroVM.round, PomodoroVM.today-count);
-                color: Theme.text-dim;
+                color: Theme.ink-surface-variant;
                 font-size: 16px;
             }
             if PomodoroVM.phase == PomodoroPhase.idle: RbButton {
@@ -80,7 +80,7 @@ component PomodoroCard inherits Card {
 component ClockWeatherCard inherits Card {
     title: @tr("Now");
     subtitle: WeatherVM.stale ? WeatherVM.updated-text : WeatherVM.city;
-    subtitle-color: WeatherVM.stale ? Theme.orange : Theme.text-dim;
+    subtitle-color: WeatherVM.stale ? Theme.orange : Theme.ink-surface-variant;
     clickable: true;
     background: transparent;
     clicked => { Nav.screen = Screen.weather; }
@@ -90,15 +90,15 @@ component ClockWeatherCard inherits Card {
         VerticalLayout {
             vertical-stretch: 1;
             alignment: center;
-            Text { text: ClockVM.time; color: Theme.text; font-size: 52px; font-weight: 700; horizontal-alignment: center; }
-            Text { text: ClockVM.date; color: Theme.text-dim; font-size: 16px; horizontal-alignment: center; }
+            Text { text: ClockVM.time; color: Theme.ink-surface; font-size: 52px; font-weight: 700; horizontal-alignment: center; }
+            Text { text: ClockVM.date; color: Theme.ink-surface-variant; font-size: 16px; horizontal-alignment: center; }
         }
         HorizontalLayout {
             spacing: 8px;
             WeatherGlyph { condition: WeatherVM.condition; width: 28px; height: 28px; }
-            Text { text: WeatherVM.temp-text; color: Theme.text; font-size: 20px; vertical-alignment: center; }
-            Text { text: WeatherVM.description; color: Theme.accent; font-size: 14px; vertical-alignment: center; overflow: elide; }
-            Text { text: WeatherVM.high-low-text; color: Theme.text-dim; font-size: 14px; vertical-alignment: center; }
+            Text { text: WeatherVM.temp-text; color: Theme.ink-surface; font-size: 20px; vertical-alignment: center; }
+            Text { text: WeatherVM.description; color: Theme.primary; font-size: 14px; vertical-alignment: center; overflow: elide; }
+            Text { text: WeatherVM.high-low-text; color: Theme.ink-surface-variant; font-size: 14px; vertical-alignment: center; }
         }
     }
 }
@@ -146,7 +146,7 @@ component LaunchCard inherits Card {
             clicked => { LauncherVM.launch(app.id); }
         }
     }
-    if LauncherVM.apps.length == 0: Text { text: @tr("No shortcuts yet"); color: Theme.text-dim; horizontal-alignment: center; }
+    if LauncherVM.apps.length == 0: Text { text: @tr("No shortcuts yet"); color: Theme.ink-surface-variant; horizontal-alignment: center; }
 }
 
 // Home: clock/weather over the next events (1/3), Pomodoro over quick launch (2/3), like the Qt HomePage.

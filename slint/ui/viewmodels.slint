@@ -63,7 +63,7 @@ export global CalendarVM {
 }
 
 // ---- launcher / PC ----
-export struct AppItem { id: string, name: string, icon: string, glyph: string }
+export struct AppItem { id: string, name: string, icon: string, glyph: string }   // glyph: icon font character for `icon`
 
 export global LauncherVM {
     in property <[AppItem]> apps;

@@ -21,10 +21,10 @@ export component CalendarPage inherits Rectangle {
                     width: tag.preferred-width + 22px;
                     height: 24px;
                     border-radius: 12px;
-                    background: e.is-today ? Theme.accent : Theme.track;
+                    background: e.is-today ? Theme.primary : Theme.surface-container-high;
                     tag := Text {
                         text: e.title;
-                        color: e.is-today ? Theme.bg : Theme.text;
+                        color: e.is-today ? Theme.ink-primary : Theme.ink-surface;
                         font-size: 14px;
                     }
                 }
@@ -34,13 +34,13 @@ export component CalendarPage inherits Rectangle {
                     padding-bottom: 8px;
                     Rectangle {
                         width: 4px;
-                        background: e.source == "google" ? Theme.accent : Theme.tertiary;
+                        background: e.source == "google" ? Theme.primary : Theme.tertiary;
                     }
-                    Text { text: e.when-text; color: Theme.text-dim; width: 120px; vertical-alignment: center; font-size: 14px; }
-                    Text { text: e.title; color: Theme.text; horizontal-stretch: 1; vertical-alignment: center; font-size: 16px; overflow: elide; }
+                    Text { text: e.when-text; color: Theme.ink-surface-variant; width: 120px; vertical-alignment: center; font-size: 14px; }
+                    Text { text: e.title; color: Theme.ink-surface; horizontal-stretch: 1; vertical-alignment: center; font-size: 16px; overflow: elide; }
                     Text {
                         text: e.source == "google" ? "Google" : "Outlook";
-                        color: e.source == "google" ? Theme.accent : Theme.tertiary;
+                        color: e.source == "google" ? Theme.primary : Theme.tertiary;
                         vertical-alignment: center;
                         font-size: 13px;
                     }
@@ -48,6 +48,6 @@ export component CalendarPage inherits Rectangle {
             }
           }
         }
-        if CalendarVM.rows.length == 0: Text { text: @tr("No upcoming events"); color: Theme.text-dim; horizontal-alignment: center; }
+        if CalendarVM.rows.length == 0: Text { text: @tr("No upcoming events"); color: Theme.ink-surface-variant; horizontal-alignment: center; }
     }
 }

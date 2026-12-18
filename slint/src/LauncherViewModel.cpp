@@ -1,6 +1,7 @@
 // LauncherViewModel.cpp - see LauncherViewModel.h.
 #include "LauncherViewModel.h"
 #include "app.h"
+#include "generated/icons.h"
 
 #include <memory>
 
@@ -14,7 +15,7 @@ LauncherViewModel::LauncherViewModel(MainWindow &ui, IBackend &backend)
         std::vector<AppItem> items;
         for (const LauncherApp &a : apps)
             items.push_back({slint::SharedString(a.id), slint::SharedString(a.name), slint::SharedString(a.icon),
-                             slint::SharedString(a.name.substr(0, 1))});   // placeholder glyph until the icon font is wired in
+                             slint::SharedString(rb::iconGlyph(a.icon.c_str()))});
         ui.global<LauncherVM>().set_apps(std::make_shared<slint::VectorModel<AppItem>>(std::move(items)));
     });
     backend.setPcListener([&ui](const PcSnapshot &p) { ui.global<PcVM>().set_online(p.online); });

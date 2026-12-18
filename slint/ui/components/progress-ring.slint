@@ -4,7 +4,7 @@ import { Theme } from "../theme.slint";
 // Smooth stroke for now; the dashed TrackTimer look of the Qt UI is still to do.
 export component ProgressRing {
     in property <float> progress;
-    in property <color> ring-color: Theme.accent;
+    in property <color> ring-color: Theme.primary;
     in property <length> thickness: 10px;
 
     // everything below is in plain px numbers so it can go into the path string
@@ -21,7 +21,7 @@ export component ProgressRing {
         height: s * 1px;
         border-radius: s * 0.5px;
         border-width: thickness;
-        border-color: Theme.track;
+        border-color: Theme.surface-container-high;
     }
     Path {
         visible: root.progress > 0;

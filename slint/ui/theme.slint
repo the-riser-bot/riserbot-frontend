@@ -1,20 +1,33 @@
-// Placeholder palette for the prototype. The real palette lives in riserbot-ui-common
-// (external/ui-common, shared with the desktop app); generate this file from it, do not hand-edit values later.
+import { Palette } from "generated/palette.slint";
+
+// Fonts from the shared riserbot-ui-common submodule (registered when this file is loaded)
+import "../../external/ui-common/fonts/GoogleSansFlex.ttf";
+import "../../external/ui-common/fonts/MaterialSymbolsRounded.ttf";
+
+// Material 3 roles (generated Palette, same as the Qt UI) under the names the views use.
+// "on-X" roles are named ink-X, like in the Qt Theme. Dark/light and accent: Palette.dark / Palette.accent.
 export global Theme {
-    out property <color> bg: #101418;
-    out property <color> surface: #1b2127;
-    out property <color> surface-opaque: #14191e;
-    out property <color> text: #e6e9ee;
-    out property <color> text-dim: #8a94a0;
-    out property <color> accent: #4fa3ff;
-    out property <color> tertiary: #c78bff;
-    out property <color> orange: #ffb454;
-    out property <color> green: #5fd38d;
-    out property <color> track: #2a323a;
-    out property <color> outline: #2f373f;
-    out property <color> inverse-surface: #dfe3e8;
-    out property <color> ink-inverse: #14191e;
-    out property <color> ink-inverse-variant: #4a525b;
-    out property <length> gap: 8px;
+    out property <string> icon-font: "Material Symbols Rounded";
+
+    out property <color> primary: Palette.c.primary;
+    out property <color> ink-primary: Palette.c.on-primary;
+    out property <color> primary-container: Palette.c.primary-container;
+    out property <color> ink-primary-container: Palette.c.on-primary-container;
+    out property <color> tertiary: Palette.c.tertiary;
+    out property <color> surface: Palette.c.surface;
+    out property <color> surface-container: Palette.c.surface-container;
+    out property <color> surface-container-high: Palette.c.surface-container-high;
+    out property <color> ink-surface: Palette.c.on-surface;
+    out property <color> ink-surface-variant: Palette.c.on-surface-variant;
+    out property <color> outline: Palette.c.outline;
+    out property <color> outline-variant: Palette.c.outline-variant;
+    // Inverse card (home "next event"): light on a dark theme, dark on a light one
+    out property <color> inverse-surface: Palette.c.on-surface;
+    out property <color> ink-inverse: Palette.c.surface;
+    out property <color> ink-inverse-variant: Palette.c.surface.with-alpha(0.75);
+    // warning colour (not an M3 role)
+    out property <color> orange: Palette.dark ? #FF7A1A : #D95A00;
+
+    out property <length> gap: 10px;
     out property <length> radius: 16px;
 }

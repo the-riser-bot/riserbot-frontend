@@ -11,7 +11,7 @@ export component AppsPage inherits Rectangle {
         height: parent.height - Theme.gap;
         title: @tr("Quick launch");
         subtitle: PcVM.online ? @tr("Opens on your PC") : @tr("PC is off");
-        subtitle-color: PcVM.online ? Theme.text-dim : Theme.orange;
+        subtitle-color: PcVM.online ? Theme.ink-surface-variant : Theme.orange;
 
         Flickable {
             for app[i] in LauncherVM.apps: TileButton {
@@ -25,6 +25,6 @@ export component AppsPage inherits Rectangle {
                 clicked => { LauncherVM.launch(app.id); }
             }
         }
-        if LauncherVM.apps.length == 0: Text { text: @tr("No shortcuts yet"); color: Theme.text; horizontal-alignment: center; }
+        if LauncherVM.apps.length == 0: Text { text: @tr("No shortcuts yet"); color: Theme.ink-surface; horizontal-alignment: center; }
     }
 }

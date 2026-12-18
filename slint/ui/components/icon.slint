@@ -1,0 +1,11 @@
+import { Theme } from "../theme.slint";
+
+// One glyph of the Material Symbols font. `glyph` is an Icons.xxx value (or a glyph from the backend's icon name).
+export component Icon inherits Text {
+    in property <length> size: 24px;
+    font-family: Theme.icon-font;
+    font-size: root.size;
+    color: Theme.ink-surface;
+    horizontal-alignment: center;
+    vertical-alignment: center;
+}

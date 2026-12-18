@@ -5,12 +5,12 @@ import { Theme } from "../theme.slint";
 export component Card inherits Rectangle {
     in property <string> title;
     in property <string> subtitle;
-    in property <color> subtitle-color: Theme.text-dim;
-    in property <color> title-color: Theme.text-dim;
+    in property <color> subtitle-color: Theme.ink-surface-variant;
+    in property <color> title-color: Theme.ink-surface-variant;
     in property <bool> clickable: false;
     callback clicked();
 
-    background: Theme.surface;
+    background: Theme.surface-container;
     border-radius: Theme.radius;
 
     if root.clickable: TouchArea { clicked => { root.clicked(); } }

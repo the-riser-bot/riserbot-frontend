@@ -9,12 +9,12 @@ export component RbButton inherits Rectangle {
     min-width: 96px;
     height: 44px;
     border-radius: self.height / 2;
-    background: primary ? Theme.accent : Theme.track;
+    background: primary ? Theme.primary : Theme.surface-container-high;
     opacity: touch.pressed ? 0.7 : 1.0;
 
     Text {
         text: root.text;
-        color: root.primary ? Theme.bg : Theme.text;
+        color: root.primary ? Theme.ink-primary : Theme.ink-surface;
         font-size: 16px;
         font-weight: 600;
     }
