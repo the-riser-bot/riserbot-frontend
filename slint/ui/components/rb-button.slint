@@ -1,0 +1,22 @@
+import { Theme } from "../theme.slint";
+
+// Pill button. `primary` fills with the accent colour.
+export component RbButton inherits Rectangle {
+    in property <string> text;
+    in property <bool> primary: false;
+    callback clicked();
+
+    min-width: 96px;
+    height: 44px;
+    border-radius: self.height / 2;
+    background: primary ? Theme.accent : Theme.track;
+    opacity: touch.pressed ? 0.7 : 1.0;
+
+    Text {
+        text: root.text;
+        color: root.primary ? Theme.bg : Theme.text;
+        font-size: 16px;
+        font-weight: 600;
+    }
+    touch := TouchArea { clicked => { root.clicked(); } }
+}

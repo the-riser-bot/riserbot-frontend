@@ -1,0 +1,14 @@
+import { Theme } from "theme.slint";
+import { HomePage } from "pages/home.slint";
+
+// C++ needs the globals and enums re-exported from the window file to see them.
+export { ClockVM, PomodoroVM, PomodoroPhase } from "viewmodels.slint";
+
+export component MainWindow inherits Window {
+    title: "RiserBot";
+    width: 800px;
+    height: 480px;
+    background: Theme.bg;
+
+    HomePage {}
+}

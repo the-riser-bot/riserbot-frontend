@@ -1,0 +1,23 @@
+// The View <-> ViewModel contract. Views read `in` properties and fire callbacks; nothing else.
+// The C++ ViewModels (src/*ViewModel.cpp) fill the properties and handle the callbacks.
+// Naming: the Slint global is XxxVM, the C++ class is XxxViewModel (the generated header would clash otherwise).
+
+export enum PomodoroPhase { idle, focus, paused, short-break, long-break }
+
+export global ClockVM {
+    in property <string> time;   // "14:05"
+    in property <string> date;   // "Fri 12/18"
+}
+
+export global PomodoroVM {
+    in property <PomodoroPhase> phase;
+    in property <string> remaining-text;   // "24:59"
+    in property <float> progress;          // 0..1 of the current phase
+    in property <int> round;
+    in property <int> today-count;
+
+    callback start();
+    callback pause();
+    callback resume();
+    callback stop();
+}

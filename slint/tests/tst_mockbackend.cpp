@@ -1,0 +1,53 @@
+// tst_mockbackend.cpp - Pomodoro state machine of the mock backend.
+//
+//   start -> Focus -> ticks -> ShortBreak, todayCount 1 -> ticks -> Idle, round 2
+//   pause/resume/stop, and a long break on round 4
+#include "MockBackend.h"
+
+#include <cstdio>
+#include <cstdlib>
+
+using Phase = PomodoroSnapshot::Phase;
+
+#define CHECK(c) do { if (!(c)) { std::printf("FAIL line %d: %s\n", __LINE__, #c); std::exit(1); } } while (0)
+
+static void ticks(MockBackend &b, int n) { while (n--) b.tick(); }
+
+int main()
+{
+    MockBackend b({3, 2, 4});
+    PomodoroSnapshot s;
+    int calls = 0;
+    b.setPomodoroListener([&](const PomodoroSnapshot &x) { s = x; ++calls; });
+    CHECK(s.phase == Phase::Idle && calls == 1);   // initial state is published
+
+    b.command("pomodoro.pause");                   // ignored while idle
+    CHECK(s.phase == Phase::Idle);
+
+    b.command("pomodoro.start");
+    CHECK(s.phase == Phase::Focus && s.remainingSec == 3 && s.totalSec == 3);
+    ticks(b, 1);
+    CHECK(s.remainingSec == 2);
+    b.command("pomodoro.pause");
+    ticks(b, 5);
+    CHECK(s.phase == Phase::Paused && s.remainingSec == 2);   // time stands still
+    b.command("pomodoro.resume");
+    ticks(b, 2);
+    CHECK(s.phase == Phase::ShortBreak && s.todayCount == 1 && s.remainingSec == 2);
+    ticks(b, 2);
+    CHECK(s.phase == Phase::Idle && s.round == 2);
+
+    b.command("pomodoro.start");
+    b.command("pomodoro.stop");
+    CHECK(s.phase == Phase::Idle && s.remainingSec == 0);
+
+    for (int r = 2; r < 4; ++r) {                  // finish rounds 2 and 3
+        b.command("pomodoro.start"); ticks(b, 3 + 2);
+    }
+    CHECK(s.round == 4);
+    b.command("pomodoro.start"); ticks(b, 3);
+    CHECK(s.phase == Phase::LongBreak && s.remainingSec == 4);   // every 4th round
+
+    std::puts("ok");
+    return 0;
+}

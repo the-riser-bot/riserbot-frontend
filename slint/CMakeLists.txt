@@ -1,0 +1,32 @@
+# Slint prototype of the RiserBot UI (branch slint-prototype). Standalone: does not touch the Qt build in ../
+# Needs the Slint C++ SDK (prebuilt package, 1.18.x): cmake -DCMAKE_PREFIX_PATH=<slint sdk dir>
+cmake_minimum_required(VERSION 3.21)
+project(riserbot-slint VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+find_package(Slint REQUIRED)
+
+# Model layer: no Slint, no Qt. This is what the unit tests link.
+add_library(rb_core STATIC src/MockBackend.cpp)
+target_include_directories(rb_core PUBLIC src)
+
+add_executable(riserbot-slint
+    src/main.cpp
+    src/ClockViewModel.cpp
+    src/PomodoroViewModel.cpp)
+slint_target_sources(riserbot-slint ui/app.slint)
+target_link_libraries(riserbot-slint PRIVATE Slint::Slint rb_core)
+
+# Windows: put the Slint DLL next to the exe
+if(WIN32)
+    add_custom_command(TARGET riserbot-slint POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_RUNTIME_DLLS:riserbot-slint> $<TARGET_FILE_DIR:riserbot-slint>
+        COMMAND_EXPAND_LISTS)
+endif()
+
+enable_testing()
+add_executable(tst_mockbackend tests/tst_mockbackend.cpp)
+target_link_libraries(tst_mockbackend PRIVATE rb_core)
+add_test(NAME mockbackend COMMAND tst_mockbackend)

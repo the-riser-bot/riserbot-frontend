@@ -1,0 +1,39 @@
+import { Theme } from "../theme.slint";
+
+// Ring that fills clockwise from 12 o'clock. `progress` is 0..1.
+// Smooth stroke for now; the dashed TrackTimer look of the Qt UI is still to do.
+export component ProgressRing {
+    in property <float> progress;
+    in property <color> ring-color: Theme.accent;
+    in property <length> thickness: 10px;
+
+    // everything below is in plain px numbers so it can go into the path string
+    property <float> s: min(root.width, root.height) / 1px;
+    property <float> r: s / 2 - thickness / 2px;
+    property <angle> a: 360deg * clamp(progress, 0, 0.999);
+    property <float> ex: s / 2 + r * Math.sin(a);
+    property <float> ey: s / 2 - r * Math.cos(a);
+
+    Rectangle {   // track
+        x: (root.width - s * 1px) / 2;
+        y: (root.height - s * 1px) / 2;
+        width: s * 1px;
+        height: s * 1px;
+        border-radius: s * 0.5px;
+        border-width: thickness;
+        border-color: Theme.track;
+    }
+    Path {
+        visible: root.progress > 0;
+        x: (root.width - s * 1px) / 2;
+        y: (root.height - s * 1px) / 2;
+        width: s * 1px;
+        height: s * 1px;
+        viewbox-width: s;
+        viewbox-height: s;
+        commands: "M \{s / 2} \{s / 2 - r} A \{r} \{r} 0 \{a > 180deg ? 1 : 0} 1 \{ex} \{ey}";
+        stroke: root.ring-color;
+        stroke-width: thickness;
+        stroke-line-cap: round;
+    }
+}
