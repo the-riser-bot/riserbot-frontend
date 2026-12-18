@@ -13,23 +13,31 @@ if(MSVC)
     add_compile_options(/utf-8)
 endif()
 
-# Model layer: no Slint, no Qt. This is what the unit tests link.
-add_library(rb_core STATIC src/MockBackend.cpp src/TimeFormat.cpp)
-target_include_directories(rb_core PUBLIC src)
+# Model layer (model/) and helpers (util/): no Slint, no Qt. This is what the unit tests link.
+add_library(rb_core STATIC
+    model/MockBackend.cpp
+    model/Json.cpp
+    model/UnixSocket.cpp
+    util/TimeFormat.cpp)
+target_include_directories(rb_core PUBLIC model util)
+if(WIN32)
+    target_link_libraries(rb_core PUBLIC ws2_32)
+endif()
 
-# View + ViewModels: the .slint files and the C++ that feeds them (shared by the app and ui_check)
+# View (view/*.slint) and ViewModels (viewmodel/): the .slint files and the C++ that feeds them (shared by the app and ui_check)
 add_library(rb_ui STATIC
-    src/ClockViewModel.cpp
-    src/PomodoroViewModel.cpp
-    src/WeatherViewModel.cpp
-    src/CalendarViewModel.cpp
-    src/LauncherViewModel.cpp
-    src/PcViewModel.cpp
-    src/SettingsViewModel.cpp)
-slint_target_sources(rb_ui ui/app.slint)
+    viewmodel/ClockViewModel.cpp
+    viewmodel/PomodoroViewModel.cpp
+    viewmodel/WeatherViewModel.cpp
+    viewmodel/CalendarViewModel.cpp
+    viewmodel/LauncherViewModel.cpp
+    viewmodel/PcViewModel.cpp
+    viewmodel/SettingsViewModel.cpp)
+slint_target_sources(rb_ui view/app.slint)
+target_include_directories(rb_ui PUBLIC viewmodel)
 target_link_libraries(rb_ui PUBLIC Slint::Slint rb_core)
 
-add_executable(riserbot-slint src/main.cpp)
+add_executable(riserbot-slint app/main.cpp)
 target_link_libraries(riserbot-slint PRIVATE rb_ui)
 target_include_directories(riserbot-slint PRIVATE tests)   # png.h for --snapshot
 
@@ -54,3 +62,7 @@ if(WIN32)
         COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_RUNTIME_DLLS:ui_check> $<TARGET_FILE_DIR:ui_check>
         COMMAND_EXPAND_LISTS)
 endif()
+
+add_executable(tst_json tests/tst_json.cpp)
+target_link_libraries(tst_json PRIVATE rb_core)
+add_test(NAME json COMMAND tst_json)
