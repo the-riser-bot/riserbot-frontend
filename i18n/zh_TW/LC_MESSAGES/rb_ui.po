@@ -642,3 +642,12 @@ msgstr "建置時間"
 
 msgid "Board"
 msgstr "板子名稱"
+
+msgid "Time"
+msgstr "時間"
+
+msgid "Time zone"
+msgstr "時區"
+
+msgid "Used by the clock, calendar and night hours"
+msgstr "時鐘、日曆與夜間時段使用"

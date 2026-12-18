@@ -116,6 +116,17 @@ void SettingsViewModel::apply()
     g.set_system_night_dim(get(m_s, "system.nightDim").b);
     g.set_system_night_from(get(m_s, "system.nightFrom").i);
     g.set_system_night_to(get(m_s, "system.nightTo").i);
+    g.set_system_timezone(str(m_s, "system.timezone"));
+#ifndef _WIN32
+    {
+        // localtime_r() in the clock and calendar follows TZ; riserbotd sets /etc/localtime for the rest of the system
+        const std::string tz = get(m_s, "system.timezone").s;
+        if (!tz.empty()) {
+            setenv("TZ", tz.c_str(), 1);
+            tzset();
+        }
+    }
+#endif
     g.set_system_backend(str(m_s, "system.backend"));
     applyTheme();
 }

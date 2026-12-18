@@ -40,6 +40,7 @@ SettingsMap defaultSettings()
         {"system.nightDim", V::ofBool(true)},
         {"system.nightFrom", V::ofInt(22)},
         {"system.nightTo", V::ofInt(7)},
+        {"system.timezone", V::ofString("Asia/Taipei")},
         {"locale", V::ofString("en")},
         {"system.backend", V::ofString("mock")},
     };

@@ -7,6 +7,8 @@ export component AppScreen inherits Rectangle {
     in property <string> title;
     in property <string> glyph;
     callback back();
+    callback pull-down();   // a swipe down on the title bar (opens the quick panel, like the top strip of Home)
+    in property <bool> pull-enabled: true;
 
     background: Theme.surface;
     TouchArea {}   // swallow touches so nothing reaches the pages below
@@ -14,22 +16,29 @@ export component AppScreen inherits Rectangle {
     VerticalLayout {
         Rectangle {
             height: 52px;
-            HorizontalLayout {
-                padding-left: 8px;
-                spacing: 12px;
-                Rectangle {
-                    width: 40px;
-                    Icon { text: Icons.chevron-left; size: 24px; }
-                    TouchArea { clicked => { root.back(); } }
-                }
+            SwipeGestureHandler {
+                width: parent.width;
+                height: parent.height;
+                enabled: root.pull-enabled;
+                handle-swipe-down: true;
+                swiped => { root.pull-down(); }
                 HorizontalLayout {
-                    spacing: 10px;
-                    Icon { text: root.glyph; size: 24px; width: 24px; color: Theme.primary; }
-                    Text {
-                        text: root.title;
-                        color: Theme.ink-surface;
-                        font-size: 22px;
-                        vertical-alignment: center;
+                    padding-left: 8px;
+                    spacing: 12px;
+                    Rectangle {
+                        width: 40px;
+                        Icon { text: Icons.chevron-left; size: 24px; }
+                        TouchArea { clicked => { root.back(); } }
+                    }
+                    HorizontalLayout {
+                        spacing: 10px;
+                        Icon { text: root.glyph; size: 24px; width: 24px; color: Theme.primary; }
+                        Text {
+                            text: root.title;
+                            color: Theme.ink-surface;
+                            font-size: 22px;
+                            vertical-alignment: center;
+                        }
                     }
                 }
             }

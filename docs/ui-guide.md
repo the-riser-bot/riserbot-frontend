@@ -132,4 +132,5 @@ Linux：`scripts/dev.sh`（建置並執行，`-n` 只建置）、`scripts/shot.s
 - 新增字串：Slint 用 `@tr("…")`，ViewModel 用 `rb::tr("…")`（要代入用 `rb::trf("… {}", 值)`，第一個參數必須是字串字面值），再跑一次 gen-i18n。ViewModel 的文字要在語言改變時重畫：`rb::onLocaleChanged(...)`。
 - 語言跟 `locale` 設定走（`SettingsViewModel` 呼叫 `rb::setLocale`，`main.cpp` 再 `slint::select_bundled_translation`）。日期、星期的 zh_TW 格式在 `util/TimeFormat.cpp`。`--lang zh_TW` 讓 mock 直接用中文（會寫進設定檔）。
 - 預編 SDK 沒開 gettext 與 experimental，所以沒有執行期翻譯器，只用編譯期內嵌的 .po。
-- 中文字型：沒有內嵌。Windows 用系統字型遞補；Pi 要有 Noto Sans CJK TC（Qt 版也是系統套件）。
+- 螢幕縮放：UI 以 800×480 邏輯像素設計。Pi（`SLINT_BACKEND=linuxkms`）啟動時 `util/ScreenScale` 讀 `/sys/class/drm/card*-*/` 已連線輸出的第一個（偏好）模式，設 `SLINT_SCALE_FACTOR = min(寬/800, 高/480)`（限 0.5–4，接近 1 就不縮放），所有 px 一起放大；長寬比不是 5:3 時多出的空間由彈性版面吃掉。已設 `SLINT_SCALE_FACTOR` 時尊重它；PC 視窗與截圖不縮放。**未在實機驗證**（只有倍率計算有單元測試 `tst_screenscale`）。
+- 中文字型：沒有內嵌。Windows 用系統字型遞補；Pi 要有 WenQuanYi Micro Hei（riserbot-os 的 wqy-microhei 套件）。

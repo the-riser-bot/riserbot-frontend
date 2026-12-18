@@ -109,6 +109,8 @@ export component MainWindow inherits Window {
                      : Nav.screen == Screen.pomodoro ? @tr("Pomodoro")
                      : @tr("Debug log");
                 back => { Nav.screen = Screen.home; }
+                pull-enabled: !Nav.quick-open && !root.dialog-open && !Nav.locked;
+                pull-down => { Nav.quick-open = true; }
 
                 if Nav.screen == Screen.weather: WeatherPage {}
                 if Nav.screen == Screen.calendar: CalendarPage {}

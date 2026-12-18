@@ -14,6 +14,9 @@ const tsFile = path.join(root, "i18n", "riserbot_zh_TW.ts");
 // Slint-only strings (the Qt UI has no such text) -> zh_TW
 const EXTRA = {
   "Settings - {}": "設定 - {}",
+  "Used by the clock, calendar and night hours": "時鐘、日曆與夜間時段使用",
+  "Time zone": "時區",
+  "Time": "時間",
   "Stored only: translations are not ported yet": "僅儲存",
   "Debug log": "除錯記錄",
   "System version": "系統版本",

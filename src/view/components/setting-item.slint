@@ -3,6 +3,7 @@ import { Theme } from "../theme.slint";
 import { Icons } from "../generated/icons.slint";
 import { Icon } from "icon.slint";
 import { Nav } from "../nav.slint";
+import { Picker } from "../picker.slint";
 
 // Section title inside a settings page.
 export component SettingHeader inherits Rectangle {
@@ -63,6 +64,11 @@ export component SettingItem inherits Rectangle {
             if (root.is-switch) {
                 root.toggled(!root.checked);
             } else {
+                // tell a dropdown (Picker.ask in the handler) where this row is
+                Picker.anchor-x = root.absolute-position.x;
+                Picker.anchor-y = root.absolute-position.y;
+                Picker.anchor-w = root.width;
+                Picker.anchor-h = root.height;
                 root.clicked();
             }
         }

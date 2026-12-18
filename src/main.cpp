@@ -31,6 +31,7 @@
 #include "TextEntryViewModel.h"
 #include "DebugLog.h"
 #include "I18n.h"
+#include "ScreenScale.h"
 #include "app.h"
 
 #include "png.h"
@@ -70,6 +71,11 @@ int main(int argc, char **argv)
         else if (!std::strcmp(argv[i], "--snapshot"))
             snapshot = argv[i + 1];
 
+    // Bigger screen: scale the whole UI (designed for 800x480). Before the window exists; not for screenshots (fixed size)
+    if (snapshot.empty()) {
+        const double s = rb::applyScreenScale();
+        if (s > 0) rb::log(rb::LogLevel::Info, "screen scale factor " + std::to_string(s));
+    }
     auto ui = MainWindow::create();
     // @tr() texts come from the bundled .po (i18n/); the ViewModel texts from rb::tr(): both follow the locale
     rb::onLocaleChanged([] { slint::select_bundled_translation(rb::locale() == "zh_TW" ? "zh_TW" : ""); });

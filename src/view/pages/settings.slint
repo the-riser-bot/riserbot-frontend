@@ -273,6 +273,36 @@ component SystemSettings inherits VerticalLayout {
                 [{ label: "\u{7e41}\u{9ad4}\u{4e2d}\u{6587}", value: "zh_TW" }, { label: "English", value: "en" }]);
         }
     }
+    SettingHeader { text: @tr("Time"); }
+    SettingItem {
+        glyph: Icons.clock;
+        title: @tr("Time zone");
+        summary: @tr("Used by the clock, calendar and night hours");
+        value-text: SettingsVM.system-timezone;
+        clicked => {
+            Picker.ask(@tr("Time zone"), "system.timezone", SettingsVM.system-timezone,
+                [{ label: "Taipei  (UTC+8)", value: "Asia/Taipei" },
+                 { label: "Tokyo  (UTC+9)", value: "Asia/Tokyo" },
+                 { label: "Seoul  (UTC+9)", value: "Asia/Seoul" },
+                 { label: "Shanghai  (UTC+8)", value: "Asia/Shanghai" },
+                 { label: "Hong Kong  (UTC+8)", value: "Asia/Hong_Kong" },
+                 { label: "Singapore  (UTC+8)", value: "Asia/Singapore" },
+                 { label: "Bangkok  (UTC+7)", value: "Asia/Bangkok" },
+                 { label: "Dubai  (UTC+4)", value: "Asia/Dubai" },
+                 { label: "Kolkata  (UTC+5:30)", value: "Asia/Kolkata" },
+                 { label: "London  (UTC+0/+1)", value: "Europe/London" },
+                 { label: "Paris  (UTC+1/+2)", value: "Europe/Paris" },
+                 { label: "Berlin  (UTC+1/+2)", value: "Europe/Berlin" },
+                 { label: "Moscow  (UTC+3)", value: "Europe/Moscow" },
+                 { label: "New York  (UTC-5/-4)", value: "America/New_York" },
+                 { label: "Chicago  (UTC-6/-5)", value: "America/Chicago" },
+                 { label: "Denver  (UTC-7/-6)", value: "America/Denver" },
+                 { label: "Los Angeles  (UTC-8/-7)", value: "America/Los_Angeles" },
+                 { label: "Sydney  (UTC+10/+11)", value: "Australia/Sydney" },
+                 { label: "Auckland  (UTC+12/+13)", value: "Pacific/Auckland" },
+                 { label: "UTC  (UTC+0)", value: "UTC" }]);
+        }
+    }
     SettingHeader { text: @tr("Display"); }
     SliderItem {
         glyph: Icons.sun;
@@ -330,7 +360,7 @@ component LicenseSettings inherits VerticalLayout {
         { name: "Mongoose 7.24", license: "GPL-2.0-only", holder: "Cesanta Software Limited", note: "riserbotd (Pi backend)", files: "licenses/GPL-2.0.txt" },
     ];
     property <[LicenseEntry]> fonts: [
-        { name: "Noto Sans CJK TC", license: "OFL-1.1", holder: "Adobe, Google", note: "Traditional Chinese text (system package)", files: "fonts/licenses/NotoSansCJK_OFL.txt" },
+        { name: "WenQuanYi Micro Hei", license: "Apache-2.0", holder: "WenQuanYi Project", note: "Traditional Chinese text (system package)", files: "fonts/licenses/WenQuanYiMicroHei_Apache2.txt" },
         { name: "Google Sans Flex", license: "OFL-1.1", holder: "The Google Sans Flex Authors", note: "", files: "external/ui-common/fonts/licenses/GoogleSansFlex_OFL.txt" },
         { name: "TRS Million", license: "CC0-1.0", holder: "Raymond Larabie (Typodermic Fonts)", note: "Clock font", files: "fonts/licenses/TRSMillion_CC0.txt" },
         { name: "Press Start 2P", license: "OFL-1.1", holder: "The Press Start 2P Project Authors", note: "Clock font", files: "fonts/licenses/PressStart2P_OFL.txt" },
