@@ -163,6 +163,12 @@ int main()
     for (int i = 0; i < 5; ++i) f.backend.tick();
     CHECK(!mods.get_items()->row_data(0)->updating && mods.get_items()->row_data(0)->fw_text == "Firmware v1.3.0" && mods.get_items()->row_data(1)->fw_text == "Firmware v1.0.3");
 
+    // language: the setting switches the ViewModel texts (the .slint @tr texts need the bundled catalogue of the real app)
+    f.ui().global<SettingsVM>().invoke_set_choice("locale", "zh_TW");
+    CHECK(std::string(f.ui().global<ClockVM>().get_date().data()).find("\xE6\x97\xA5") != std::string::npos);
+    f.ui().global<SettingsVM>().invoke_set_choice("locale", "en");
+    CHECK(std::string(f.ui().global<ClockVM>().get_date().data()).find(",") != std::string::npos);
+
     // reminder: the first demo event starts in 20 min; 30 min before shows it, off hides it
     auto &rem = f.ui().global<ReminderVM>();
     CHECK(rem.get_key() == "");

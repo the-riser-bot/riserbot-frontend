@@ -2,6 +2,7 @@
 #include "WeatherViewModel.h"
 #include "TimeFormat.h"
 #include "app.h"
+#include "I18n.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -9,17 +10,18 @@
 
 static std::string conditionText(const std::string &c)
 {
-    if (c == "clear") return "Clear";
-    if (c == "partly") return "Partly cloudy";
-    if (c == "cloudy") return "Cloudy";
-    if (c == "rain") return "Rain";
-    if (c == "storm") return "Thunderstorm";
-    if (c == "snow") return "Snow";
-    return "Fog";
+    if (c == "clear") return rb::tr("Clear");
+    if (c == "partly") return rb::tr("Partly cloudy");
+    if (c == "cloudy") return rb::tr("Cloudy");
+    if (c == "rain") return rb::tr("Rain");
+    if (c == "storm") return rb::tr("Thunderstorm");
+    if (c == "snow") return rb::tr("Snow");
+    return rb::tr("Fog");
 }
 
 WeatherViewModel::WeatherViewModel(MainWindow &ui, IBackend &backend) : m_ui(ui)
 {
+    rb::onLocaleChanged([this] { if (m_hasData) render(); });
     ui.global<WeatherVM>().on_refresh([&backend] { backend.command("weather.refresh"); });
 
     backend.setWeatherListener([this](const WeatherSnapshot &w) {
@@ -50,11 +52,11 @@ void WeatherViewModel::render()
         g.set_feels_text(temp(w.feelsC));
         g.set_humidity_text(slint::SharedString(std::to_string(w.humidity) + "%"));
         g.set_condition(slint::SharedString(w.condition));
-        g.set_description(slint::SharedString(w.description));
+        g.set_description(slint::SharedString(conditionText(w.condition)));
         g.set_city(slint::SharedString(w.city));
         g.set_stale(w.stale);
         const std::string at = rb::timeText(w.updatedAtMs);
-        g.set_updated_text(slint::SharedString((w.stale ? "Offline \u00b7 updated " : "Updated ") + at));
+        g.set_updated_text(slint::SharedString(w.stale ? rb::trf("Offline \u00b7 updated {}", at) : rb::trf("Updated {}", at)));
         if (!w.forecast.empty()) {
             g.set_high_text(temp(w.forecast[0].hi));
             g.set_low_text(temp(w.forecast[0].lo));

@@ -1,5 +1,6 @@
 // TimeFormat.cpp - see TimeFormat.h.
 #include "TimeFormat.h"
+#include "I18n.h"
 
 #include <chrono>
 #include <ctime>
@@ -37,20 +38,27 @@ std::int64_t nowMs()
 }
 
 std::string timeText(std::int64_t ms) { return fmt(ms, "%H:%M"); }
-std::string weekdayText(std::int64_t ms) { return fmt(ms, "%a"); }
+std::string weekdayText(std::int64_t ms)
+{
+    if (rb::locale() == "zh_TW") {
+        static const char *const kDays[] = {"\u9031\u65e5", "\u9031\u4e00", "\u9031\u4e8c", "\u9031\u4e09", "\u9031\u56db", "\u9031\u4e94", "\u9031\u516d"};
+        return kDays[localTm(ms).tm_wday];
+    }
+    return fmt(ms, "%a");
+}
 std::string monthDayText(std::int64_t ms)
 {
     const std::tm tm = localTm(ms);
     return std::to_string(tm.tm_mon + 1) + "/" + std::to_string(tm.tm_mday);
 }
 
-// "Fri, Dec 18" (the Qt UI's English date; the zh_TW form comes with the translations)
+// en: "Fri, Dec 18"   zh_TW: "12\u670818\u65e5 \u9031\u4e94" (what the Qt UI shows)
 std::string dateText(std::int64_t ms)
 {
-    std::string d = fmt(ms, "%a, %b %d");
-    const size_t p = d.size() - 2;
-    if (d[p] == '0') d.erase(p, 1);   // no leading zero on the day
-    return d;
+    const std::tm tm = localTm(ms);
+    if (rb::locale() == "zh_TW")
+        return std::to_string(tm.tm_mon + 1) + "\u6708" + std::to_string(tm.tm_mday) + "\u65e5 " + weekdayText(ms);
+    return weekdayText(ms) + ", " + fmt(ms, "%b") + " " + std::to_string(tm.tm_mday);
 }
 std::string dayKey(std::int64_t ms) { return fmt(ms, "%Y-%m-%d"); }
 

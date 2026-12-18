@@ -1,6 +1,7 @@
 // NetworkViewModel.cpp - see NetworkViewModel.h.
 #include "NetworkViewModel.h"
 #include "app.h"
+#include "I18n.h"
 #include "generated/icons.h"
 
 #include <cctype>
@@ -16,13 +17,13 @@ std::string wifiIcon(int signal)
 // result codes of ipc.schema.json network.result
 std::string errorText(const std::string &code)
 {
-    if (code == "auth_failed") return "Wrong password";
-    if (code == "not_found") return "Network not found";
-    if (code == "dhcp_failed") return "Could not get an IP address";
-    if (code == "timeout") return "Timed out";
-    if (code == "busy") return "Another operation is in progress";
-    if (code == "unavailable") return "Wi-Fi is not available";
-    return "Operation failed";
+    if (code == "auth_failed") return rb::tr("Wrong password");
+    if (code == "not_found") return rb::tr("Network not found");
+    if (code == "dhcp_failed") return rb::tr("Could not get an IP address");
+    if (code == "timeout") return rb::tr("Timed out");
+    if (code == "busy") return rb::tr("Another operation is in progress");
+    if (code == "unavailable") return rb::tr("Wi-Fi is not available");
+    return rb::tr("Operation failed");
 }
 
 }   // namespace
@@ -65,6 +66,7 @@ NetworkViewModel::NetworkViewModel(MainWindow &ui, IBackend &backend) : m_ui(ui)
     });
     g.on_valid_password([](slint::SharedString p) { return validPassword(std::string(p)); });
 
+    rb::onLocaleChanged([this] { apply(); });
     backend.setNetworkListener([this](const NetworkStatus &s) {
         m_s = s;
         apply();
@@ -108,8 +110,8 @@ void NetworkViewModel::apply()
     g.set_ip(slint::SharedString(m_s.ip));
     const std::string icon = m_s.wired ? "lan" : m_s.connected ? wifiIcon(m_s.signal) : "wifi-0";
     g.set_glyph(rb::iconGlyph(icon.c_str()));
-    g.set_link_text(slint::SharedString(m_s.wired ? "Ethernet (LAN)"
-        : m_s.connected ? m_s.ssid + " \u00b7 " + std::to_string(m_s.signal) + "%" : "Not connected"));
+    g.set_link_text(slint::SharedString(m_s.wired ? rb::tr("Ethernet (LAN)")
+        : m_s.connected ? m_s.ssid + " \u00b7 " + std::to_string(m_s.signal) + "%" : rb::tr("Not connected")));
     g.set_scanning(m_s.scanning);
     g.set_busy(m_busy);
     g.set_scan_error(slint::SharedString(m_errorSsid.empty() && !m_errorCode.empty() ? errorText(m_errorCode) : ""));
@@ -124,11 +126,11 @@ void NetworkViewModel::apply()
         w.locked = n.security == "psk" && !n.saved;
         w.usable = !n.active && n.security != "unsupported";
         std::string s;
-        if (m_busy && m_busySsid == n.ssid && !m_forgetting) s = "Connecting\u2026";
+        if (m_busy && m_busySsid == n.ssid && !m_forgetting) s = rb::tr("Connecting\u2026");
         else if (!m_errorCode.empty() && m_errorSsid == n.ssid) { s = errorText(m_errorCode); w.error = true; }
-        else if (n.security == "unsupported") s = "Not supported";
-        else if (n.active) s = "Connected";
-        else if (n.saved) s = "Saved";
+        else if (n.security == "unsupported") s = rb::tr("Not supported");
+        else if (n.active) s = rb::tr("Connected");
+        else if (n.saved) s = rb::tr("Saved");
         w.summary = slint::SharedString(s);
         rows.push_back(w);
     }

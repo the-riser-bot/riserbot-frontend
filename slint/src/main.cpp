@@ -6,6 +6,7 @@
 //   slint::Timer (1 s) --> backend.tick()
 //
 // Options: --exit-after <ms>  quit by itself (smoke test)
+//          --lang en|zh_TW    mock: set the UI language
 //          --snapshot <png>   save a screenshot after 700 ms and quit (window is placed off screen)
 //          --screen <name>    open weather | calendar | settings | pomodoro | debuglog, or page apps | pc | modules | others, at start
 //          --section <n>      Settings category to show (0 network ... 7 licences)
@@ -29,6 +30,7 @@
 #include "LicenseViewModel.h"
 #include "TextEntryViewModel.h"
 #include "DebugLog.h"
+#include "I18n.h"
 #include "app.h"
 
 #include "png.h"
@@ -44,7 +46,7 @@ int main(int argc, char **argv)
     int exitAfterMs = 0;
     std::string screen, snapshot, dialog;
     int section = 0;
-    std::string socketPath, settingsFile;   // empty = mock backend
+    std::string socketPath, settingsFile, lang;   // empty = mock backend
     bool quick = false;
     for (int i = 1; i < argc; ++i)
         if (!std::strcmp(argv[i], "--quick")) quick = true;
@@ -61,12 +63,16 @@ int main(int argc, char **argv)
             dialog = argv[i + 1];
         else if (!std::strcmp(argv[i], "--settings"))
             settingsFile = argv[i + 1];
+        else if (!std::strcmp(argv[i], "--lang"))
+            lang = argv[i + 1];
         else if (!std::strcmp(argv[i], "--section"))
             section = std::atoi(argv[i + 1]);
         else if (!std::strcmp(argv[i], "--snapshot"))
             snapshot = argv[i + 1];
 
     auto ui = MainWindow::create();
+    // @tr() texts come from the bundled .po (i18n/); the ViewModel texts from rb::tr(): both follow the locale
+    rb::onLocaleChanged([] { slint::select_bundled_translation(rb::locale() == "zh_TW" ? "zh_TW" : ""); });
     if (screen == "weather") ui->global<Nav>().set_screen(Screen::Weather);
     else if (screen == "calendar") ui->global<Nav>().set_screen(Screen::Calendar);
     else if (screen == "debuglog") ui->global<Nav>().set_screen(Screen::Debuglog);
@@ -106,6 +112,8 @@ int main(int argc, char **argv)
     DebugLogViewModel debugLog(*ui);
     LicenseViewModel license(*ui, RB_REPO_DIR);
     TextEntryViewModel textEntry(*ui);
+    if (!lang.empty() && socketPath.empty())
+        backend.command("settings.set", {{"key", "locale"}, {"value", lang}});   // mock only; riserbotd owns the setting
     rb::log(rb::LogLevel::Info, socketPath.empty() ? "riserbot-slint started, backend: mock" : "riserbot-slint started, backend: socket " + socketPath);
     if (socketPath.empty())
         backend.command("network.scan");   // shows an IPC line in the Debug log

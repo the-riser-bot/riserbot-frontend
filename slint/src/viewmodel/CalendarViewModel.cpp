@@ -2,6 +2,7 @@
 #include "CalendarViewModel.h"
 #include "TimeFormat.h"
 #include "app.h"
+#include "I18n.h"
 
 #include <algorithm>
 #include <chrono>
@@ -12,14 +13,14 @@ namespace {
 std::string dayLabel(std::int64_t ms, std::int64_t now, bool withDate)
 {
     const int d = rb::daysFromToday(ms, now);
-    if (d == 0) return withDate ? "Today \u00b7 " + rb::dateText(ms) : "Today";
-    if (d == 1) return withDate ? "Tomorrow \u00b7 " + rb::dateText(ms) : "Tomorrow";
+    if (d == 0) return withDate ? rb::tr("Today") + " \u00b7 " + rb::dateText(ms) : rb::tr("Today");
+    if (d == 1) return withDate ? rb::tr("Tomorrow") + " \u00b7 " + rb::dateText(ms) : rb::tr("Tomorrow");
     return rb::dateText(ms);
 }
 
 std::string whenText(const CalendarEvent &e)
 {
-    return e.allDay ? "All day" : rb::timeText(e.startMs) + "\u2013" + rb::timeText(e.endMs);
+    return e.allDay ? rb::tr("All day") : rb::timeText(e.startMs) + "\u2013" + rb::timeText(e.endMs);
 }
 
 }   // namespace
@@ -37,6 +38,7 @@ CalendarViewModel::CalendarViewModel(MainWindow &ui, IBackend &backend) : m_ui(u
         m_remindMin = it == m.end() ? 0 : it->second.i;
         updateReminder(rb::nowMs());
     });
+    rb::onLocaleChanged([this] { refresh(); });
     m_timer.start(slint::TimerMode::Repeated, std::chrono::seconds( 15), [this] { refresh(); });
 }
 
@@ -85,7 +87,7 @@ void CalendarViewModel::updateReminder(std::int64_t now)
         r.set_key(slint::SharedString(std::to_string(e.startMs) + e.title));
         r.set_title(slint::SharedString(e.title));
         r.set_time_text(slint::SharedString(whenText(e)));
-        r.set_countdown_text(slint::SharedString("in " + std::to_string(mins) + " min"));
+        r.set_countdown_text(slint::SharedString(rb::trf("in {} min", std::to_string(mins))));
         return;
     }
     r.set_key("");

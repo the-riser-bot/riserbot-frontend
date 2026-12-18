@@ -1,6 +1,8 @@
 // ClockViewModel.cpp - see ClockViewModel.h.
 #include "ClockViewModel.h"
 #include "app.h"
+#include "I18n.h"
+#include "TimeFormat.h"
 
 #include <chrono>
 #include <cstring>
@@ -12,6 +14,7 @@
 ClockViewModel::ClockViewModel(MainWindow &ui) : m_ui(ui)
 {
     update();
+    rb::onLocaleChanged([this] { update(); });
     m_timer.start(slint::TimerMode::Repeated, std::chrono::seconds(1), [this] { update(); });
 }
 
@@ -24,10 +27,9 @@ void ClockViewModel::update()
 #else
     localtime_r(&now, &tm);
 #endif
-    char t[8], d[32];
+    char t[8];
     std::strftime(t, sizeof t, "%H:%M", &tm);
-    std::strftime(d, sizeof d, "%a, %b %d", &tm);
-    if (d[std::strlen(d) - 2] == '0') std::memmove(d + std::strlen(d) - 2, d + std::strlen(d) - 1, 2);
+    const std::string d = rb::dateText(rb::nowMs());
     auto &g = m_ui.global<ClockVM>();
     g.set_time(slint::SharedString(t));
     g.set_digits(std::make_shared<slint::VectorModel<slint::SharedString>>(std::vector<slint::SharedString>{

@@ -1,6 +1,7 @@
 // SettingsViewModel.cpp - see SettingsViewModel.h.
 #include "SettingsViewModel.h"
 #include "app.h"
+#include "I18n.h"
 
 #include <chrono>
 #include <cstdio>
@@ -81,6 +82,10 @@ SettingsViewModel::SettingsViewModel(MainWindow &ui, IBackend &backend) : m_ui(u
 void SettingsViewModel::apply()
 {
     auto &g = m_ui.global<SettingsVM>();
+    {
+        const std::string loc = get(m_s, "locale").s;
+        if (!loc.empty()) rb::setLocale(loc);   // the UI language follows the setting (Translator and ViewModels re-render)
+    }
     g.set_weather_units(str(m_s, "weather.units"));
     g.set_weather_interval(get(m_s, "weather.interval").i);
     g.set_weather_city(str(m_s, "weather.city"));

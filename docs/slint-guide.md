@@ -102,12 +102,13 @@ slint\build\riserbot-slint.exe --screen settings --snapshot out.png
 - 狀態機與指令名稱在 `MockBackend.cpp`，`tst_mockbackend.cpp` 是規格。改行為時先改測試。
 - `MockBackend` 的行為摘要：Pomodoro 狀態機；網路掃描 2 秒、密碼 `wrongpass` 或空白（未儲存的加密網路）回 `auth_failed`；模組韌體更新 5 秒；PC 電源指令（關機、重開、睡眠）讓 PC 離線 6 秒。
 - `SocketBackend`（`src/model/SocketBackend.*`）實作同一個 `IBackend`：`riserbot-slint --backend socket[=路徑]`（預設 `/run/riserbot/frontend.sock`），由 `main.cpp` 的 50 ms 計時器呼叫 `poll()`，沒有執行緒。協定細節見檔頭註解；測試是 `test/tst_socketbackend.cpp`。指令名稱要與 `external/contracts` 一致（例如 `pc.shutdown`，不是 `pc.power`）。
-- 已知缺口：`network.status` 不帶 IP，Qt 版讀本機網卡，Slint 版 `NetworkStatus.ip` 在 socket 模式是空的；`pc.history` 未使用。
+- `network.status` 不帶 IP：socket 模式由 `util/LocalIp` 讀本機網卡（Pi 用 `getifaddrs`，Windows 用主機名查詢），與 Qt 版相同；`pc.history` Qt 版也只存不用，所以沒搬。
+- 數字型設定（`weather.lat/lon`）用 `SettingValue::Type::Double`；Connection token 是唯寫：送 `settings.set agent.token`（socket 會變成 `config.set`，記錄檔遮蔽），只收回 `agent.tokenSet` 旗標。
 - mock 設定存檔：預設 `%APPDATA%/riserbot-slint/settings.json`（Linux `~/.config/riserbot-slint/`），`--settings <檔案>` 指定；socket 模式的設定由 riserbotd 保管。
 
 ## 已知限制
 
-- 與 Qt 版逐頁對照過版面（Home / PC / Apps / Modules / Others / Weather / Calendar / Pomodoro 設定 / 設定各分類 / 快速面板 / 電源選單 / 確認對話框，皆為 PC mock、800x480 離屏截圖）。尚未對齊：PC 設定的「Connection token」（含輸入對話框與驗證）、zh_TW 日期格式（等翻譯一起做）。
+- 與 Qt 版逐頁對照過版面（Home / PC / Apps / Modules / Others / Weather / Calendar / Pomodoro 設定 / 設定各分類 / 快速面板 / 電源選單 / 確認對話框，皆為 PC mock、800x480 離屏截圖）。
 - Licences 全文由 `LicenseViewModel` 從檔案讀取（`licenses/`、`fonts/licenses/`、`external/ui-common/fonts/licenses/`，路徑以編譯時的 `RB_REPO_DIR` 為根）；部署到 Pi 要把這些檔案一起放上去並改根目錄。
 - 頁面換頁用連續的 `pos`（走最短方向），第 5 頁到第 1 頁會接著滑動；只在 PC 驗證公式，動畫手感未實機驗證。
 - 在 layout 裡的元件若要「撐滿」必須明確給 stretch 與 preferred size；PillSlider 預設固定 40 px，快速面板用 `fill: true`。
@@ -117,7 +118,15 @@ slint\build\riserbot-slint.exe --screen settings --snapshot out.png
 
 - 只在 PC（Windows MSVC，PC mock）驗證過。**尚未在 CM4 驗證**：KMS 後端為實驗性，觸控、中文字型、動畫與滑動手勢流暢度都要實機確認。
 - 滑動換頁（`SwipeGestureHandler`）只用合成事件驗證過；觸控螢幕上的手感、與滑桿拖曳的衝突（已用 `Nav.locked` 避開）要實機確認。
-- `ProgressRing` 是圓環加漸層（`@conic-gradient`），不是 Qt `TrackTimer` 的圓角矩形外框；Card 邊框版的 TrackTimer 沒做。
-- 時鐘字型的數字置中沒有做 Qt 版的 `digitShift`（需要字形邊界量測），Press Start 2P 等字型的垂直位置要實機確認。
+- `ProgressRing` 是圓環加漸層（`@conic-gradient`）；Qt 版 `Card` 的 `progress` 外框沒有任何卡片在用，所以沒做。
+- 時鐘字型的數字高度與垂直偏移（`digitShift`）以 Qt 的 `QFontMetricsF` 量好寫成常數（`theme.slint` 的 `clock-digit-h/shift`）；換字型檔要重量。
 - 字型與資源目前以「絕對路徑」嵌入（Slint 預設）；部署到 Pi 前要改成相對路徑或內嵌資源。
 - 授權：嵌入式使用 Slint 需整個產品以 GPLv3 開源。
+
+## 翻譯（zh_TW）
+
+- 來源是 Qt 的 `i18n/riserbot_zh_TW.ts`。`node scripts/gen-i18n.js`（在 `slint/` 執行）掃描 `.slint` 的 `@tr("…")` 與 C++ 的 `rb::tr/trf("…")`，用英文原文對照 .ts（`%1` 換成 `{}`），產生 `i18n/zh_TW/LC_MESSAGES/rb_ui.po`（編進 `.slint` 的 `@tr`）與 `src/util/generated/zh_TW.inc`（C++ 的 `rb::tr`）。Qt 版沒有的字串寫在 gen-i18n.js 的 `EXTRA`，沒有翻譯的會在輸出列出 `MISSING`。
+- 新增字串：Slint 用 `@tr("…")`，ViewModel 用 `rb::tr("…")`（要代入用 `rb::trf("… {}", 值)`，第一個參數必須是字串字面值），再跑一次 gen-i18n。ViewModel 的文字要在語言改變時重畫：`rb::onLocaleChanged(...)`。
+- 語言跟 `locale` 設定走（`SettingsViewModel` 呼叫 `rb::setLocale`，`main.cpp` 再 `slint::select_bundled_translation`）。日期、星期的 zh_TW 格式在 `util/TimeFormat.cpp`。`--lang zh_TW` 讓 mock 直接用中文（會寫進設定檔）。
+- 預編 SDK 沒開 gettext 與 experimental，所以沒有執行期翻譯器，只用編譯期內嵌的 .po。
+- 中文字型：沒有內嵌。Windows 用系統字型遞補；Pi 要有 Noto Sans CJK TC（Qt 版也是系統套件）。
