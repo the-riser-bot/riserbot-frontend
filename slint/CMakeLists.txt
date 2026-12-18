@@ -13,40 +13,40 @@ if(MSVC)
     add_compile_options(/utf-8)
 endif()
 
-# Model layer (model/) and helpers (util/): no Slint, no Qt. This is what the unit tests link.
+# Model layer (src/model/) and helpers (src/util/): no Slint, no Qt. This is what the unit tests link.
 add_library(rb_core STATIC
-    model/DebugLog.cpp
-    model/SocketBackend.cpp
-    model/MockBackend.cpp
-    model/Json.cpp
-    model/UnixSocket.cpp
-    util/TimeFormat.cpp)
-target_include_directories(rb_core PUBLIC model util)
+    src/model/DebugLog.cpp
+    src/model/SocketBackend.cpp
+    src/model/MockBackend.cpp
+    src/model/Json.cpp
+    src/model/UnixSocket.cpp
+    src/util/TimeFormat.cpp)
+target_include_directories(rb_core PUBLIC src/model src/util)
 if(WIN32)
     target_link_libraries(rb_core PUBLIC ws2_32)
 endif()
 
-# View (view/*.slint) and ViewModels (viewmodel/): the .slint files and the C++ that feeds them (shared by the app and ui_check)
+# View (src/view/*.slint) and ViewModels (src/viewmodel/): the .slint files and the C++ that feeds them (shared by the app and ui_check)
 add_library(rb_ui STATIC
-    viewmodel/ClockViewModel.cpp
-    viewmodel/PomodoroViewModel.cpp
-    viewmodel/WeatherViewModel.cpp
-    viewmodel/CalendarViewModel.cpp
-    viewmodel/LauncherViewModel.cpp
-    viewmodel/PcViewModel.cpp
-    viewmodel/SettingsViewModel.cpp
-    viewmodel/LinkViewModel.cpp
-    viewmodel/NetworkViewModel.cpp
-    viewmodel/ModulesViewModel.cpp
-    viewmodel/DebugLogViewModel.cpp
-    viewmodel/TextEntryViewModel.cpp)
-slint_target_sources(rb_ui view/app.slint)
-target_include_directories(rb_ui PUBLIC viewmodel)
+    src/viewmodel/ClockViewModel.cpp
+    src/viewmodel/PomodoroViewModel.cpp
+    src/viewmodel/WeatherViewModel.cpp
+    src/viewmodel/CalendarViewModel.cpp
+    src/viewmodel/LauncherViewModel.cpp
+    src/viewmodel/PcViewModel.cpp
+    src/viewmodel/SettingsViewModel.cpp
+    src/viewmodel/LinkViewModel.cpp
+    src/viewmodel/NetworkViewModel.cpp
+    src/viewmodel/ModulesViewModel.cpp
+    src/viewmodel/DebugLogViewModel.cpp
+    src/viewmodel/TextEntryViewModel.cpp)
+slint_target_sources(rb_ui src/view/app.slint)
+target_include_directories(rb_ui PUBLIC src/viewmodel)
 target_link_libraries(rb_ui PUBLIC Slint::Slint rb_core)
 
-add_executable(riserbot-slint app/main.cpp)
+add_executable(riserbot-slint src/main.cpp)
 target_link_libraries(riserbot-slint PRIVATE rb_ui)
-target_include_directories(riserbot-slint PRIVATE tests)   # png.h for --snapshot
+target_include_directories(riserbot-slint PRIVATE test)   # png.h for --snapshot
 
 # Windows: put the Slint DLL next to the exe
 if(WIN32)
@@ -56,12 +56,12 @@ if(WIN32)
 endif()
 
 enable_testing()
-add_executable(tst_mockbackend tests/tst_mockbackend.cpp)
+add_executable(tst_mockbackend test/tst_mockbackend.cpp)
 target_link_libraries(tst_mockbackend PRIVATE rb_core)
 add_test(NAME mockbackend COMMAND tst_mockbackend)
 
 # UI check without a window on screen: Slint testing backend, synthetic clicks, PNG snapshots
-add_executable(ui_check tests/ui_check.cpp)
+add_executable(ui_check test/ui_check.cpp)
 target_link_libraries(ui_check PRIVATE rb_ui)
 add_test(NAME ui_check COMMAND ui_check)
 if(WIN32)
@@ -70,10 +70,10 @@ if(WIN32)
         COMMAND_EXPAND_LISTS)
 endif()
 
-add_executable(tst_json tests/tst_json.cpp)
+add_executable(tst_json test/tst_json.cpp)
 target_link_libraries(tst_json PRIVATE rb_core)
 add_test(NAME json COMMAND tst_json)
 
-add_executable(tst_socketbackend tests/tst_socketbackend.cpp)
+add_executable(tst_socketbackend test/tst_socketbackend.cpp)
 target_link_libraries(tst_socketbackend PRIVATE rb_core)
 add_test(NAME socketbackend COMMAND tst_socketbackend)

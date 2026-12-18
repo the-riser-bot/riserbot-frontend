@@ -15,9 +15,9 @@
 | 設定：網路（掃描、連線、忘記）、系統（背光、夜間調暗、語言、重設）、授權；Wi‑Fi 密碼對話框與螢幕鍵盤 | 完成（PC mock） |
 | Quick panel（從頂端下滑）、電源選單與確認對話框、各頁的 Power 磚、行事曆提醒彈窗、離線橫幅 | 完成（PC mock） |
 | Modules 頁（含韌體更新）、Others 頁、Debug log 頁 | 完成（PC mock） |
-| socket client（riserbotd，NDJSON）、設定持久化 | 未接：已有 `model/Json.*`（含單元測試）與 `model/UnixSocket.*`（只編譯過，沒執行過），client 本身待做 |
+| socket client（riserbotd，NDJSON）`SocketBackend`、mock 設定持久化 | 完成，但只對「測試內的假 riserbotd」驗證過（Windows AF_UNIX）；沒接過真的 riserbotd，沒在 Pi 上跑 |
 | 翻譯（`.po`）、中文字型 | 先保留，最後處理；`@tr()` 字串目前顯示英文 |
-| 時鐘字型選項、虛線 `TrackTimer` | 未做 |
+| 時鐘字型選項（5 種）、倒數環的漸層（同 Qt `TrackTimer` 的顏色漸變） | 完成（PC mock；漸層環只確認能編譯，沒看過畫面） |
 
 「設定已儲存但尚未生效」：`weather.interval`、`calendar.sound`、`pomodoro.sound`、`system.brightness`（背光不會真的變）、`system.nightDim`／`nightFrom`／`nightTo`（只有 `appearance.mode = auto` 會讀夜間時段）、`locale`（翻譯未移植）目前只存在 mock，沒有實際效果。`calendar.remind` 與 `pc.confirmPower` 已生效。
 
@@ -25,19 +25,19 @@
 
 | 層 | 位置 | 負責 |
 |---|---|---|
-| View | `slint/view/**/*.slint` | 畫面。只讀 `viewmodels.slint` 的 `in` 屬性，操作只觸發 callback |
-| ViewModel | `slint/viewmodel/*ViewModel.{h,cpp}`、`viewmodels.slint` | 把後端快照整理成畫面要的值（文字、0..1 進度、圖示字元），並把 callback 轉成後端指令 |
-| Model | `slint/model/`：`Backend.h`、`MockBackend.*`、`Json.*`、`UnixSocket.*`、`DebugLog.*` | `IBackend`：`command()` 下指令，listener 收快照。Pi 上由 socket client 實作。不依賴 Slint 與 Qt |
-| 工具 | `slint/util/`、`slint/app/main.cpp` | `TimeFormat`（時間文字）；`main.cpp` 把 Model、ViewModel、View 接起來 |
+| View | `slint/src/view/**/*.slint` | 畫面。只讀 `viewmodels.slint` 的 `in` 屬性，操作只觸發 callback |
+| ViewModel | `slint/src/viewmodel/*ViewModel.{h,cpp}`、`viewmodels.slint` | 把後端快照整理成畫面要的值（文字、0..1 進度、圖示字元），並把 callback 轉成後端指令 |
+| Model | `slint/src/model/`：`Backend.h`、`MockBackend.*`、`Json.*`、`UnixSocket.*`、`DebugLog.*` | `IBackend`：`command()` 下指令，listener 收快照。Pi 上由 socket client 實作。不依賴 Slint 與 Qt |
+| 工具 | `slint/src/util/`、`slint/src/main.cpp` | `TimeFormat`（時間文字）；`main.cpp` 把 Model、ViewModel、View 接起來 |
 
 資料流：`View callback → ViewModel → IBackend.command()`；`IBackend listener → ViewModel → View 屬性`。
 命名：Slint 的 global 叫 `XxxVM`，C++ 類別叫 `XxxViewModel`（同名會與產生的標頭衝突）。
 
-純 View 狀態不經過 C++：`view/nav.slint`（目前頁、開啟的畫面、Quick panel、設定分類、滑桿拖曳中）、`view/picker.slint`（選項對話框）、`view/dialogs.slint`（`Confirm`、`TextEntry` 的開關狀態）。
+純 View 狀態不經過 C++：`src/view/nav.slint`（目前頁、開啟的畫面、Quick panel、設定分類、滑桿拖曳中）、`src/view/picker.slint`（選項對話框）、`src/view/dialogs.slint`（`Confirm`、`TextEntry` 的開關狀態）。
 輸入的文字（Wi‑Fi 密碼）由 `TextEntryViewModel` 保管，View 不直接編輯字串。
 
 共用資源來自 `external/ui-common`（不要複製回本 repo）：
-`node slint/scripts/gen-theme.js` 產生 `view/generated/palette.slint`、`icons.slint`、`keyboard.slint`（鍵位來自 `qml/KeyboardLayout.js`）與 `viewmodel/generated/icons.h`。
+`node slint/scripts/gen-theme.js` 產生 `src/view/generated/palette.slint`、`icons.slint`、`keyboard.slint`（鍵位來自 `qml/KeyboardLayout.js`）與 `src/viewmodel/generated/icons.h`。
 ui-common 更新後重跑一次並提交產生的檔案。
 
 ## 建置與測試（Windows, MSVC）
@@ -45,7 +45,7 @@ ui-common 更新後重跑一次並提交產生的檔案。
 需要 Slint C++ 預編譯包（本機放在 `C:/Tools/slint-sdk`）、CMake、Ninja。
 
 ```powershell
-powershell -File slint/build.ps1            # 設定並編譯（SDK 路徑可用 -Sdk 指定）
+powershell -File slint/scripts/build.ps1            # 設定並編譯（SDK 路徑可用 -Sdk 指定）
 slint\build\tst_mockbackend.exe             # 後端狀態機（不含 Slint）
 slint\build\ui_check.exe                    # 點擊測試，不開視窗、不動滑鼠
 slint\build\riserbot-slint.exe              # 執行
@@ -63,8 +63,8 @@ slint\build\riserbot-slint.exe --screen settings --snapshot out.png
 
 1. **改外觀**：只改 `.slint`。顏色、間距用 `Theme`（Material 3 角色，名稱與 Qt 版相同：`ink-surface`、`surface-container` …），不要寫死色碼。
 2. **圖示**：`Icons.xxx`（`generated/icons.slint`）配 `Icon` 元件；後端傳來的圖示名稱在 C++ 用 `rb::iconGlyph(name)` 轉成字元。
-3. **新元件**：放 `view/components/xxx.slint`，用 `export component`；先看 `Card`、`SettingItem`、`PillSlider`、`TileButton`、`RbButton`、`ProgressRing` 有沒有可重用。
-4. **新頁面**：放 `view/pages/xxx.slint`；滑動頁在 `view/app.slint` 的 `SwipeGestureHandler` 裡加並調整 `page-count`（目前 5 頁：Home、PC、Apps、Modules、Others）；全螢幕頁在 `nav.slint` 的 `Screen` 加一項，並在 `app.slint` 的 `AppScreen` 裡加 `if Nav.screen == ...`。
+3. **新元件**：放 `src/view/components/xxx.slint`，用 `export component`；先看 `Card`、`SettingItem`、`PillSlider`、`TileButton`、`RbButton`、`ProgressRing` 有沒有可重用。
+4. **新頁面**：放 `src/view/pages/xxx.slint`；滑動頁在 `src/view/app.slint` 的 `SwipeGestureHandler` 裡加並調整 `page-count`（目前 5 頁：Home、PC、Apps、Modules、Others）；全螢幕頁在 `nav.slint` 的 `Screen` 加一項，並在 `app.slint` 的 `AppScreen` 裡加 `if Nav.screen == ...`。
 5. **新字串**：一律 `@tr("...")`，不要在 C++ 組合要翻譯的文字（C++ 只送數字、代碼與已格式化的數值）。
 6. **Slint 注意事項**
    - 由 C++ 建立的 struct 要用 `Xxx r{};`，Slint 的 struct 不會自動歸零（bool、float 會是垃圾值）。
@@ -78,20 +78,20 @@ slint\build\riserbot-slint.exe --screen settings --snapshot out.png
 以「Weather」為例，依序做：
 
 1. **協定**：欄位與指令先改 riserbot-contracts 的 schema（見 AGENTS.md），不要在這裡自創。
-2. **Model**：在 `model/Backend.h` 加 `WeatherSnapshot` 與 `setWeatherListener()`；指令沿用 `command("weather.xxx", args)`。
+2. **Model**：在 `src/model/Backend.h` 加 `WeatherSnapshot` 與 `setWeatherListener()`；指令沿用 `command("weather.xxx", args)`。
 3. **Mock**：在 `MockBackend` 實作並在設定 listener 時發佈，PC 上不用 Pi 就能看到。
-4. **viewmodels.slint**：加 `export global WeatherVM { in property ...; callback ...; }`，並在 `view/app.slint` 的 `export { ... } from "../viewmodel/viewmodels.slint"` 加上它。
+4. **viewmodels.slint**：加 `export global WeatherVM { in property ...; callback ...; }`，並在 `src/view/app.slint` 的 `export { ... } from "../viewmodel/viewmodels.slint"` 加上它。
 5. **ViewModel**：新增 `WeatherViewModel.{h,cpp}`（檔案開頭要有流程圖註解），格式化後寫入 `ui.global<WeatherVM>()`，callback 轉成 `backend.command(...)`；
-   在 `CMakeLists.txt` 的 `rb_ui` 加入來源，在 `app/main.cpp` 與 `tests/ui_check.cpp` 的 `Fixture` 建立實例。
+   在 `CMakeLists.txt` 的 `rb_ui` 加入來源，在 `src/main.cpp` 與 `test/ui_check.cpp` 的 `Fixture` 建立實例。
 6. **View**：寫 `.slint` 畫面，綁定 `WeatherVM`。
-7. **測試**：狀態機邏輯加到 `tests/tst_mockbackend.cpp`；畫面操作加到 `tests/ui_check.cpp`。
+7. **測試**：狀態機邏輯加到 `test/tst_mockbackend.cpp`；畫面操作加到 `test/ui_check.cpp`。
 
 ## 新增一項設定
 
 1. 在 `MockBackend.cpp` 的 `defaultSettings()` 加預設值（鍵名用點號，與 `config.json` 一致，例如 `"pomodoro.focus"`）。
 2. 在 `viewmodels.slint` 的 `SettingsVM` 加一個屬性（`pomodoro.autoNext` → `pomodoro-auto-next`）。
 3. 在 `SettingsViewModel::apply()` 把它推進屬性。
-4. 在 `view/pages/settings.slint` 加一個 `SettingItem`：
+4. 在 `src/view/pages/settings.slint` 加一個 `SettingItem`：
    開關用 `is-switch` 加 `SettingsVM.set-bool("key", on)`；
    選項用 `Picker.ask(標題, "key", 目前值, [選項])`，選中後會呼叫 `SettingsVM.set-choice(key, 值)`，ViewModel 依鍵的型別轉換；
    唯讀資訊用 `info: true`。
@@ -101,7 +101,9 @@ slint\build\riserbot-slint.exe --screen settings --snapshot out.png
 
 - 狀態機與指令名稱在 `MockBackend.cpp`，`tst_mockbackend.cpp` 是規格。改行為時先改測試。
 - `MockBackend` 的行為摘要：Pomodoro 狀態機；網路掃描 2 秒、密碼 `wrongpass` 或空白（未儲存的加密網路）回 `auth_failed`；模組韌體更新 5 秒；PC 電源指令（關機、重開、睡眠）讓 PC 離線 6 秒。
-- 之後的 socket client（NDJSON，與 `riserbotd` 通訊）要實作同一個 `IBackend`，ViewModel 與 View 不需更動。
+- `SocketBackend`（`src/model/SocketBackend.*`）實作同一個 `IBackend`：`riserbot-slint --backend socket[=路徑]`（預設 `/run/riserbot/frontend.sock`），由 `main.cpp` 的 50 ms 計時器呼叫 `poll()`，沒有執行緒。協定細節見檔頭註解；測試是 `test/tst_socketbackend.cpp`。指令名稱要與 `external/contracts` 一致（例如 `pc.shutdown`，不是 `pc.power`）。
+- 已知缺口：`network.status` 不帶 IP，Qt 版讀本機網卡，Slint 版 `NetworkStatus.ip` 在 socket 模式是空的；`pc.history` 未使用。
+- mock 設定存檔：預設 `%APPDATA%/riserbot-slint/settings.json`（Linux `~/.config/riserbot-slint/`），`--settings <檔案>` 指定；socket 模式的設定由 riserbotd 保管。
 
 ## 已知限制
 
@@ -110,6 +112,7 @@ slint\build\riserbot-slint.exe --screen settings --snapshot out.png
 
 - 只在 PC（Windows MSVC，PC mock）驗證過。**尚未在 CM4 驗證**：KMS 後端為實驗性，觸控、中文字型、動畫與滑動手勢流暢度都要實機確認。
 - 滑動換頁（`SwipeGestureHandler`）只用合成事件驗證過；觸控螢幕上的手感、與滑桿拖曳的衝突（已用 `Nav.locked` 避開）要實機確認。
-- `ProgressRing` 是實線；Qt 版 `TrackTimer` 的虛線效果未做（待確認 Slint `Path` 的 dash 支援）。
+- `ProgressRing` 是圓環加漸層（`@conic-gradient`），不是 Qt `TrackTimer` 的圓角矩形外框；Card 邊框版的 TrackTimer 沒做。
+- 時鐘字型的數字置中沒有做 Qt 版的 `digitShift`（需要字形邊界量測），Press Start 2P 等字型的垂直位置要實機確認。
 - 字型與資源目前以「絕對路徑」嵌入（Slint 預設）；部署到 Pi 前要改成相對路徑或內嵌資源。
 - 授權：嵌入式使用 Slint 需整個產品以 GPLv3 開源。

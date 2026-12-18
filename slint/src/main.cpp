@@ -1,7 +1,7 @@
 // main.cpp - wires Model, ViewModels and View together.
 //
 //   MockBackend --- PomodoroViewModel --+
-//                                       +-- MainWindow (ui/app.slint) --> run()
+//                                       +-- MainWindow (view/app.slint) --> run()
 //   ClockViewModel ---------------------+
 //   slint::Timer (1 s) --> backend.tick()
 //

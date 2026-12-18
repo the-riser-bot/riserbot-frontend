@@ -10,7 +10,7 @@ const path = require("path");
 
 const root = path.resolve(__dirname, "..", "..");
 const common = path.join(root, "external", "ui-common", "qml");
-const out = path.join(root, "slint", "view", "generated");
+const out = path.join(root, "slint", "src", "view", "generated");
 
 function load(file, name) {
     const src = fs.readFileSync(path.join(common, file), "utf8").replace(".pragma library", "");
@@ -46,8 +46,8 @@ let h = header + "#pragma once\n#include <cstring>\n\nnamespace rb {\n\n// Glyph
 for (const [k, v] of Object.entries(glyphs))
     h += `        {"${k}", ${hex(v.codePointAt(0))}},\n`;
 h += "    };\n    for (const auto &e : table)\n        if (std::strcmp(e.name, name) == 0)\n            return e.glyph;\n    return \"\";\n}\n\n}   // namespace rb\n";
-fs.mkdirSync(path.join(root, "slint", "viewmodel", "generated"), { recursive: true });
-fs.writeFileSync(path.join(root, "slint", "viewmodel", "generated", "icons.h"), h);
+fs.mkdirSync(path.join(root, "slint", "src", "viewmodel", "generated"), { recursive: true });
+fs.writeFileSync(path.join(root, "slint", "src", "viewmodel", "generated", "icons.h"), h);
 
 // On-screen keyboard keys: qml/KeyboardLayout.js (shared with the Qt UI) --> KeyLayers global
 {
