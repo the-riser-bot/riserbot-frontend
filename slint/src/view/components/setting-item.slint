@@ -1,3 +1,4 @@
+import { PillSlider } from "pill-slider.slint";
 import { Theme } from "../theme.slint";
 import { Icons } from "../generated/icons.slint";
 import { Icon } from "icon.slint";
@@ -91,47 +92,23 @@ export component SettingItem inherits Rectangle {
 }
 
 // Title with the live value on the right and a thin slider underneath (84 px). `committed` fires once on release.
+// Title and value on top, the same capsule slider as the PC page and the quick panel below.
 export component SliderItem inherits Rectangle {
     in property <string> glyph;
     in property <string> title;
     in property <int> level;       // 0..100
     callback committed(int);
 
-    property <bool> dragging: false;
-    property <float> pos: 0;
-    property <float> shown: dragging ? pos : level / 100.0;
-
-    height: 84px;
-    if root.glyph != "": Icon { x: 16px; y: 12px; width: 24px; height: 24px; text: root.glyph; color: Theme.ink-surface-variant; }
-    Text { x: root.glyph != "" ? 56px : 16px; y: 14px; text: root.title; color: Theme.ink-surface; font-size: 16px; }
-    Text { x: parent.width - self.width - 16px; y: 14px; text: round(root.shown * 100) + "%"; color: Theme.primary; font-size: 16px; }
-    Rectangle {
+    height: 100px;
+    Text { x: 16px; y: 10px; text: root.title; color: Theme.ink-surface; font-size: 16px; }
+    Text { x: parent.width - self.width - 16px; y: 10px; text: root.level + "%"; color: Theme.primary; font-size: 16px; }
+    PillSlider {
         x: 12px;
-        y: 52px;
+        y: 46px;
         width: parent.width - 24px;
-        height: 22px;
-        Rectangle { y: 8px; height: 6px; border-radius: 3px; background: Theme.secondary-container; }
-        Rectangle { y: 8px; height: 6px; width: root.shown * parent.width; border-radius: 3px; background: Theme.primary; }
-        Rectangle { x: root.shown * (parent.width - 22px); width: 22px; height: 22px; border-radius: 11px; background: Theme.primary; }
-        touch := TouchArea {
-            pointer-event(e) => {
-                if (e.button == PointerEventButton.left) {
-                    if (e.kind == PointerEventKind.down) {
-                        root.dragging = true;
-                        Nav.locked = true;
-                        root.pos = clamp((self.mouse-x - 11px) / (self.width - 22px), 0, 1);
-                    } else if (e.kind == PointerEventKind.up && root.dragging) {
-                        root.dragging = false;
-                        Nav.locked = false;
-                        root.committed(Math.round(root.pos * 100));
-                    }
-                }
-            }
-            moved => {
-                if (root.dragging) {
-                    root.pos = clamp((self.mouse-x - 11px) / (self.width - 22px), 0, 1);
-                }
-            }
-        }
+        height: 40px;
+        icon: root.glyph;
+        level: root.level;
+        committed(v) => { root.committed(v); }
     }
 }
