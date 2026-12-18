@@ -1,8 +1,14 @@
 import { Theme } from "theme.slint";
+import { Nav, Screen } from "nav.slint";
 import { HomePage } from "pages/home.slint";
+import { WeatherPage } from "pages/weather.slint";
+import { CalendarPage } from "pages/calendar.slint";
+import { AppsPage } from "pages/apps.slint";
+import { AppScreen } from "components/app-screen.slint";
 
 // C++ needs the globals and enums re-exported from the window file to see them.
-export { ClockVM, PomodoroVM, PomodoroPhase } from "viewmodels.slint";
+export { ClockVM, PomodoroVM, PomodoroPhase, WeatherVM, CalendarVM, LauncherVM, PcVM } from "viewmodels.slint";
+export { Nav, Screen } from "nav.slint";
 
 export component MainWindow inherits Window {
     title: "RiserBot";
@@ -11,4 +17,15 @@ export component MainWindow inherits Window {
     background: Theme.bg;
 
     HomePage {}
+
+    if Nav.screen != Screen.home: AppScreen {
+        title: Nav.screen == Screen.weather ? @tr("Weather")
+             : Nav.screen == Screen.calendar ? @tr("Calendar")
+             : @tr("Quick launch");
+        back => { Nav.screen = Screen.home; }
+
+        if Nav.screen == Screen.weather: WeatherPage {}
+        if Nav.screen == Screen.calendar: CalendarPage {}
+        if Nav.screen == Screen.apps: AppsPage {}
+    }
 }

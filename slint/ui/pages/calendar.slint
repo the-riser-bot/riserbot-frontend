@@ -1,0 +1,53 @@
+import { Theme } from "../theme.slint";
+import { CalendarVM } from "../viewmodels.slint";
+import { Card } from "../components/card.slint";
+
+// Upcoming events grouped by day.
+export component CalendarPage inherits Rectangle {
+    Card {
+        x: Theme.gap;
+        width: parent.width - 2 * Theme.gap;
+        height: parent.height - Theme.gap;
+        title: @tr("Next 7 days");
+
+        Flickable {
+          VerticalLayout {
+            alignment: start;
+            for e in CalendarVM.rows: Rectangle {
+                height: e.is-header ? 34px : 40px;
+                if e.is-header: Rectangle {
+                    x: 0px;
+                    y: parent.height - 27px;
+                    width: tag.preferred-width + 22px;
+                    height: 24px;
+                    border-radius: 12px;
+                    background: e.is-today ? Theme.accent : Theme.track;
+                    tag := Text {
+                        text: e.title;
+                        color: e.is-today ? Theme.bg : Theme.text;
+                        font-size: 14px;
+                    }
+                }
+                if !e.is-header: HorizontalLayout {
+                    spacing: 10px;
+                    padding-top: 8px;
+                    padding-bottom: 8px;
+                    Rectangle {
+                        width: 4px;
+                        background: e.source == "google" ? Theme.accent : Theme.tertiary;
+                    }
+                    Text { text: e.when-text; color: Theme.text-dim; width: 120px; vertical-alignment: center; font-size: 14px; }
+                    Text { text: e.title; color: Theme.text; horizontal-stretch: 1; vertical-alignment: center; font-size: 16px; overflow: elide; }
+                    Text {
+                        text: e.source == "google" ? "Google" : "Outlook";
+                        color: e.source == "google" ? Theme.accent : Theme.tertiary;
+                        vertical-alignment: center;
+                        font-size: 13px;
+                    }
+                }
+            }
+          }
+        }
+        if CalendarVM.rows.length == 0: Text { text: @tr("No upcoming events"); color: Theme.text-dim; horizontal-alignment: center; }
+    }
+}

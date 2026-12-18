@@ -1,28 +1,11 @@
 import { Theme } from "../theme.slint";
-import { ClockVM, PomodoroVM, PomodoroPhase } from "../viewmodels.slint";
+import { ClockVM, PomodoroVM, PomodoroPhase, WeatherVM, CalendarVM, LauncherVM, PcVM } from "../viewmodels.slint";
+import { Nav, Screen } from "../nav.slint";
+import { WeatherGlyph } from "../components/weather-glyph.slint";
+import { TileButton } from "../components/tile-button.slint";
 import { Card } from "../components/card.slint";
 import { RbButton } from "../components/rb-button.slint";
 import { ProgressRing } from "../components/progress-ring.slint";
-
-component ClockCard inherits Card {
-    VerticalLayout {
-        alignment: center;
-        spacing: 4px;
-        Text {
-            text: ClockVM.time;
-            color: Theme.text;
-            font-size: 56px;
-            font-weight: 700;
-            horizontal-alignment: center;
-        }
-        Text {
-            text: ClockVM.date;
-            color: Theme.text-dim;
-            font-size: 20px;
-            horizontal-alignment: center;
-        }
-    }
-}
 
 component PomodoroCard inherits Card {
     property <bool> running: PomodoroVM.phase != PomodoroPhase.idle && PomodoroVM.phase != PomodoroPhase.paused;
@@ -93,12 +76,95 @@ component PomodoroCard inherits Card {
     }
 }
 
-// Home: clock (1/3) next to the Pomodoro card (2/3), like the Qt HomePage.
+// Clock, date and a one-line weather summary. Tap opens the Weather screen.
+component ClockWeatherCard inherits Card {
+    title: @tr("Now");
+    subtitle: WeatherVM.stale ? WeatherVM.updated-text : WeatherVM.city;
+    subtitle-color: WeatherVM.stale ? Theme.orange : Theme.text-dim;
+    clickable: true;
+    background: transparent;
+    clicked => { Nav.screen = Screen.weather; }
+
+    VerticalLayout {
+        spacing: 2px;
+        VerticalLayout {
+            vertical-stretch: 1;
+            alignment: center;
+            Text { text: ClockVM.time; color: Theme.text; font-size: 52px; font-weight: 700; horizontal-alignment: center; }
+            Text { text: ClockVM.date; color: Theme.text-dim; font-size: 16px; horizontal-alignment: center; }
+        }
+        HorizontalLayout {
+            spacing: 8px;
+            WeatherGlyph { condition: WeatherVM.condition; width: 28px; height: 28px; }
+            Text { text: WeatherVM.temp-text; color: Theme.text; font-size: 20px; vertical-alignment: center; }
+            Text { text: WeatherVM.description; color: Theme.accent; font-size: 14px; vertical-alignment: center; overflow: elide; }
+            Text { text: WeatherVM.high-low-text; color: Theme.text-dim; font-size: 14px; vertical-alignment: center; }
+        }
+    }
+}
+
+// The next three events that have not ended, on an inverse card. Tap opens the Calendar screen.
+component CalendarCard inherits Card {
+    title: @tr("Next event");
+    title-color: Theme.ink-inverse-variant;
+    background: Theme.inverse-surface;
+    clickable: true;
+    clicked => { Nav.screen = Screen.calendar; }
+
+    VerticalLayout {
+        for e in CalendarVM.upcoming: Rectangle {
+            HorizontalLayout {
+                spacing: 10px;
+                padding-top: 8px;
+                padding-bottom: 8px;
+                Rectangle { width: 4px; background: Theme.ink-inverse; }
+                VerticalLayout {
+                    alignment: center;
+                    Text { text: e.title; color: Theme.ink-inverse; font-size: 16px; overflow: elide; }
+                    Text { text: e.day-text; color: Theme.ink-inverse-variant; font-size: 13px; overflow: elide; }
+                }
+            }
+        }
+        if CalendarVM.upcoming.length == 0: Text { text: @tr("No upcoming events"); color: Theme.ink-inverse-variant; horizontal-alignment: center; }
+    }
+}
+
+// Shortcuts row: the first three launcher apps. Tap elsewhere opens the Apps screen.
+component LaunchCard inherits Card {
+    title: @tr("Quick launch");
+    clickable: true;
+    clicked => { Nav.screen = Screen.apps; }
+
+    HorizontalLayout {
+        for app[i] in LauncherVM.apps: TileButton {
+            visible: i < 3;
+            horizontal-stretch: i < 3 ? 1 : 0;
+            max-width: i < 3 ? 10000px : 0px;
+            enabled: PcVM.online;
+            glyph: app.glyph;
+            label: app.name;
+            clicked => { LauncherVM.launch(app.id); }
+        }
+    }
+    if LauncherVM.apps.length == 0: Text { text: @tr("No shortcuts yet"); color: Theme.text-dim; horizontal-alignment: center; }
+}
+
+// Home: clock/weather over the next events (1/3), Pomodoro over quick launch (2/3), like the Qt HomePage.
 export component HomePage inherits Rectangle {
     HorizontalLayout {
         padding: Theme.gap;
         spacing: Theme.gap;
-        ClockCard { horizontal-stretch: 1; }
-        PomodoroCard { horizontal-stretch: 2; }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: Theme.gap;
+            ClockWeatherCard { vertical-stretch: 1; }
+            CalendarCard { vertical-stretch: 1; }
+        }
+        VerticalLayout {
+            horizontal-stretch: 2;
+            spacing: Theme.gap;
+            PomodoroCard { vertical-stretch: 1; }
+            LaunchCard { vertical-stretch: 1; }
+        }
     }
 }

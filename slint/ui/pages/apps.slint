@@ -1,0 +1,30 @@
+import { Theme } from "../theme.slint";
+import { LauncherVM, PcVM } from "../viewmodels.slint";
+import { Card } from "../components/card.slint";
+import { TileButton } from "../components/tile-button.slint";
+
+// One-tap launcher. The PC agent owns the real commands; we only send the id.
+export component AppsPage inherits Rectangle {
+    Card {
+        x: Theme.gap;
+        width: parent.width - 2 * Theme.gap;
+        height: parent.height - Theme.gap;
+        title: @tr("Quick launch");
+        subtitle: PcVM.online ? @tr("Opens on your PC") : @tr("PC is off");
+        subtitle-color: PcVM.online ? Theme.text-dim : Theme.orange;
+
+        Flickable {
+            for app[i] in LauncherVM.apps: TileButton {
+                x: mod(i, 5) * (parent.width / 5);
+                y: floor(i / 5) * 104px;
+                width: parent.width / 5;
+                height: 104px;
+                enabled: PcVM.online;
+                glyph: app.glyph;
+                label: app.name;
+                clicked => { LauncherVM.launch(app.id); }
+            }
+        }
+        if LauncherVM.apps.length == 0: Text { text: @tr("No shortcuts yet"); color: Theme.text; horizontal-alignment: center; }
+    }
+}

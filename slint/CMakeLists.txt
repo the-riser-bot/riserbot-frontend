@@ -8,14 +8,22 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(Slint REQUIRED)
 
+# Narrow string literals must be UTF-8 (MSVC would use the ANSI code page: "\u00b0" becomes invalid UTF-8)
+if(MSVC)
+    add_compile_options(/utf-8)
+endif()
+
 # Model layer: no Slint, no Qt. This is what the unit tests link.
-add_library(rb_core STATIC src/MockBackend.cpp)
+add_library(rb_core STATIC src/MockBackend.cpp src/TimeFormat.cpp)
 target_include_directories(rb_core PUBLIC src)
 
 add_executable(riserbot-slint
     src/main.cpp
     src/ClockViewModel.cpp
-    src/PomodoroViewModel.cpp)
+    src/PomodoroViewModel.cpp
+    src/WeatherViewModel.cpp
+    src/CalendarViewModel.cpp
+    src/LauncherViewModel.cpp)
 slint_target_sources(riserbot-slint ui/app.slint)
 target_link_libraries(riserbot-slint PRIVATE Slint::Slint rb_core)
 

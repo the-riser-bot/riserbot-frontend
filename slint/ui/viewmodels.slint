@@ -21,3 +21,55 @@ export global PomodoroVM {
     callback resume();
     callback stop();
 }
+
+// ---- weather ----
+export struct ForecastDay {
+    weekday: string,
+    date: string,
+    condition: string,
+    lo-text: string,
+    hi-text: string,
+    bar-start: float,   // 0..1 of the shared range
+    bar-width: float,
+}
+
+export global WeatherVM {
+    in property <string> temp-text;
+    in property <string> feels-text;
+    in property <string> humidity-text;
+    in property <string> condition;   // clear, partly, cloudy, rain, storm, snow, fog
+    in property <string> description;
+    in property <string> city;
+    in property <string> updated-text;
+    in property <string> high-low-text;
+    in property <bool> stale;
+    in property <[ForecastDay]> forecast;   // next five days
+    callback refresh();
+}
+
+// ---- calendar ----
+export struct CalendarEntry {
+    title: string,       // event title, or the day text on a header row
+    when-text: string,   // "14:05–15:05" / "All day"
+    day-text: string,    // "Today · 14:05–15:05" (card)
+    source: string,      // "google" | "outlook"
+    is-header: bool,
+    is-today: bool,
+}
+
+export global CalendarVM {
+    in property <[CalendarEntry]> upcoming;   // card: first three events not over yet
+    in property <[CalendarEntry]> rows;       // page: day headers and events
+}
+
+// ---- launcher / PC ----
+export struct AppItem { id: string, name: string, icon: string, glyph: string }
+
+export global LauncherVM {
+    in property <[AppItem]> apps;
+    callback launch(string);   // app id
+}
+
+export global PcVM {
+    in property <bool> online: true;
+}

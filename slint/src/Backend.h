@@ -4,9 +4,13 @@
 //   View (.slint) <--property-- ViewModel <--listener-- IBackend
 //
 // MockBackend implements it for the PC; the socket client (riserbotd, NDJSON) will implement it on the Pi.
+// Snapshots are plain data: no Slint, no Qt. Times are milliseconds since the Unix epoch.
 #pragma once
+#include <cstdint>
 #include <functional>
+#include <map>
 #include <string>
+#include <vector>
 
 struct PomodoroSnapshot {
     enum class Phase { Idle, Focus, Paused, ShortBreak, LongBreak };
@@ -17,11 +21,50 @@ struct PomodoroSnapshot {
     int todayCount = 0;
 };
 
+struct WeatherDay {
+    std::int64_t dayMs = 0;
+    std::string code;   // clear, partly, cloudy, rain, storm, snow, fog
+    int hi = 0, lo = 0;
+};
+
+struct WeatherSnapshot {
+    double tempC = 0, feelsC = 0;
+    int humidity = 0;
+    std::string condition = "cloudy";
+    std::string description;       // already in the display language (from the backend)
+    std::string city;              // TODO: moves to the settings ViewModel
+    std::vector<WeatherDay> forecast;   // [0] is today
+    std::int64_t updatedAtMs = 0;
+    bool stale = false;
+};
+
+struct CalendarEvent {
+    std::string title;
+    std::int64_t startMs = 0, endMs = 0;
+    std::string source;   // "google" | "outlook"
+    bool allDay = false;
+};
+
+struct LauncherApp {
+    std::string id, name, icon;   // the desktop agent owns the real command; the UI only sends the id
+};
+
+struct PcSnapshot {
+    bool online = true;
+};
+
 class IBackend {
 public:
+    using Args = std::map<std::string, std::string>;
+
     virtual ~IBackend() = default;
-    // UI -> backend. `type` is the protocol command name, e.g. "pomodoro.start".
-    virtual void command(const std::string &type) = 0;
-    // Backend -> UI. Called on every change and once right after it is set.
+    // UI -> backend. `type` is the protocol command name, e.g. "pomodoro.start", "app.launch".
+    virtual void command(const std::string &type, const Args &args = {}) = 0;
+
+    // Backend -> UI. Each listener is called on every change and once right after it is set.
     virtual void setPomodoroListener(std::function<void(const PomodoroSnapshot &)> fn) = 0;
+    virtual void setWeatherListener(std::function<void(const WeatherSnapshot &)> fn) = 0;
+    virtual void setCalendarListener(std::function<void(const std::vector<CalendarEvent> &)> fn) = 0;
+    virtual void setLauncherListener(std::function<void(const std::vector<LauncherApp> &)> fn) = 0;
+    virtual void setPcListener(std::function<void(const PcSnapshot &)> fn) = 0;
 };

@@ -1,0 +1,6 @@
+// Which full screen is open. Pure View state: no C++ involved. Home is always underneath.
+export enum Screen { home, apps, weather, calendar }
+
+export global Nav {
+    in-out property <Screen> screen: Screen.home;
+}

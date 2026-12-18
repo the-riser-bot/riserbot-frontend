@@ -1,0 +1,46 @@
+import { Theme } from "../theme.slint";
+
+// Launcher tile: round icon plate over a label. The icon is a placeholder (first letter) until the
+// shared icon font from riserbot-ui-common is wired in.
+export component TileButton inherits Rectangle {
+    in property <string> label;
+    in property <string> glyph;   // placeholder letter
+    in property <bool> highlighted: false;
+    in property <bool> enabled: true;
+    callback clicked();
+
+    opacity: root.enabled ? 1.0 : 0.4;
+    background: highlighted || touch.pressed ? Theme.track : transparent;
+    border-radius: 12px;
+
+    VerticalLayout {
+        alignment: center;
+        spacing: 6px;
+        HorizontalLayout {
+            alignment: center;
+            Rectangle {
+                width: 44px;
+                height: 44px;
+                border-radius: 22px;
+                background: Theme.track;
+                Text {
+                    text: root.glyph;
+                    color: Theme.accent;
+                    font-size: 22px;
+                    font-weight: 700;
+                }
+            }
+        }
+        Text {
+            text: root.label;
+            color: Theme.text;
+            font-size: 13px;
+            horizontal-alignment: center;
+            overflow: elide;
+        }
+    }
+    touch := TouchArea {
+        enabled: root.enabled;
+        clicked => { root.clicked(); }
+    }
+}

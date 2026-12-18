@@ -1,0 +1,42 @@
+import { Theme } from "../theme.slint";
+
+// Small weather picture drawn from shapes (placeholder until the shared icon font is wired in).
+// `condition`: clear, partly, cloudy, rain, storm, snow, fog.
+export component WeatherGlyph inherits Rectangle {
+    in property <string> condition;
+    property <bool> sun: condition == "clear" || condition == "partly";
+    property <bool> cloud: condition != "clear";
+
+    if sun: Rectangle {
+        x: condition == "clear" ? parent.width * 0.2 : parent.width * 0.05;
+        y: condition == "clear" ? parent.height * 0.2 : parent.height * 0.02;
+        width: parent.width * (condition == "clear" ? 0.6 : 0.5);
+        height: self.width;
+        border-radius: self.width / 2;
+        background: Theme.orange;
+    }
+    if cloud: Rectangle {
+        x: parent.width * 0.12;
+        y: parent.height * 0.38;
+        width: parent.width * 0.8;
+        height: parent.height * 0.42;
+        border-radius: self.height / 2;
+        background: condition == "storm" ? #7d8794 : #b9c1cb;
+    }
+    if condition == "rain" || condition == "storm": Rectangle {
+        x: parent.width * 0.35;
+        y: parent.height * 0.82;
+        width: parent.width * 0.3;
+        height: parent.height * 0.16;
+        background: condition == "storm" ? Theme.orange : Theme.accent;
+        border-radius: 2px;
+    }
+    if condition == "snow": Rectangle {
+        x: parent.width * 0.35;
+        y: parent.height * 0.82;
+        width: parent.width * 0.3;
+        height: parent.height * 0.16;
+        background: white;
+        border-radius: self.height / 2;
+    }
+}

@@ -1,0 +1,68 @@
+// CalendarViewModel.cpp - see CalendarViewModel.h.
+#include "CalendarViewModel.h"
+#include "TimeFormat.h"
+#include "app.h"
+
+#include <algorithm>
+#include <chrono>
+#include <memory>
+
+namespace {
+
+std::string dayLabel(std::int64_t ms, std::int64_t now, bool withDate)
+{
+    const int d = rb::daysFromToday(ms, now);
+    if (d == 0) return withDate ? "Today \u00b7 " + rb::dateText(ms) : "Today";
+    if (d == 1) return withDate ? "Tomorrow \u00b7 " + rb::dateText(ms) : "Tomorrow";
+    return rb::dateText(ms);
+}
+
+std::string whenText(const CalendarEvent &e)
+{
+    return e.allDay ? "All day" : rb::timeText(e.startMs) + "\u2013" + rb::timeText(e.endMs);
+}
+
+}   // namespace
+
+CalendarViewModel::CalendarViewModel(MainWindow &ui, IBackend &backend) : m_ui(ui)
+{
+    backend.setCalendarListener([this](const std::vector<CalendarEvent> &ev) {
+        m_events = ev;
+        std::sort(m_events.begin(), m_events.end(),
+                  [](const CalendarEvent &a, const CalendarEvent &b) { return a.startMs < b.startMs; });
+        refresh();
+    });
+    m_timer.start(slint::TimerMode::Repeated, std::chrono::seconds(30), [this] { refresh(); });
+}
+
+void CalendarViewModel::refresh()
+{
+    const std::int64_t now = rb::nowMs();
+    std::vector<CalendarEntry> upcoming, rows;
+    std::string lastDay;
+    for (const CalendarEvent &e : m_events) {
+        if (e.endMs <= now)
+            continue;   // already over
+        CalendarEntry c{};   // {} : Slint structs are not zero-initialised
+        c.title = slint::SharedString(e.title);
+        c.source = slint::SharedString(e.source);
+        c.when_text = slint::SharedString(whenText(e));
+        c.day_text = slint::SharedString(dayLabel(e.startMs, now, false) + " \u00b7 " + whenText(e));
+        if (upcoming.size() < 3)
+            upcoming.push_back(c);
+
+        const std::string key = rb::dayKey(e.startMs);
+        if (key != lastDay) {
+            lastDay = key;
+            CalendarEntry h{};
+            h.is_header = true;
+            h.is_today = rb::daysFromToday(e.startMs, now) == 0;
+            h.title = slint::SharedString(dayLabel(e.startMs, now, true));
+            rows.push_back(h);
+        }
+        rows.push_back(c);
+    }
+    auto &g = m_ui.global<CalendarVM>();
+    g.set_upcoming(std::make_shared<slint::VectorModel<CalendarEntry>>(std::move(upcoming)));
+    g.set_rows(std::make_shared<slint::VectorModel<CalendarEntry>>(std::move(rows)));
+}
