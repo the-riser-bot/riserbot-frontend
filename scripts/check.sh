@@ -3,7 +3,7 @@
 # screen, settings section and dialog in both languages (build/shots/). Fails on a crash or an empty screenshot.
 #   scripts/check.sh        everything            scripts/check.sh -q   tests and home only
 # Build first:  scripts/dev.sh -n        Exit code 0 = pass.
-# 流程（執行時每步會印 ==> [n/3]）：1 ctest（單元測試 + ui_check） -> 2 截圖矩陣 -> 3 結果
+# Flow (each step prints ==> [n/3]): 1 ctest (unit tests + ui_check) -> 2 screenshot matrix -> 3 result
 set -uo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/_ui.sh"
 quick=0

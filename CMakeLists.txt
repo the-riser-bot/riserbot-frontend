@@ -57,7 +57,9 @@ target_link_libraries(rb_ui PUBLIC Slint::Slint rb_core)
 
 add_executable(riserbot-frontend src/main.cpp)
 target_link_libraries(riserbot-frontend PRIVATE rb_ui)
-target_compile_definitions(riserbot-frontend PRIVATE RB_REPO_DIR="${CMAKE_CURRENT_SOURCE_DIR}")   # licence texts
+# Directory that holds licenses/ at run time. A cross build (scripts/deploy.sh --cross) points it at the copy on the Pi.
+set(RB_REPO_DIR "${CMAKE_CURRENT_SOURCE_DIR}" CACHE PATH "Run-time directory with the licence texts")
+target_compile_definitions(riserbot-frontend PRIVATE RB_REPO_DIR="${RB_REPO_DIR}")   # licence texts
 target_include_directories(riserbot-frontend PRIVATE test)   # png.h for --snapshot
 
 # Windows: put the Slint DLL next to the exe

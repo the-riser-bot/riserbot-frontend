@@ -55,6 +55,7 @@ Set up the Pi once with `setup-pi.sh` from [riserbot-device](https://github.com/
 ```bash
 PI_HOST=riserbot.local PI_USER=pi scripts/deploy.sh --run    # copy the sources, build on the Pi, run (linuxkms)
 scripts/deploy.sh --debug                                    # start under gdbserver
+scripts/deploy.sh --cross --run                              # cross-compile on the PC (needs g++-aarch64-linux-gnu and the arm64 Slint SDK from riserbot/scripts/setup-dev.sh --sdk-arch arm64), copy only the binary
 ```
 Not yet verified on real hardware.
 

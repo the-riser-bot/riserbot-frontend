@@ -3,8 +3,8 @@
 # Usage: scripts/dev.sh [-n|--no-run] [-c|--clean] [-- app args, e.g. --lang zh_TW --screen weather]
 # Slint SDK: export SLINT_DIR=/path/to/slint-sdk (a prebuilt 1.18.x package); without it Slint is built from source (needs Rust).
 # Socket backend: scripts/dev.sh -- --backend socket=/run/riserbot/frontend.sock   (needs riserbotd from riserbot-backend)
-# 流程（執行時每步會印 ==> [n/3]）：
-#   [-c 先刪 build/linux] -> 1/3 cmake 設定 -> 2/3 ninja 建置 -> 3/3 啟動 app（-n 則只印 Done）
+# Flow (each step prints ==> [n/3]):
+#   [-c deletes build/linux first] -> 1/3 cmake configure -> 2/3 ninja build -> 3/3 start the app (-n only prints Done)
 set -euo pipefail
 src="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 build="$src/build/linux"
@@ -15,7 +15,7 @@ while [[ $# -gt 0 ]]; do
     -n|--no-run) run=0; shift ;;
     -c|--clean)  echo "==> cleaning $build"; rm -rf "$build"; shift ;;
     --)          shift; break ;;
-    *)           break ;;        # 其餘一律交給 app
+    *)           break ;;        # everything else goes to the app
   esac
 done
 step 1 "Configuring (cmake)"
