@@ -1,0 +1,23 @@
+import { Theme } from "../theme.slint";
+import { Nav, Screen } from "../nav.slint";
+import { Icons } from "../generated/icons.slint";
+import { Card } from "../components/card.slint";
+import { TileButton } from "../components/tile-button.slint";
+
+// "Others": launcher-style grid of the secondary features. Each tile opens a full screen.
+export component OthersPage inherits Rectangle {
+    Card {
+        x: Theme.gap;
+        width: parent.width - 2 * Theme.gap;
+        height: parent.height - Theme.gap;
+        title: @tr("Others");
+
+        Flickable {
+            TileButton { x: 0 * (parent.width / 5); width: parent.width / 5; height: 104px; glyph: Icons.partly; label: @tr("Weather"); clicked => { Nav.screen = Screen.weather; } }
+            TileButton { x: 1 * (parent.width / 5); width: parent.width / 5; height: 104px; glyph: Icons.calendar; label: @tr("Calendar"); clicked => { Nav.screen = Screen.calendar; } }
+            TileButton { x: 2 * (parent.width / 5); width: parent.width / 5; height: 104px; glyph: Icons.timer; label: @tr("Pomodoro"); clicked => { Nav.screen = Screen.pomodoro; } }
+            TileButton { x: 3 * (parent.width / 5); width: parent.width / 5; height: 104px; glyph: Icons.gear; label: @tr("Settings"); clicked => { Nav.open-settings(0); } }
+            TileButton { x: 4 * (parent.width / 5); width: parent.width / 5; height: 104px; glyph: Icons.note; label: @tr("Debug log"); clicked => { Nav.screen = Screen.debuglog; } }
+        }
+    }
+}

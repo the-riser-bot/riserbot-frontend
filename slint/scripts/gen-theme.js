@@ -48,3 +48,16 @@ for (const [k, v] of Object.entries(glyphs))
 h += "    };\n    for (const auto &e : table)\n        if (std::strcmp(e.name, name) == 0)\n            return e.glyph;\n    return \"\";\n}\n\n}   // namespace rb\n";
 fs.mkdirSync(path.join(root, "slint", "viewmodel", "generated"), { recursive: true });
 fs.writeFileSync(path.join(root, "slint", "viewmodel", "generated", "icons.h"), h);
+
+// On-screen keyboard keys: qml/KeyboardLayout.js (shared with the Qt UI) --> KeyLayers global
+{
+    const src = fs.readFileSync(path.join(root, "qml", "KeyboardLayout.js"), "utf8").replace(".pragma library", "");
+    const layers = new Function(src + "; return layers;")();
+    const key = k => `{ kind: ${JSON.stringify(k.kind)}, label: ${JSON.stringify(k.label)}, text: ${JSON.stringify(k.text)}, target: ${k.target === undefined ? 0 : k.target} }`;
+    let k = header + "\nexport struct Key { kind: string, label: string, text: string, target: int }\n\nexport global KeyLayers {\n";
+    layers.forEach((rows, n) => {
+        k += `    out property <[[Key]]> l${n}: [\n` + rows.map(r => "        [" + r.map(key).join(", ") + "]").join(",\n") + "\n    ];\n";
+    });
+    k += "}\n";
+    fs.writeFileSync(path.join(out, "keyboard.slint"), k);
+}

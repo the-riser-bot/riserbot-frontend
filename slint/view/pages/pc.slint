@@ -1,4 +1,5 @@
 import { Theme } from "../theme.slint";
+import { Nav } from "../nav.slint";
 import { Icons } from "../generated/icons.slint";
 import { PcVM } from "../../viewmodel/viewmodels.slint";
 import { Card } from "../components/card.slint";
@@ -72,7 +73,7 @@ export component PcPage inherits Rectangle {
                     level: PcVM.brightness;
                     committed(v) => { PcVM.set-brightness(v); }
                 }
-                // macros, two per row. (The power tile comes with the quick menu.)
+                // macros and the power tile, two per row
                 Rectangle {
                     vertical-stretch: 1;
                     for m[i] in PcVM.macros: TileButton {
@@ -88,6 +89,15 @@ export component PcPage inherits Rectangle {
                              : m.id == "lock" ? @tr("Lock")
                              : m.name;
                         clicked => { PcVM.run-macro(m.id); }
+                    }
+                    TileButton {
+                        x: mod(PcVM.macros.length, 2) * (parent.width / 2);
+                        y: floor(PcVM.macros.length / 2) * 84px;
+                        width: parent.width / 2;
+                        height: 84px;
+                        glyph: Icons.power;
+                        label: @tr("Power");
+                        clicked => { Nav.power-menu-open = true; }
                     }
                 }
             }

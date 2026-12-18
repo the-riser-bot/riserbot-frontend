@@ -15,6 +15,7 @@ endif()
 
 # Model layer (model/) and helpers (util/): no Slint, no Qt. This is what the unit tests link.
 add_library(rb_core STATIC
+    model/DebugLog.cpp
     model/MockBackend.cpp
     model/Json.cpp
     model/UnixSocket.cpp
@@ -32,7 +33,12 @@ add_library(rb_ui STATIC
     viewmodel/CalendarViewModel.cpp
     viewmodel/LauncherViewModel.cpp
     viewmodel/PcViewModel.cpp
-    viewmodel/SettingsViewModel.cpp)
+    viewmodel/SettingsViewModel.cpp
+    viewmodel/LinkViewModel.cpp
+    viewmodel/NetworkViewModel.cpp
+    viewmodel/ModulesViewModel.cpp
+    viewmodel/DebugLogViewModel.cpp
+    viewmodel/TextEntryViewModel.cpp)
 slint_target_sources(rb_ui view/app.slint)
 target_include_directories(rb_ui PUBLIC viewmodel)
 target_link_libraries(rb_ui PUBLIC Slint::Slint rb_core)

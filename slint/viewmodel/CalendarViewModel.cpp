@@ -32,7 +32,12 @@ CalendarViewModel::CalendarViewModel(MainWindow &ui, IBackend &backend) : m_ui(u
                   [](const CalendarEvent &a, const CalendarEvent &b) { return a.startMs < b.startMs; });
         refresh();
     });
-    m_timer.start(slint::TimerMode::Repeated, std::chrono::seconds(30), [this] { refresh(); });
+    backend.addSettingsListener([this](const SettingsMap &m) {
+        auto it = m.find("calendar.remind");
+        m_remindMin = it == m.end() ? 0 : it->second.i;
+        updateReminder(rb::nowMs());
+    });
+    m_timer.start(slint::TimerMode::Repeated, std::chrono::seconds( 15), [this] { refresh(); });
 }
 
 void CalendarViewModel::refresh()
@@ -65,4 +70,23 @@ void CalendarViewModel::refresh()
     auto &g = m_ui.global<CalendarVM>();
     g.set_upcoming(std::make_shared<slint::VectorModel<CalendarEntry>>(std::move(upcoming)));
     g.set_rows(std::make_shared<slint::VectorModel<CalendarEntry>>(std::move(rows)));
+    updateReminder(now);
+}
+
+// The next event that starts within calendar.remind minutes (ReminderVM.key = "" when none)
+void CalendarViewModel::updateReminder(std::int64_t now)
+{
+    auto &r = m_ui.global<ReminderVM>();
+    for (const CalendarEvent &e : m_events) {
+        const std::int64_t until = e.startMs - now;
+        if (m_remindMin <= 0 || e.allDay || until <= 0 || until > std::int64_t(m_remindMin) * 60000)
+            continue;
+        const int mins = int(std::max<std::int64_t>(1, (until + 59999) / 60000));
+        r.set_key(slint::SharedString(std::to_string(e.startMs) + e.title));
+        r.set_title(slint::SharedString(e.title));
+        r.set_time_text(slint::SharedString(whenText(e)));
+        r.set_countdown_text(slint::SharedString("in " + std::to_string(mins) + " min"));
+        return;
+    }
+    r.set_key("");
 }

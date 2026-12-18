@@ -1,0 +1,107 @@
+import { Theme } from "../theme.slint";
+import { Icons } from "../generated/icons.slint";
+import { ModulesVM } from "../../viewmodel/viewmodels.slint";
+import { Card } from "../components/card.slint";
+import { Icon } from "../components/icon.slint";
+import { RbButton } from "../components/rb-button.slint";
+
+// Master-detail: connected modules on the left (2), the selected one on the right (3).
+export component ModulesPage inherits Rectangle {
+    property <int> selected: 0;
+    property <int> index: ModulesVM.items.length == 0 ? -1 : min(selected, ModulesVM.items.length - 1);
+
+    HorizontalLayout {
+        padding: Theme.gap;
+        padding-top: 0;
+        spacing: Theme.gap;
+
+        Card {
+            horizontal-stretch: 2;
+            title: @tr("Expansion modules");
+            subtitle: @tr("{} connected", ModulesVM.items.length);
+            Flickable {
+                VerticalLayout {
+                    alignment: start;
+                    for m[i] in ModulesVM.items: Rectangle {
+                        height: 72px;
+                        border-radius: 16px;
+                        background: i == root.index ? Theme.secondary-container : transparent;
+                        HorizontalLayout {
+                            padding-left: 16px;
+                            padding-right: 16px;
+                            spacing: 16px;
+                            Icon { text: Icons.module; size: 24px; width: 24px; color: Theme.ink-surface-variant; }
+                            VerticalLayout {
+                                horizontal-stretch: 1;
+                                alignment: center;
+                                spacing: 2px;
+                                Text { text: m.type; color: Theme.ink-surface; font-size: 16px; overflow: elide; }
+                                Text {
+                                    text: m.updating ? @tr("Updating\u{2026} {}%", round(m.progress * 100)) : m.fw-text;
+                                    color: Theme.ink-surface-variant;
+                                    font-size: 14px;
+                                    overflow: elide;
+                                }
+                            }
+                            Icon { text: Icons.chevron-right; size: 24px; width: 24px; color: Theme.ink-surface-variant; }
+                        }
+                        TouchArea { clicked => { root.selected = i; } }
+                    }
+                }
+            }
+        }
+
+        Card {
+            horizontal-stretch: 3;
+            title: @tr("Details");
+
+            if root.index >= 0: VerticalLayout {
+                spacing: 14px;
+                alignment: start;
+                HorizontalLayout {
+                    spacing: 14px;
+                    Rectangle {
+                        width: 56px;
+                        height: 56px;
+                        border-radius: 16px;
+                        background: Theme.primary-container;
+                        Icon { text: Icons.module; size: 30px; color: Theme.ink-primary-container; }
+                    }
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        alignment: center;
+                        spacing: 4px;
+                        Text { text: ModulesVM.items[root.index].type; color: Theme.ink-surface; font-size: 22px; overflow: elide; }
+                        Text { text: ModulesVM.items[root.index].fw-text; color: Theme.ink-surface-variant; font-size: 14px; overflow: elide; }
+                    }
+                }
+                Text { text: @tr("ID: {}", ModulesVM.items[root.index].id); color: Theme.ink-surface-variant; font-size: 14px; overflow: elide; }
+                if ModulesVM.items[root.index].updating: VerticalLayout {
+                    spacing: 6px;
+                    Rectangle {
+                        height: 6px;
+                        border-radius: 3px;
+                        background: Theme.secondary-container;
+                        Rectangle { x: 0; y: 0; width: parent.width * ModulesVM.items[root.index].progress; height: parent.height; border-radius: 3px; background: Theme.primary; }
+                    }
+                    Text { text: @tr("Updating\u{2026} {}%", round(ModulesVM.items[root.index].progress * 100)); color: Theme.primary; font-size: 12px; }
+                }
+                HorizontalLayout {
+                    alignment: end;
+                    RbButton {
+                        text: @tr("Update firmware");
+                        primary: true;
+                        enabled: !ModulesVM.items[root.index].updating;
+                        clicked => { ModulesVM.update-firmware(ModulesVM.items[root.index].id); }
+                    }
+                }
+            }
+            if root.index < 0: VerticalLayout {
+                alignment: center;
+                spacing: 10px;
+                Icon { text: Icons.module; size: 40px; color: Theme.outline; }
+                Text { text: @tr("No module connected"); color: Theme.ink-surface-variant; font-size: 16px; horizontal-alignment: center; }
+            }
+        }
+    }
+}

@@ -1,22 +1,29 @@
 import { Theme } from "../theme.slint";
 
-// Pill button. `primary` fills with the accent colour.
+// Pill button. `primary` fills with the accent colour, `danger` with the error colour, `flat` has no fill
+// (text button). A disabled button is dimmed and ignores taps.
 export component RbButton inherits Rectangle {
     in property <string> text;
     in property <bool> primary: false;
+    in property <bool> danger: false;
+    in property <bool> flat: false;
+    in property <bool> enabled: true;
     callback clicked();
 
-    min-width: 96px;
+    min-width: max(96px, label.preferred-width + 40px);
     height: 44px;
     border-radius: self.height / 2;
-    background: primary ? Theme.primary : Theme.surface-container-high;
-    opacity: touch.pressed ? 0.7 : 1.0;
+    background: danger ? Theme.error : primary ? Theme.primary : flat ? transparent : Theme.surface-container-high;
+    opacity: !enabled ? 0.38 : touch.pressed ? 0.7 : 1.0;
 
-    Text {
+    label := Text {
         text: root.text;
-        color: root.primary ? Theme.ink-primary : Theme.ink-surface;
+        color: root.danger ? Theme.surface : root.primary ? Theme.ink-primary : root.flat ? Theme.primary : Theme.ink-surface;
         font-size: 16px;
         font-weight: 600;
     }
-    touch := TouchArea { clicked => { root.clicked(); } }
+    touch := TouchArea {
+        enabled: root.enabled;
+        clicked => { root.clicked(); }
+    }
 }

@@ -1,0 +1,37 @@
+import { Theme } from "../theme.slint";
+
+// Dialog layer: dimmed scrim and a centred surface (28 px corners) with an optional headline.
+// Content goes in as children. Tapping the scrim emits `dismissed` (unless `dismissable` is off).
+export component DialogSurface inherits Rectangle {
+    in property <string> title;
+    in property <length> surface-width: 420px;
+    in property <bool> dismissable: true;
+    callback dismissed();
+
+    background: Theme.scrim;
+    TouchArea { clicked => { if (root.dismissable) { root.dismissed(); } } }
+
+    Rectangle {
+        width: root.surface-width;
+        height: min(lay.preferred-height + 48px, root.height - 24px);
+        background: Theme.surface-container-high;
+        border-radius: 28px;
+        TouchArea {}   // taps on the surface must not reach the scrim
+
+        lay := VerticalLayout {
+            x: 24px;
+            y: 24px;
+            width: parent.width - 48px;
+            spacing: 16px;
+            alignment: start;
+            if root.title != "": Text {
+                text: root.title;
+                color: Theme.ink-surface;
+                font-size: 24px;
+                wrap: word-wrap;
+                overflow: elide;
+            }
+            @children
+        }
+    }
+}

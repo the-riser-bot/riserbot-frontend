@@ -1,0 +1,232 @@
+import { Theme } from "theme.slint";
+import { Nav, Screen } from "nav.slint";
+import { Icons } from "generated/icons.slint";
+import { PcVM, NetworkVM, SettingsVM, ReminderVM, TextEntryVM } from "../viewmodel/viewmodels.slint";
+import { Icon } from "components/icon.slint";
+import { RbButton } from "components/rb-button.slint";
+import { DialogSurface } from "components/dialog-surface.slint";
+import { OnScreenKeyboard } from "components/on-screen-keyboard.slint";
+
+// ---- confirm dialog ----------------------------------------------------------
+// State of the dialog (View state only). `kind` says what a "yes" does:
+//   power  : PcVM.power(arg)            forget : NetworkVM.forget(arg)            reset : SettingsVM.reset-defaults()
+export global Confirm {
+    in-out property <bool> open: false;
+    in-out property <string> title;
+    in-out property <string> message;
+    in-out property <string> confirm-text;
+    in-out property <string> kind;
+    in-out property <string> arg;
+
+    public function ask(title: string, message: string, confirm-text: string, kind: string, arg: string) {
+        self.title = title;
+        self.message = message;
+        self.confirm-text = confirm-text;
+        self.kind = kind;
+        self.arg = arg;
+        self.open = true;
+    }
+}
+
+export component ConfirmDialog inherits DialogSurface {
+    surface-width: 460px;
+    title: Confirm.title;
+    dismissed => { Confirm.open = false; }
+
+    Text { text: Confirm.message; color: Theme.ink-surface-variant; font-size: 16px; wrap: word-wrap; }
+    HorizontalLayout {
+        alignment: end;
+        spacing: 8px;
+        RbButton { text: @tr("Cancel"); flat: true; clicked => { Confirm.open = false; } }
+        RbButton {
+            text: Confirm.confirm-text;
+            danger: true;
+            clicked => {
+                Confirm.open = false;
+                if (Confirm.kind == "power") { PcVM.power(Confirm.arg); }
+                else if (Confirm.kind == "forget") { NetworkVM.forget(Confirm.arg); }
+                else if (Confirm.kind == "reset") { SettingsVM.reset-defaults(); }
+            }
+        }
+    }
+}
+
+// ---- PC power menu -----------------------------------------------------------
+// Opened from the power tile (Home, PC, Apps pages) and the quick panel. Each action asks first unless
+// "Confirm power actions" is off (Settings > PC); Lock never asks. The rows work only while the PC is on.
+component PowerRow inherits Rectangle {
+    in property <string> glyph;
+    in property <string> label;
+    in property <bool> danger: false;
+    callback clicked();
+
+    height: 52px;
+    opacity: PcVM.online ? 1.0 : 0.38;
+    Rectangle { border-radius: 12px; background: Theme.ink-surface; opacity: t.pressed && PcVM.online ? 0.12 : 0; }
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        spacing: 16px;
+        Icon { text: root.glyph; size: 24px; width: 24px; color: root.danger ? Theme.error : Theme.ink-surface-variant; }
+        Text { text: root.label; color: root.danger ? Theme.error : Theme.ink-surface; font-size: 16px; vertical-alignment: center; horizontal-stretch: 1; }
+    }
+    t := TouchArea { enabled: PcVM.online; clicked => { root.clicked(); } }
+}
+
+export component PowerMenu inherits DialogSurface {
+    surface-width: 320px;
+    dismissed => { Nav.power-menu-open = false; }
+
+    function run(id: string, title: string, message: string, confirm: string) {
+        Nav.power-menu-open = false;
+        if (id == "lock" || !SettingsVM.pc-confirm-power) {
+            PcVM.power(id);
+        } else {
+            Confirm.ask(title, message, confirm, "power", id);
+        }
+    }
+
+    VerticalLayout {
+        PowerRow { glyph: Icons.power; label: @tr("Shut down"); danger: true;
+            clicked => { root.run("shutdown", @tr("Shut down PC?"), @tr("Unsaved work on the PC may be lost."), @tr("Shut down")); } }
+        PowerRow { glyph: Icons.restart; label: @tr("Restart");
+            clicked => { root.run("reboot", @tr("Restart PC?"), @tr("Unsaved work on the PC may be lost."), @tr("Restart")); } }
+        PowerRow { glyph: Icons.moon; label: @tr("Sleep");
+            clicked => { root.run("sleep", @tr("Put PC to sleep?"), @tr("The PC will go to sleep."), @tr("Sleep")); } }
+        PowerRow { glyph: Icons.logout; label: @tr("Log out");
+            clicked => { root.run("logout", @tr("Log out of PC?"), @tr("Unsaved work on the PC may be lost."), @tr("Log out")); } }
+        PowerRow { glyph: Icons.lock; label: @tr("Lock");
+            clicked => { root.run("lock", "", "", ""); } }
+    }
+}
+
+// ---- calendar reminder -------------------------------------------------------
+// Pops up over any screen when an event starts within calendar.remind minutes (ReminderVM.key != "").
+// "Dismiss" hides it for that event only (the View remembers the key).
+export component ReminderPopup inherits Rectangle {
+    property <string> dismissed;
+    property <bool> due: ReminderVM.key != "" && ReminderVM.key != dismissed;
+
+    if due: DialogSurface {
+        surface-width: 470px;
+        title: @tr("Calendar reminder");
+        dismissable: false;   // modal: only the buttons close it
+
+        HorizontalLayout {
+            spacing: 16px;
+            Rectangle {
+                width: 64px;
+                height: 64px;
+                border-radius: 16px;
+                background: Theme.primary-container;
+                Icon { text: Icons.bell; size: 34px; color: Theme.ink-primary-container; }
+            }
+            VerticalLayout {
+                horizontal-stretch: 1;
+                spacing: 4px;
+                Text { text: ReminderVM.title; color: Theme.ink-surface; font-size: 22px; overflow: elide; }
+                Text { text: ReminderVM.time-text; color: Theme.ink-surface-variant; font-size: 14px; }
+                Text { text: ReminderVM.countdown-text; color: Theme.primary; font-size: 16px; }
+            }
+        }
+        HorizontalLayout {
+            alignment: end;
+            spacing: 8px;
+            RbButton { text: @tr("Dismiss"); flat: true; clicked => { root.dismissed = ReminderVM.key; } }
+            RbButton {
+                text: @tr("Open calendar");
+                primary: true;
+                clicked => {
+                    root.dismissed = ReminderVM.key;
+                    Nav.screen = Screen.calendar;
+                }
+            }
+        }
+    }
+}
+
+// ---- text entry (Wi-Fi password) with the on-screen keyboard --------------------
+// View state here; the typed text lives in TextEntryVM (the ViewModel owns the string and checks it).
+// A physical keyboard types into the same field. Later uses (desktop connection token) add a `kind`, like Confirm.
+export global TextEntry {
+    in-out property <bool> open: false;
+    in-out property <string> ssid;
+    in-out property <bool> reveal: false;
+
+    public function ask-password(ssid: string) {
+        TextEntryVM.clear();
+        self.ssid = ssid;
+        self.reveal = false;
+        self.open = true;
+    }
+    public function submit() {
+        if (TextEntryVM.valid) {
+            NetworkVM.connect(self.ssid, TextEntryVM.text);
+            TextEntryVM.clear();
+            self.open = false;
+        }
+    }
+    public function cancel() {
+        TextEntryVM.clear();
+        self.open = false;
+    }
+}
+
+export component TextEntryDialog inherits Rectangle {
+    background: Theme.surface;
+    TouchArea {}   // nothing reaches the pages below
+
+    // physical keyboard
+    FocusScope {
+        init => { self.focus(); }
+        key-pressed(e) => {
+            if (e.text == Key.Return) { TextEntry.submit(); }
+            else if (e.text == Key.Backspace) { TextEntryVM.backspace(); }
+            else if (e.text == Key.Escape) { TextEntry.cancel(); }
+            else if (e.text.character-count == 1 && !e.modifiers.control && !e.modifiers.alt) { TextEntryVM.type(e.text); }
+            return accept;
+        }
+    }
+
+    VerticalLayout {
+        padding: 16px;
+        spacing: 12px;
+        Text { text: @tr("Password for {}", TextEntry.ssid); color: Theme.ink-surface; font-size: 24px; overflow: elide; vertical-stretch: 0; }
+        HorizontalLayout {
+            vertical-stretch: 0;
+            spacing: 8px;
+            Rectangle {
+                horizontal-stretch: 1;
+                height: 48px;
+                border-radius: 8px;
+                background: Theme.surface-container-highest;
+                border-width: 1px;
+                border-color: Theme.outline;
+                Text {
+                    x: 12px;
+                    width: parent.width - 24px;
+                    text: TextEntry.reveal ? TextEntryVM.text : TextEntryVM.masked;
+                    color: Theme.ink-surface;
+                    font-size: 22px;
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+            }
+            RbButton { text: TextEntry.reveal ? @tr("Hide") : @tr("Show"); flat: true; clicked => { TextEntry.reveal = !TextEntry.reveal; } }
+        }
+        HorizontalLayout {
+            vertical-stretch: 0;
+            spacing: 8px;
+            Text { text: @tr("8 to 63 characters"); color: Theme.ink-surface-variant; font-size: 14px; vertical-alignment: center; horizontal-stretch: 1; }
+            RbButton { text: @tr("Cancel"); flat: true; clicked => { TextEntry.cancel(); } }
+            RbButton { text: @tr("Connect"); primary: true; enabled: TextEntryVM.valid; clicked => { TextEntry.submit(); } }
+        }
+        Rectangle { vertical-stretch: 1; }
+    }
+    OnScreenKeyboard {
+        y: parent.height - self.height;
+        width: parent.width;
+        typed(s) => { TextEntryVM.type(s); }
+        backspace => { TextEntryVM.backspace(); }
+    }
+}

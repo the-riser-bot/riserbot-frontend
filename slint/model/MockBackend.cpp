@@ -1,6 +1,7 @@
 // MockBackend.cpp - see MockBackend.h for the state flow and the demo data.
 #include "MockBackend.h"
 #include "TimeFormat.h"
+#include "DebugLog.h"
 
 #include <cstdlib>
 
@@ -28,8 +29,12 @@ SettingsMap defaultSettings()
         {"pc.confirmPower", V::ofBool(true)},
         {"appearance.mode", V::ofString("dark")},
         {"appearance.accent", V::ofString("blue")},
+        {"system.brightness", V::ofInt(80)},
+        {"system.nightDim", V::ofBool(true)},
         {"system.nightFrom", V::ofInt(22)},
         {"system.nightTo", V::ofInt(7)},
+        {"locale", V::ofString("en")},
+        {"system.backend", V::ofString("mock")},
     };
 }
 
@@ -90,6 +95,26 @@ void MockBackend::enter(Phase p, int seconds)
 
 void MockBackend::command(const std::string &type, const Args &args)
 {
+    {   // same shape the socket client sends, so the Debug log looks alike
+        Json j = Json::object();
+        j.set("type", type);
+        for (const auto &kv : args) j.set(kv.first, kv.second);
+        rb::logIpc("->", j);
+    }
+    if (type == "config.reset") {
+        m_settings = defaultSettings();
+        applySettings();
+        publishSettings();
+        return;
+    }
+    if (type.rfind("network.", 0) == 0) {
+        networkCommand(type, args);
+        return;
+    }
+    if (type.rfind("module.", 0) == 0) {
+        moduleCommand(type, args);
+        return;
+    }
     if (type == "settings.set") {
         auto k = args.find("key"), v = args.find("value");
         auto cur = k == args.end() ? m_settings.end() : m_settings.find(k->second);
@@ -123,8 +148,22 @@ void MockBackend::command(const std::string &type, const Args &args)
 
 void MockBackend::tick()
 {
+    if (m_bootTicks > 0 && --m_bootTicks == 0) m_pc.online = true;
     walkPc();
     publishPc();
+    if (m_scanTicks > 0 && --m_scanTicks == 0) {
+        m_net.scanning = false;
+        publishNetwork();
+        if (m_netResultListener) m_netResultListener({"scan", "", true, "ok"});
+    }
+    bool moduleChanged = false;
+    for (ModuleInfo &m : m_modules) {
+        if (!m.updating) continue;
+        moduleChanged = true;
+        m.progress += 20;
+        if (m.progress >= 100) { m.updating = false; m.progress = 0; m.fwVer = "1.3.0"; }
+    }
+    if (moduleChanged) publishModules();
     if (m_s.phase == Phase::Idle || m_s.phase == Phase::Paused)
         return;
     if (--m_s.remainingSec > 0) {
@@ -237,11 +276,123 @@ void MockBackend::pcCommand(const std::string &type, const Args &args)
     else if (type == "pc.mic") { m_pc.mic = num("value"); m_pc.micMuted = false; }
     else if (type == "pc.micMute") { auto it = args.find("muted"); m_pc.micMuted = it != args.end() && it->second == "true"; }
     else if (type == "pc.brightness") m_pc.brightness = num("value");
-    else if (type == "pc.macro") {
+    else if (type == "pc.power") {
+        auto it = args.find("id");
+        const std::string id = it == args.end() ? "" : it->second;
+        if (id == "shutdown" || id == "reboot" || id == "sleep") {
+            m_pc.online = false;
+            m_bootTicks = 6;
+        }
+    } else if (type == "pc.macro") {
         auto it = args.find("id");
         if (it != args.end() && it->second == "mute")
             m_pc.muted = !m_pc.muted;
     } else
         return;
     publishPc();
+}
+
+// ---- network, modules, link -------------------------------------------------------
+
+void MockBackend::setLinkListener(std::function<void(LinkState)> fn)
+{
+    fn(LinkState::Mock);
+}
+
+void MockBackend::setNetworkListener(std::function<void(const NetworkStatus &)> fn)
+{
+    m_netListener = std::move(fn);
+    if (m_net.networks.empty()) {
+        m_net.connected = true;
+        m_net.ssid = "Home-5G";
+        m_net.signal = 72;
+        m_net.ip = "192.168.1.42";
+        m_net.networks = {
+            {"Home-5G", 72, "psk", true, true},
+            {"Maker-Space", 55, "psk", true, false},
+            {"Cafe", 38, "open", false, false},
+            {"Neighbour-2.4", 21, "psk", false, false},
+            {"Enterprise", 60, "unsupported", false, false},
+        };
+    }
+    publishNetwork();
+}
+
+void MockBackend::setNetworkResultListener(std::function<void(const NetworkResult &)> fn)
+{
+    m_netResultListener = std::move(fn);
+}
+
+void MockBackend::publishNetwork()
+{
+    if (m_netListener)
+        m_netListener(m_net);
+}
+
+void MockBackend::networkCommand(const std::string &type, const Args &args)
+{
+    auto get = [&](const char *k) {
+        auto it = args.find(k);
+        return it == args.end() ? std::string() : it->second;
+    };
+    auto result = [this](const char *op, const std::string &ssid, const char *code) {
+        if (m_netResultListener)
+            m_netResultListener({op, ssid, std::string(code) == "ok", code});
+    };
+    if (type == "network.scan") {
+        m_net.scanning = true;
+        m_scanTicks = 2;
+        publishNetwork();
+    } else if (type == "network.connect") {
+        const std::string ssid = get("ssid"), pw = get("password");
+        WifiNetwork *n = nullptr;
+        for (WifiNetwork &w : m_net.networks) if (w.ssid == ssid) n = &w;
+        if (!n) return result("connect", ssid, "not_found");
+        if (n->security == "psk" && !n->saved && (pw.empty() || pw == "wrongpass"))
+            return result("connect", ssid, "auth_failed");
+        for (WifiNetwork &w : m_net.networks) w.active = false;
+        n->active = n->saved = true;
+        m_net.connected = true;
+        m_net.wired = false;
+        m_net.ssid = ssid;
+        m_net.signal = n->signal;
+        publishNetwork();
+        result("connect", ssid, "ok");
+    } else if (type == "network.forget") {
+        const std::string ssid = get("ssid");
+        for (WifiNetwork &w : m_net.networks) {
+            if (w.ssid != ssid) continue;
+            if (w.active) { m_net.connected = false; m_net.ssid.clear(); m_net.signal = 0; }
+            w.saved = w.active = false;
+        }
+        publishNetwork();
+        result("forget", ssid, "ok");
+    }
+}
+
+void MockBackend::setModuleListener(std::function<void(const std::vector<ModuleInfo> &)> fn)
+{
+    m_moduleListener = std::move(fn);
+    if (m_modules.empty())
+        m_modules.push_back({"slot-1", "Relay board", "1.2.0", false, 0});
+    publishModules();
+}
+
+void MockBackend::publishModules()
+{
+    if (m_moduleListener)
+        m_moduleListener(m_modules);
+}
+
+void MockBackend::moduleCommand(const std::string &type, const Args &args)
+{
+    auto it = args.find("id");
+    if (type != "module.update" || it == args.end())
+        return;
+    for (ModuleInfo &m : m_modules)
+        if (m.id == it->second && !m.updating) {
+            m.updating = true;
+            m.progress = 0;
+        }
+    publishModules();
 }

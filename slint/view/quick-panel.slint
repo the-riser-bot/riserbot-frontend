@@ -1,0 +1,213 @@
+import { Theme } from "theme.slint";
+import { Nav, Screen } from "nav.slint";
+import { Icons } from "generated/icons.slint";
+import { ClockVM, PcVM, NetworkVM, SettingsVM, LinkVM } from "../viewmodel/viewmodels.slint";
+import { Icon } from "components/icon.slint";
+import { TileButton } from "components/tile-button.slint";
+import { PillSlider } from "components/pill-slider.slint";
+
+component Chip inherits Rectangle {
+    in property <string> text;
+    height: 32px;
+    width: label.preferred-width + 24px;
+    border-radius: 16px;
+    border-width: 1px;
+    border-color: Theme.outline-variant;
+    label := Text { text: root.text; color: Theme.ink-surface-variant; font-size: 14px; horizontal-alignment: center; vertical-alignment: center; }
+}
+
+// Quick panel: pulled down from the top edge (a swipe in app.slint), laid out like Android quick settings.
+//
+//   status: [dot] state        IP   date time [gear]
+//   Backlight [ Pi backlight slider ........................................ ]
+//   [ 3 x 2 tiles ......... ]  [ PC volume ........ ]
+//                              [ PC microphone .... ]
+//                              [ PC brightness .... ]
+//                      grip
+// The panel is 80 % of the screen tall. Tiles that change a setting stay open; the others close the panel first.
+export component QuickPanel inherits Rectangle {
+    property <length> panel-h: root.height * 0.8;
+    property <bool> open: Nav.quick-open;
+
+    visible: open || panel.y > -panel.height;
+
+    // scrim: a tap outside the panel closes it
+    Rectangle {
+        background: Theme.scrim;
+        opacity: root.open ? 1 : 0;
+        animate opacity { duration: 250ms; }
+        TouchArea { enabled: root.open; clicked => { Nav.quick-open = false; } }
+    }
+
+    panel := Rectangle {
+        x: 0;
+        width: root.width;
+        height: root.panel-h;
+        y: root.open ? 0 : -self.height;
+        animate y { duration: 250ms; easing: ease-out; }
+
+        // shape: the bottom corners are rounded, the top is clipped by the window
+        Rectangle { y: -28px; height: parent.height + 28px; border-radius: 28px; background: Theme.surface-container-high; }
+        // drag up on the panel closes it
+        TouchArea {
+            moved => {
+                if (self.pressed-y - self.mouse-y > 40px) { Nav.quick-open = false; }
+            }
+        }
+
+        VerticalLayout {
+            padding-left: 24px;
+            padding-right: 24px;
+            padding-top: 8px;
+            spacing: 8px;
+
+            // ---- status row ----
+            HorizontalLayout {
+                height: 40px;
+                spacing: 10px;
+                Rectangle {
+                    width: st.preferred-width + 24px;
+                    height: 32px;
+                    y: 4px;
+                    border-radius: 16px;
+                    border-width: 1px;
+                    border-color: Theme.outline-variant;
+                    st := HorizontalLayout {
+                        x: 12px;
+                        spacing: 10px;
+                        Rectangle {
+                            width: 10px;
+                            height: 10px;
+                            y: 11px;
+                            border-radius: 5px;
+                            background: LinkVM.state == "online" ? Theme.primary : LinkVM.state == "offline" ? Theme.error : Theme.outline;
+                        }
+                        Text {
+                            text: LinkVM.state == "online" ? @tr("Connected") : LinkVM.state == "offline" ? @tr("Offline") : @tr("Mock");
+                            color: Theme.ink-surface;
+                            font-size: 14px;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+                Rectangle { horizontal-stretch: 1; }
+                if NetworkVM.ip != "": Chip { y: 4px; text: "IP " + NetworkVM.ip; }
+                Chip { y: 4px; text: ClockVM.date + "  " + ClockVM.time; }
+                Rectangle {
+                    width: 32px;
+                    height: 32px;
+                    y: 4px;
+                    border-radius: 16px;
+                    border-width: 1px;
+                    border-color: Theme.outline-variant;
+                    Icon { text: Icons.gear; size: 20px; color: Theme.ink-surface-variant; }
+                    TouchArea { clicked => { Nav.quick-open = false; Nav.open-settings(0); } }
+                }
+            }
+
+            // ---- Pi backlight ----
+            HorizontalLayout {
+                height: 40px;
+                spacing: 12px;
+                Text { text: @tr("Backlight"); color: Theme.ink-surface; font-size: 16px; vertical-alignment: center; }
+                PillSlider {
+                    horizontal-stretch: 1;
+                    icon: Icons.sun;
+                    level: SettingsVM.system-brightness;
+                    committed(v) => { SettingsVM.set-int("system.brightness", max(v, 5)); }
+                }
+            }
+
+            // ---- two cards ----
+            HorizontalLayout {
+                spacing: 12px;
+                padding-bottom: 8px;
+                Rectangle {
+                    horizontal-stretch: 1;
+                    border-radius: 16px;
+                    background: Theme.surface;
+                    GridLayout {
+                        padding: 7px;
+                        Row {
+                            TileButton {
+                                glyph: NetworkVM.glyph;
+                                label: NetworkVM.wired ? @tr("Ethernet (LAN)") : NetworkVM.connected ? NetworkVM.ssid : @tr("Not connected");
+                                highlighted: NetworkVM.connected;
+                                clicked => { Nav.quick-open = false; Nav.open-settings(0); }
+                            }
+                            TileButton {
+                                glyph: Icons.moon;
+                                label: @tr("Dark mode");
+                                highlighted: SettingsVM.appearance-mode == "dark";
+                                clicked => { SettingsVM.set-choice("appearance.mode", SettingsVM.appearance-mode == "dark" ? "light" : "dark"); }
+                            }
+                            TileButton {
+                                glyph: Icons.clock;
+                                label: @tr("Night dim");
+                                highlighted: SettingsVM.system-night-dim;
+                                clicked => { SettingsVM.set-bool("system.nightDim", !SettingsVM.system-night-dim); }
+                            }
+                        }
+                        Row {
+                            TileButton {
+                                glyph: Icons.power;
+                                label: @tr("PC power");
+                                clicked => { Nav.quick-open = false; Nav.power-menu-open = true; }
+                            }
+                            TileButton {
+                                glyph: Icons.home;
+                                label: @tr("Home");
+                                clicked => { Nav.quick-open = false; Nav.screen = Screen.home; Nav.page = 0; }
+                            }
+                            TileButton {
+                                enabled: PcVM.online;
+                                glyph: PcVM.muted ? Icons.mute : Icons.volume;
+                                label: @tr("Mute");
+                                highlighted: PcVM.online && PcVM.muted;
+                                clicked => { PcVM.run-macro("mute"); }
+                            }
+                        }
+                    }
+                }
+                Rectangle {
+                    horizontal-stretch: 1;
+                    border-radius: 16px;
+                    background: Theme.surface;
+                    VerticalLayout {
+                        padding: 12px;
+                        spacing: 12px;
+                        PillSlider {
+                            vertical-stretch: 1;
+                            icon: PcVM.muted ? Icons.mute : Icons.volume;
+                            enabled: PcVM.online;
+                            level: PcVM.volume;
+                            committed(v) => { PcVM.set-volume(v); }
+                        }
+                        PillSlider {
+                            vertical-stretch: 1;
+                            icon: PcVM.mic-muted ? Icons.mic-off : Icons.mic;
+                            icon-clickable: true;
+                            enabled: PcVM.online;
+                            level: PcVM.mic;
+                            committed(v) => { PcVM.set-mic(v); }
+                            icon-clicked => { PcVM.toggle-mic-mute(); }
+                        }
+                        PillSlider {
+                            vertical-stretch: 1;
+                            icon: Icons.sun;
+                            enabled: PcVM.online;
+                            level: PcVM.brightness;
+                            committed(v) => { PcVM.set-brightness(v); }
+                        }
+                    }
+                }
+            }
+
+            // grip: shows the panel can be pulled back up
+            Rectangle {
+                height: 16px;
+                Rectangle { width: 32px; height: 4px; border-radius: 2px; background: Theme.outline; y: 4px; }
+            }
+        }
+    }
+}

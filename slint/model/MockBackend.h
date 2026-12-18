@@ -3,6 +3,8 @@
 //   Pomodoro: start -> Focus --tick x total--> ShortBreak (LongBreak every 4th) --tick--> Idle, round++
 //             pause/resume toggle Focus <-> Paused; stop returns to Idle from anywhere
 //   Weather, calendar, launcher apps, PC status: fixed demo data, published when a listener is set
+//   Network: a scan takes 2 ticks; connect works with any password except "wrongpass"; saved networks reconnect
+//   Modules: one demo module; module.update runs 5 ticks. PC power commands switch the PC off for 6 ticks
 //
 // No Slint, no Qt: the owner calls tick() once a second.
 #pragma once
@@ -23,6 +25,10 @@ public:
     void setLauncherListener(std::function<void(const std::vector<LauncherApp> &)> fn) override;
     void setPcListener(std::function<void(const PcSnapshot &)> fn) override;
     void addSettingsListener(std::function<void(const SettingsMap &)> fn) override;
+    void setNetworkListener(std::function<void(const NetworkStatus &)> fn) override;
+    void setNetworkResultListener(std::function<void(const NetworkResult &)> fn) override;
+    void setModuleListener(std::function<void(const std::vector<ModuleInfo> &)> fn) override;
+    void setLinkListener(std::function<void(LinkState)> fn) override;
     void tick();   // one second passed
 
 private:
@@ -30,6 +36,10 @@ private:
     void publishPc();
     void walkPc();
     void pcCommand(const std::string &type, const Args &args);
+    void networkCommand(const std::string &type, const Args &args);
+    void moduleCommand(const std::string &type, const Args &args);
+    void publishNetwork();
+    void publishModules();
     void enter(PomodoroSnapshot::Phase p, int seconds);
 
     void applySettings();
@@ -45,5 +55,12 @@ private:
     std::function<void(const PomodoroSnapshot &)> m_listener;
     PcSnapshot m_pc;
     std::function<void(const PcSnapshot &)> m_pcListener;
+    NetworkStatus m_net;
+    std::function<void(const NetworkStatus &)> m_netListener;
+    std::function<void(const NetworkResult &)> m_netResultListener;
+    int m_scanTicks = 0;
+    std::vector<ModuleInfo> m_modules;
+    std::function<void(const std::vector<ModuleInfo> &)> m_moduleListener;
+    int m_bootTicks = 0;   // PC comes back this many ticks after a power command
     unsigned m_seed = 12345;
 };

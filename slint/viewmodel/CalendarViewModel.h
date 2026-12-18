@@ -16,8 +16,10 @@ public:
 
 private:
     void refresh();
+    void updateReminder(std::int64_t now);
 
     MainWindow &m_ui;
     std::vector<CalendarEvent> m_events;
+    int m_remindMin = 0;   // calendar.remind; 0 = off
     slint::Timer m_timer;
 };

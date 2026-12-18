@@ -1,4 +1,6 @@
 import { Theme } from "../theme.slint";
+import { Nav } from "../nav.slint";
+import { Icons } from "../generated/icons.slint";
 import { LauncherVM, PcVM } from "../../viewmodel/viewmodels.slint";
 import { Card } from "../components/card.slint";
 import { TileButton } from "../components/tile-button.slint";
@@ -23,6 +25,15 @@ export component AppsPage inherits Rectangle {
                 glyph: app.glyph;
                 label: app.name;
                 clicked => { LauncherVM.launch(app.id); }
+            }
+            TileButton {
+                x: mod(LauncherVM.apps.length, 5) * (parent.width / 5);
+                y: floor(LauncherVM.apps.length / 5) * 104px;
+                width: parent.width / 5;
+                height: 104px;
+                glyph: Icons.power;
+                label: @tr("Power");
+                clicked => { Nav.power-menu-open = true; }
             }
         }
         if LauncherVM.apps.length == 0: Text { text: @tr("No shortcuts yet"); color: Theme.ink-surface; horizontal-alignment: center; }

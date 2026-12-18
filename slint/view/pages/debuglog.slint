@@ -1,0 +1,45 @@
+import { Theme } from "../theme.slint";
+import { DebugLogVM } from "../../viewmodel/viewmodels.slint";
+import { Card } from "../components/card.slint";
+import { RbButton } from "../components/rb-button.slint";
+
+// Debug log: every log line of this run and every JSON line exchanged with riserbotd (-> sent, <- received),
+// newest at the bottom (the view follows it). The buttons filter (All / IPC / Other) and clear.
+export component DebugLogPage inherits Rectangle {
+    property <length> line-h: 18px;
+
+    VerticalLayout {
+        padding: Theme.gap;
+        padding-top: 0;
+        spacing: 6px;
+        HorizontalLayout {
+            height: 36px;
+            spacing: 4px;
+            Text { text: @tr("{} lines", DebugLogVM.lines.length); color: Theme.ink-surface-variant; font-size: 14px; vertical-alignment: center; horizontal-stretch: 1; }
+            RbButton { height: 32px; min-width: 64px; text: @tr("All"); primary: DebugLogVM.filter == "all"; flat: DebugLogVM.filter != "all"; clicked => { DebugLogVM.set-filter("all"); } }
+            RbButton { height: 32px; min-width: 64px; text: "IPC"; primary: DebugLogVM.filter == "ipc"; flat: DebugLogVM.filter != "ipc"; clicked => { DebugLogVM.set-filter("ipc"); } }
+            RbButton { height: 32px; min-width: 64px; text: @tr("Other"); primary: DebugLogVM.filter == "other"; flat: DebugLogVM.filter != "other"; clicked => { DebugLogVM.set-filter("other"); } }
+            RbButton { height: 32px; min-width: 64px; text: @tr("Clear"); flat: true; clicked => { DebugLogVM.clear(); } }
+        }
+        Card {
+            vertical-stretch: 1;
+            flick := Flickable {
+                content-height: max(self.height, DebugLogVM.lines.length * root.line-h);
+                // follow the newest line
+                property <int> count: DebugLogVM.lines.length;
+                changed count => { self.content-y = min(0px, self.height - self.content-height); }
+                for l[i] in DebugLogVM.lines: Text {
+                    x: 0;
+                    y: i * root.line-h;
+                    width: parent.width;
+                    height: root.line-h;
+                    text: l.text;
+                    overflow: elide;
+                    font-size: 11px;
+                    font-family: "Consolas";
+                    color: l.level == 3 ? Theme.error : l.level == 2 ? Theme.orange : l.level == 1 ? Theme.primary : Theme.ink-surface-variant;
+                }
+            }
+        }
+    }
+}

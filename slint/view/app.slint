@@ -2,20 +2,28 @@ import { Theme } from "theme.slint";
 import { Nav, Screen } from "nav.slint";
 import { HomePage } from "pages/home.slint";
 import { PcPage } from "pages/pc.slint";
+import { AppsPage } from "pages/apps.slint";
+import { ModulesPage } from "pages/modules.slint";
+import { OthersPage } from "pages/others.slint";
 import { WeatherPage } from "pages/weather.slint";
 import { CalendarPage } from "pages/calendar.slint";
-import { AppsPage } from "pages/apps.slint";
+import { DebugLogPage } from "pages/debuglog.slint";
 import { AppScreen } from "components/app-screen.slint";
 import { PageDots } from "components/page-dots.slint";
 import { SettingsPage, PomodoroSettingsPage } from "pages/settings.slint";
 import { Picker, PickerDialog } from "picker.slint";
+import { Confirm, ConfirmDialog, PowerMenu, ReminderPopup, TextEntry, TextEntryDialog } from "dialogs.slint";
+import { QuickPanel } from "quick-panel.slint";
+import { LinkVM } from "../viewmodel/viewmodels.slint";
 import { Icons } from "generated/icons.slint";
 import { Icon } from "components/icon.slint";
 
 // C++ needs the globals and enums re-exported from the window file to see them.
-export { ClockVM, PomodoroVM, PomodoroPhase, WeatherVM, CalendarVM, LauncherVM, PcVM, SettingsVM } from "../viewmodel/viewmodels.slint";
+export { ClockVM, PomodoroVM, PomodoroPhase, WeatherVM, CalendarVM, LauncherVM, PcVM, SettingsVM,
+         LinkVM, NetworkVM, ModulesVM, ReminderVM, DebugLogVM, TextEntryVM } from "../viewmodel/viewmodels.slint";
 export { Nav, Screen } from "nav.slint";
 export { Palette } from "generated/palette.slint";
+export { Confirm, TextEntry } from "dialogs.slint";
 
 export component MainWindow inherits Window {
     title: "RiserBot";
@@ -24,57 +32,86 @@ export component MainWindow inherits Window {
     background: Theme.surface;
     default-font-family: "Google Sans Flex";
 
-    property <int> page-count: 2;
+    property <int> page-count: 5;   // Home, PC, Apps, Modules, Others
     property <length> dots-h: 28px;
+    property <bool> dialog-open: Picker.open || Confirm.open || TextEntry.open || Nav.power-menu-open;
 
-    // swipe pages (a swipe left shows the next one, wrapping around)
-    Rectangle {
-        height: parent.height - dots-h;
-        clip: true;
-        SwipeGestureHandler {
-            enabled: !Nav.locked && Nav.screen == Screen.home;
-            handle-swipe-left: true;
-            handle-swipe-right: true;
-            swiped => {
-                if (self.current-position.x < self.pressed-position.x) {
-                    Nav.page = mod(Nav.page + 1, page-count);
-                } else {
-                    Nav.page = mod(Nav.page + page-count - 1, page-count);
+    // A swipe down that starts in the top strip pulls the quick panel. It wraps the content (never overlays it),
+    // so taps still reach the buttons below.
+    SwipeGestureHandler {
+        width: parent.width;
+        height: parent.height;
+        enabled: !Nav.quick-open && !root.dialog-open && !Nav.locked;
+        handle-swipe-down: true;
+        swiped => {
+            if (self.pressed-position.y < 48px) { Nav.quick-open = true; }
+        }
+
+        Rectangle {
+            // swipe pages (a swipe left shows the next one, wrapping around)
+            Rectangle {
+                height: parent.height - dots-h;
+                clip: true;
+                SwipeGestureHandler {
+                    enabled: !Nav.locked && Nav.screen == Screen.home && !Nav.quick-open && !root.dialog-open;
+                    handle-swipe-left: true;
+                    handle-swipe-right: true;
+                    swiped => {
+                        if (self.current-position.x < self.pressed-position.x) {
+                            Nav.page = mod(Nav.page + 1, page-count);
+                        } else {
+                            Nav.page = mod(Nav.page + page-count - 1, page-count);
+                        }
+                    }
+                    HomePage { x: (0 - Nav.page) * parent.width; width: parent.width; animate x { duration: 250ms; easing: ease-out; } }
+                    PcPage { x: (1 - Nav.page) * parent.width; width: parent.width; animate x { duration: 250ms; easing: ease-out; } }
+                    AppsPage { x: (2 - Nav.page) * parent.width; width: parent.width; animate x { duration: 250ms; easing: ease-out; } }
+                    ModulesPage { x: (3 - Nav.page) * parent.width; width: parent.width; animate x { duration: 250ms; easing: ease-out; } }
+                    OthersPage { x: (4 - Nav.page) * parent.width; width: parent.width; animate x { duration: 250ms; easing: ease-out; } }
                 }
             }
-            HomePage { x: (0 - Nav.page) * parent.width; width: parent.width; animate x { duration: 250ms; easing: ease-out; } }
-            PcPage { x: (1 - Nav.page) * parent.width; width: parent.width; animate x { duration: 250ms; easing: ease-out; } }
+            PageDots {
+                y: parent.height - dots-h;
+                height: dots-h;
+                count: page-count;
+                current: Nav.page;
+            }
+
+            if Nav.screen != Screen.home: AppScreen {
+                title: Nav.screen == Screen.weather ? @tr("Weather")
+                     : Nav.screen == Screen.calendar ? @tr("Calendar")
+                     : Nav.screen == Screen.settings ? @tr("Settings")
+                     : Nav.screen == Screen.pomodoro ? @tr("Pomodoro")
+                     : @tr("Debug log");
+                back => { Nav.screen = Screen.home; }
+
+                if Nav.screen == Screen.weather: WeatherPage {}
+                if Nav.screen == Screen.calendar: CalendarPage {}
+                if Nav.screen == Screen.settings: SettingsPage {}
+                if Nav.screen == Screen.pomodoro: PomodoroSettingsPage {}
+                if Nav.screen == Screen.debuglog: DebugLogPage {}
+            }
         }
     }
-    PageDots {
-        y: parent.height - dots-h;
-        height: dots-h;
-        count: page-count;
-        current: Nav.page;
-    }
-    Rectangle {   // settings button until the quick panel is ported
-        x: parent.width - 48px;
-        y: parent.height - dots-h;
-        width: 40px;
-        height: dots-h;
-        Icon { text: Icons.gear; size: 20px; color: Theme.ink-surface-variant; }
-        TouchArea { clicked => { Nav.screen = Screen.settings; } }
-    }
 
-    if Nav.screen != Screen.home: AppScreen {
-        title: Nav.screen == Screen.weather ? @tr("Weather")
-             : Nav.screen == Screen.calendar ? @tr("Calendar")
-             : Nav.screen == Screen.settings ? @tr("Settings")
-             : Nav.screen == Screen.pomodoro ? @tr("Pomodoro")
-             : @tr("Quick launch");
-        back => { Nav.screen = Screen.home; }
-
-        if Nav.screen == Screen.weather: WeatherPage {}
-        if Nav.screen == Screen.calendar: CalendarPage {}
-        if Nav.screen == Screen.apps: AppsPage {}
-        if Nav.screen == Screen.settings: SettingsPage {}
-        if Nav.screen == Screen.pomodoro: PomodoroSettingsPage {}
+    // backend offline banner (bottom, red); only the socket backend ever reports "offline"
+    Rectangle {
+        y: LinkVM.state == "offline" ? parent.height - self.height : parent.height;
+        height: 32px;
+        background: #B3261E;
+        animate y { duration: 200ms; easing: ease-out; }
+        HorizontalLayout {
+            alignment: center;
+            spacing: 8px;
+            Icon { text: Icons.wifi-0; size: 16px; color: white; }
+            Text { text: @tr("Backend offline \u{2013} cannot connect"); color: white; font-size: 14px; vertical-alignment: center; }
+        }
     }
 
+    ReminderPopup {}
+    QuickPanel {}
+    if Nav.power-menu-open: PowerMenu {}
     if Picker.open: PickerDialog {}
+    if TextEntry.open: TextEntryDialog {}
+    if Confirm.open: ConfirmDialog {}
 }

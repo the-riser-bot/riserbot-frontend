@@ -46,6 +46,15 @@ SettingsViewModel::SettingsViewModel(MainWindow &ui, IBackend &backend) : m_ui(u
         m_backend.command("settings.set", {{"key", std::string(key)}, {"value", std::string(value)}});
     });
 
+    g.on_set_int([this](slint::SharedString key, int v) {
+        auto it = m_s.find(std::string(key));
+        if (it == m_s.end()) return;
+        it->second.i = v;
+        apply();
+        m_backend.command("settings.set", {{"key", std::string(key)}, {"value", std::to_string(v)}});
+    });
+    g.on_reset_defaults([this] { m_backend.command("config.reset"); });
+
     g.set_about_version("0.1.0-slint");
     g.set_about_build(__DATE__);
     g.set_about_toolkit("Slint");
@@ -83,6 +92,12 @@ void SettingsViewModel::apply()
     g.set_pc_confirm_power(get(m_s, "pc.confirmPower").b);
     g.set_appearance_mode(str(m_s, "appearance.mode"));
     g.set_appearance_accent(str(m_s, "appearance.accent"));
+    g.set_locale(str(m_s, "locale"));
+    g.set_system_brightness(get(m_s, "system.brightness").i);
+    g.set_system_night_dim(get(m_s, "system.nightDim").b);
+    g.set_system_night_from(get(m_s, "system.nightFrom").i);
+    g.set_system_night_to(get(m_s, "system.nightTo").i);
+    g.set_system_backend(str(m_s, "system.backend"));
     applyTheme();
 }
 

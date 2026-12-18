@@ -1,11 +1,21 @@
 // Navigation state. Pure View state: no C++ involved.
-//   page   : which swipe page is shown (0 Home, 1 PC)
-//   screen : a full screen opened over the pages (weather, calendar, apps)
-//   locked : a slider is being dragged; swiping between pages is off until it is released
-export enum Screen { home, apps, weather, calendar, settings, pomodoro }
+//   page     : which swipe page is shown (0 Home, 1 PC, 2 Apps, 3 Modules, 4 Others)
+//   screen   : a full screen opened over the pages
+//   locked   : a slider is being dragged; swiping between pages is off until it is released
+//   quick-open / power-menu-open : the quick panel (pulled down from the top edge) and the PC power menu
+//   settings-section : category shown in Settings (0 network, 1 weather, 2 calendar, 3 PC, 4 appearance, 5 system, 6 about, 7 licences)
+export enum Screen { home, weather, calendar, settings, pomodoro, debuglog }
 
 export global Nav {
     in-out property <int> page: 0;
     in-out property <Screen> screen: Screen.home;
     in-out property <bool> locked: false;
+    in-out property <bool> quick-open: false;
+    in-out property <bool> power-menu-open: false;
+    in-out property <int> settings-section: 0;
+
+    public function open-settings(section: int) {
+        self.settings-section = section;
+        self.screen = Screen.settings;
+    }
 }

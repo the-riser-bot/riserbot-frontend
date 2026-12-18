@@ -102,6 +102,7 @@ export global PcVM {
     callback toggle-mic-mute();
     callback set-brightness(int);
     callback run-macro(string);
+    callback power(string);   // shutdown | reboot | sleep | logout | lock
 }
 
 // ---- settings ----
@@ -124,6 +125,12 @@ export global SettingsVM {
     in property <bool> pc-confirm-power;
     in property <string> appearance-mode;     // dark | light | auto
     in property <string> appearance-accent;
+    in property <string> locale;               // stored only: translations are not ported yet
+    in property <int> system-brightness;       // Pi backlight, percent
+    in property <bool> system-night-dim;
+    in property <int> system-night-from;       // hour 0-23
+    in property <int> system-night-to;
+    in property <string> system-backend;       // socket path or "mock"
 
     // About (read-only)
     in property <string> about-version;
@@ -135,4 +142,87 @@ export global SettingsVM {
 
     callback set-bool(string, bool);          // key, value
     callback set-choice(string, string);      // key, value as text; the ViewModel converts to the key's type
+    callback set-int(string, int);
+    callback reset-defaults();
+}
+
+// ---- link to riserbotd ----
+// state: "mock" (in-process demo backend) | "online" | "offline"
+export global LinkVM {
+    in property <string> state: "mock";
+}
+
+// ---- Pi network (Settings > Network, quick panel) ----
+export struct WifiItem {
+    ssid: string,
+    glyph: string,       // wifi-1..3
+    summary: string,     // "Connected" / "Saved" / "Connecting..." / error text
+    locked: bool,        // secured and not saved: needs a password
+    saved: bool,
+    active: bool,
+    usable: bool,        // can be tapped to connect
+    error: bool,         // summary is an error
+}
+
+export global NetworkVM {
+    in property <bool> connected;
+    in property <bool> wired;
+    in property <string> ssid;
+    in property <string> glyph;         // current link: lan or wifi-0..3
+    in property <string> link-text;     // "Home-5G - 72%" / "Ethernet (LAN)" / "Not connected"
+    in property <string> ip;
+    in property <bool> scanning;
+    in property <bool> busy;            // a connect or forget is running
+    in property <string> scan-error;    // "" = none
+    in property <string> auth-failed-ssid;   // set when a connect answered auth_failed (asks for the password again)
+    in property <[WifiItem]> networks;
+
+    callback scan();
+    callback connect(string, string);   // ssid, password ("" = open or saved)
+    callback forget(string);
+    pure callback valid-password(string) -> bool;
+}
+
+// ---- expansion modules ----
+export struct ModuleItem {
+    id: string,
+    type: string,
+    fw-text: string,     // "Firmware v1.2.0"
+    updating: bool,
+    progress: float,     // 0..1
+}
+
+export global ModulesVM {
+    in property <[ModuleItem]> items;
+    callback update-firmware(string);   // module id
+}
+
+// ---- calendar reminder ----
+// key is "" when nothing is due; otherwise it identifies the event, so the View can remember a dismissal
+export global ReminderVM {
+    in property <string> key;
+    in property <string> title;
+    in property <string> time-text;
+    in property <string> countdown-text;
+}
+
+// ---- debug log ----
+export struct LogItem { text: string, level: int }   // level 0 debug, 1 info, 2 warning, 3 error
+
+export global DebugLogVM {
+    in property <[LogItem]> lines;
+    in property <string> filter: "all";   // all | ipc | other
+    callback set-filter(string);
+    callback clear();
+}
+
+// ---- text entry (Wi-Fi password) ----
+// The ViewModel owns the typed text, so the View never edits strings.
+export global TextEntryVM {
+    in property <string> text;
+    in property <string> masked;   // one bullet per character
+    in property <bool> valid;      // can be submitted (a Wi-Fi password: 8-63 printable ASCII or 64 hex)
+    callback type(string);         // append (a key press, or a physical key)
+    callback backspace();
+    callback clear();
 }

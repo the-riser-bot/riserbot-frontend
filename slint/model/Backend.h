@@ -79,6 +79,39 @@ struct PcSnapshot {
     std::vector<PcMacro> macros;
 };
 
+struct WifiNetwork {
+    std::string ssid;
+    int signal = 0;                // 0-100
+    std::string security;          // open | psk | unsupported
+    bool saved = false, active = false;
+};
+
+// The Pi's own network link (not the PC's)
+struct NetworkStatus {
+    bool connected = false, wired = false;
+    std::string ssid;
+    int signal = 0;
+    std::string ip;                // "" = none
+    bool scanning = false;
+    std::vector<WifiNetwork> networks;
+};
+
+// Answer to network.scan / connect / forget; code: ok, auth_failed, not_found, dhcp_failed, timeout, busy, unavailable
+struct NetworkResult {
+    std::string op, ssid;          // op: scan | connect | forget
+    bool ok = false;
+    std::string code;
+};
+
+struct ModuleInfo {
+    std::string id, type, fwVer;
+    bool updating = false;
+    int progress = 0;              // 0-100 while updating
+};
+
+// Link to riserbotd. Mock = in-process demo backend, no daemon.
+enum class LinkState { Mock, Online, Offline };
+
 class IBackend {
 public:
     using Args = std::map<std::string, std::string>;
@@ -96,4 +129,8 @@ public:
     // Several ViewModels depend on settings (units, theme, durations), so this one adds a listener.
     // Change a setting with command("settings.set", {{"key", ...}, {"value", ...}}).
     virtual void addSettingsListener(std::function<void(const SettingsMap &)> fn) = 0;
+    virtual void setNetworkListener(std::function<void(const NetworkStatus &)> fn) = 0;
+    virtual void setNetworkResultListener(std::function<void(const NetworkResult &)> fn) = 0;
+    virtual void setModuleListener(std::function<void(const std::vector<ModuleInfo> &)> fn) = 0;
+    virtual void setLinkListener(std::function<void(LinkState)> fn) = 0;
 };

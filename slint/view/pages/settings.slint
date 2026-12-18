@@ -1,6 +1,10 @@
 import { Theme } from "../theme.slint";
 import { Icons } from "../generated/icons.slint";
-import { SettingsVM, WeatherVM } from "../../viewmodel/viewmodels.slint";
+import { SettingsVM, WeatherVM, NetworkVM, WifiItem, LinkVM } from "../../viewmodel/viewmodels.slint";
+import { Nav } from "../nav.slint";
+import { Confirm, TextEntry } from "../dialogs.slint";
+import { PillSlider } from "../components/pill-slider.slint";
+import { RbButton } from "../components/rb-button.slint";
 import { Picker, PickOption } from "../picker.slint";
 import { Card } from "../components/card.slint";
 import { Icon } from "../components/icon.slint";
@@ -148,11 +152,177 @@ component AboutSettings inherits VerticalLayout {
     SettingItem { glyph: Icons.gear; title: @tr("Operating system"); value-text: SettingsVM.about-os; info: true; }
 }
 
-// Master-detail: a narrow icon rail on the left, the selected category on the right.
-// Implemented so far: weather, calendar, PC, appearance, about. (Network, system and licences are still on the Qt side.)
-export component SettingsPage inherits Rectangle {
-    property <int> current: 0;
 
+// ---- network: current link, scan list, connect and forget ----
+component NetworkRow inherits Rectangle {
+    in property <WifiItem> net;
+    in property <bool> locked-out;   // offline, scanning or busy
+    height: net.summary != "" ? 72px : 56px;
+    opacity: locked-out ? 0.38 : 1.0;
+
+    Rectangle { background: Theme.ink-surface; opacity: t.pressed && !root.locked-out && root.net.usable ? 0.12 : 0; }
+    t := TouchArea {
+        enabled: !root.locked-out && root.net.usable;
+        clicked => {
+            if (root.net.saved || !root.net.locked) { NetworkVM.connect(root.net.ssid, ""); }
+            else { TextEntry.ask-password(root.net.ssid); }
+        }
+    }
+    HorizontalLayout {
+        padding-left: 16px;
+        padding-right: 8px;
+        spacing: 16px;
+        Icon { text: root.net.glyph; size: 24px; width: 24px; color: Theme.ink-surface-variant; }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            spacing: 2px;
+            Text { text: root.net.ssid; color: Theme.ink-surface; font-size: 16px; overflow: elide; }
+            if root.net.summary != "": Text { text: root.net.summary; color: root.net.error ? Theme.error : Theme.ink-surface-variant; font-size: 14px; overflow: elide; }
+        }
+        if root.net.locked: Icon { text: Icons.lock; size: 20px; width: 24px; color: Theme.ink-surface-variant; }
+        if root.net.saved: VerticalLayout {
+            alignment: center;
+            RbButton {
+                text: @tr("Forget");
+                flat: true;
+                min-width: 72px;
+                height: 40px;
+                enabled: !root.locked-out;
+                clicked => {
+                    Confirm.ask(@tr("Forget {}?", root.net.ssid),
+                        root.net.active ? @tr("RiserBot disconnects from this network immediately.") : @tr("The saved password is removed."),
+                        @tr("Forget"), "forget", root.net.ssid);
+                }
+            }
+        }
+    }
+}
+
+component NetworkSettings inherits VerticalLayout {
+    alignment: start;
+    property <bool> locked-out: LinkVM.state == "offline" || NetworkVM.scanning || NetworkVM.busy;
+    // a wrong password asks again
+    property <string> auth-failed: NetworkVM.auth-failed-ssid;
+    changed auth-failed => { if (self.auth-failed != "") { TextEntry.ask-password(self.auth-failed); } }
+    init => { if (LinkVM.state != "offline") { NetworkVM.scan(); } }
+
+    SettingItem { glyph: NetworkVM.glyph; title: @tr("Current connection"); value-text: NetworkVM.link-text; info: true; }
+    SettingItem { glyph: Icons.globe; title: @tr("IP address"); value-text: NetworkVM.ip != "" ? NetworkVM.ip : "\u{2014}"; info: true; }
+    HorizontalLayout {
+        height: 44px;
+        SettingHeader { text: @tr("Available networks"); height: 44px; horizontal-stretch: 1; vertical-alignment: center; }
+        Text {
+            text: NetworkVM.scanning ? @tr("Scanning\u{2026}") : NetworkVM.scan-error;
+            color: NetworkVM.scanning ? Theme.ink-surface-variant : Theme.error;
+            font-size: 14px;
+            vertical-alignment: center;
+        }
+        Rectangle {
+            width: 48px;
+            opacity: root.locked-out ? 0.38 : 1.0;
+            Icon { text: Icons.restart; size: 24px; }
+            TouchArea { enabled: !root.locked-out; clicked => { NetworkVM.scan(); } }
+        }
+    }
+    for n in NetworkVM.networks: NetworkRow { net: n; locked-out: root.locked-out; }
+}
+
+// ---- system ----
+component SystemSettings inherits VerticalLayout {
+    alignment: start;
+    SettingHeader { text: @tr("Language"); }
+    SettingItem {
+        glyph: Icons.globe;
+        title: @tr("Language");
+        summary: @tr("Stored only: translations are not ported yet");
+        value-text: SettingsVM.locale == "zh_TW" ? "\u{7e41}\u{9ad4}\u{4e2d}\u{6587}" : "English";
+        clicked => {
+            Picker.ask(@tr("Language"), "locale", SettingsVM.locale,
+                [{ label: "\u{7e41}\u{9ad4}\u{4e2d}\u{6587}", value: "zh_TW" }, { label: "English", value: "en" }]);
+        }
+    }
+    SettingHeader { text: @tr("Display"); }
+    Rectangle {
+        height: 72px;
+        HorizontalLayout {
+            padding-left: 16px;
+            padding-right: 16px;
+            spacing: 16px;
+            Icon { text: Icons.sun; size: 24px; width: 24px; color: Theme.ink-surface-variant; }
+            Text { text: @tr("Backlight"); color: Theme.ink-surface; font-size: 16px; vertical-alignment: center; }
+            VerticalLayout {
+                horizontal-stretch: 1;
+                alignment: center;
+                PillSlider {
+                    icon: Icons.sun;
+                    level: SettingsVM.system-brightness;
+                    committed(v) => { SettingsVM.set-int("system.brightness", max(v, 5)); }
+                }
+            }
+        }
+    }
+    SettingItem {
+        glyph: Icons.moon;
+        title: @tr("Dim at night");
+        summary: @tr("Lower the backlight during the hours below");
+        is-switch: true;
+        checked: SettingsVM.system-night-dim;
+        toggled(on) => { SettingsVM.set-bool("system.nightDim", on); }
+    }
+    SettingItem {
+        glyph: Icons.clock;
+        title: @tr("From");
+        value-text: SettingsVM.system-night-from < 10 ? "0\{SettingsVM.system-night-from}:00" : "\{SettingsVM.system-night-from}:00";
+        enabled: SettingsVM.system-night-dim;
+        clicked => { Picker.ask(@tr("From"), "system.nightFrom", SettingsVM.system-night-from, [{ label: "00:00", value: "0" }, { label: "01:00", value: "1" }, { label: "02:00", value: "2" }, { label: "03:00", value: "3" }, { label: "04:00", value: "4" }, { label: "05:00", value: "5" }, { label: "06:00", value: "6" }, { label: "07:00", value: "7" }, { label: "08:00", value: "8" }, { label: "09:00", value: "9" }, { label: "10:00", value: "10" }, { label: "11:00", value: "11" }, { label: "12:00", value: "12" }, { label: "13:00", value: "13" }, { label: "14:00", value: "14" }, { label: "15:00", value: "15" }, { label: "16:00", value: "16" }, { label: "17:00", value: "17" }, { label: "18:00", value: "18" }, { label: "19:00", value: "19" }, { label: "20:00", value: "20" }, { label: "21:00", value: "21" }, { label: "22:00", value: "22" }, { label: "23:00", value: "23" }]); }
+    }
+    SettingItem {
+        glyph: Icons.clock;
+        title: @tr("Until");
+        value-text: SettingsVM.system-night-to < 10 ? "0\{SettingsVM.system-night-to}:00" : "\{SettingsVM.system-night-to}:00";
+        enabled: SettingsVM.system-night-dim;
+        clicked => { Picker.ask(@tr("Until"), "system.nightTo", SettingsVM.system-night-to, [{ label: "00:00", value: "0" }, { label: "01:00", value: "1" }, { label: "02:00", value: "2" }, { label: "03:00", value: "3" }, { label: "04:00", value: "4" }, { label: "05:00", value: "5" }, { label: "06:00", value: "6" }, { label: "07:00", value: "7" }, { label: "08:00", value: "8" }, { label: "09:00", value: "9" }, { label: "10:00", value: "10" }, { label: "11:00", value: "11" }, { label: "12:00", value: "12" }, { label: "13:00", value: "13" }, { label: "14:00", value: "14" }, { label: "15:00", value: "15" }, { label: "16:00", value: "16" }, { label: "17:00", value: "17" }, { label: "18:00", value: "18" }, { label: "19:00", value: "19" }, { label: "20:00", value: "20" }, { label: "21:00", value: "21" }, { label: "22:00", value: "22" }, { label: "23:00", value: "23" }]); }
+    }
+    SettingHeader { text: @tr("Connection"); }
+    SettingItem {
+        glyph: Icons.server;
+        title: @tr("Backend");
+        summary: SettingsVM.system-backend;
+        value-text: LinkVM.state == "online" ? @tr("Connected") : LinkVM.state == "offline" ? @tr("Offline") : @tr("Mock");
+        info: true;
+    }
+    SettingHeader { text: @tr("Reset"); }
+    SettingItem {
+        glyph: Icons.restart;
+        title: @tr("Reset all settings");
+        summary: @tr("Restore defaults. Accounts and device info stay.");
+        chevron: true;
+        clicked => { Confirm.ask(@tr("Reset all settings?"), @tr("Every setting returns to its default value."), @tr("Reset"), "reset", ""); }
+    }
+}
+
+// ---- licences: third-party software, fonts and icons (full texts: licenses/ in the repo) ----
+component LicenseSettings inherits VerticalLayout {
+    alignment: start;
+    property <[{ name: string, license: string, holder: string, note: string }]> software: [
+        { name: "Slint 1.18", license: "GPL-3.0-only", holder: "SixtyFPS GmbH", note: "UI toolkit, statically linked" },
+        { name: "Mongoose 7.24", license: "GPL-2.0-only", holder: "Cesanta Software Limited", note: "riserbotd (Pi backend)" },
+    ];
+    property <[{ name: string, license: string, holder: string, note: string }]> fonts: [
+        { name: "Google Sans Flex", license: "OFL-1.1", holder: "The Google Sans Flex Authors", note: "" },
+        { name: "Noto Sans CJK TC", license: "OFL-1.1", holder: "Adobe, Google", note: "Traditional Chinese text (system package)" },
+        { name: "Material Symbols Rounded", license: "Apache-2.0", holder: "Google LLC", note: "All UI and weather icons" },
+    ];
+    SettingHeader { text: @tr("Software"); }
+    for e in software: SettingItem { title: e.name; summary: e.note; value-text: e.license; info: true; }
+    SettingHeader { text: @tr("Fonts and icons"); }
+    for e in fonts: SettingItem { title: e.name; summary: e.note != "" ? e.note : e.holder; value-text: e.license; info: true; }
+}
+
+// Master-detail: a narrow icon rail on the left, the selected category on the right.
+// Categories: 0 network, 1 weather, 2 calendar, 3 PC, 4 appearance, 5 system, 6 about, 7 licences (Nav.settings-section).
+export component SettingsPage inherits Rectangle {
     HorizontalLayout {
         padding: Theme.gap;
         spacing: Theme.gap;
@@ -163,12 +333,14 @@ export component SettingsPage inherits Rectangle {
             border-radius: Theme.radius;
             VerticalLayout {
                 padding: 6px;
-                for g[i] in [Icons.cloud, Icons.bell, Icons.monitor, Icons.palette, Icons.info]: Rectangle {
+                alignment: start;
+                for g[i] in [Icons.wifi, Icons.cloud, Icons.calendar, Icons.monitor, Icons.palette, Icons.sliders, Icons.info, Icons.key]: Rectangle {
+                    height: 44px;
                     border-radius: 16px;
-                    background: i == root.current ? Theme.secondary-container : transparent;
+                    background: i == Nav.settings-section ? Theme.secondary-container : transparent;
                     Rectangle { border-radius: 16px; background: Theme.ink-surface; opacity: t.pressed ? 0.12 : 0; }
-                    Icon { text: g; size: 24px; color: i == root.current ? Theme.ink-secondary-container : Theme.ink-surface-variant; }
-                    t := TouchArea { clicked => { root.current = i; } }
+                    Icon { text: g; size: 24px; color: i == Nav.settings-section ? Theme.ink-secondary-container : Theme.ink-surface-variant; }
+                    t := TouchArea { clicked => { Nav.settings-section = i; } }
                 }
             }
         }
@@ -176,11 +348,14 @@ export component SettingsPage inherits Rectangle {
         Card {
             horizontal-stretch: 1;
             Flickable {
-                if root.current == 0: WeatherSettings {}
-                if root.current == 1: CalendarSettings {}
-                if root.current == 2: PcSettings {}
-                if root.current == 3: AppearanceSettings {}
-                if root.current == 4: AboutSettings {}
+                if Nav.settings-section == 0: NetworkSettings {}
+                if Nav.settings-section == 1: WeatherSettings {}
+                if Nav.settings-section == 2: CalendarSettings {}
+                if Nav.settings-section == 3: PcSettings {}
+                if Nav.settings-section == 4: AppearanceSettings {}
+                if Nav.settings-section == 5: SystemSettings {}
+                if Nav.settings-section == 6: AboutSettings {}
+                if Nav.settings-section == 7: LicenseSettings {}
             }
         }
     }

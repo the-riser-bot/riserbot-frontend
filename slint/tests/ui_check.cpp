@@ -12,6 +12,11 @@
 #include "PomodoroViewModel.h"
 #include "SettingsViewModel.h"
 #include "WeatherViewModel.h"
+#include "LinkViewModel.h"
+#include "NetworkViewModel.h"
+#include "ModulesViewModel.h"
+#include "DebugLogViewModel.h"
+#include "TextEntryViewModel.h"
 #include "app.h"
 
 // Testing helpers of the SDK. The stable slint::testing API needs a Slint build with the testing and
@@ -36,6 +41,11 @@ struct Fixture {
     std::unique_ptr<LauncherViewModel> launcher;
     std::unique_ptr<PcViewModel> pc;
     std::unique_ptr<SettingsViewModel> settings;
+    std::unique_ptr<LinkViewModel> link;
+    std::unique_ptr<NetworkViewModel> network;
+    std::unique_ptr<ModulesViewModel> modules;
+    std::unique_ptr<DebugLogViewModel> debugLog;
+    std::unique_ptr<TextEntryViewModel> textEntry;
     MainWindow &ui() { return **handle; }
 
     Fixture()
@@ -48,6 +58,11 @@ struct Fixture {
         launcher = std::make_unique<LauncherViewModel>(ui(), backend);
         pc = std::make_unique<PcViewModel>(ui(), backend);
         settings = std::make_unique<SettingsViewModel>(ui(), backend);
+        link = std::make_unique<LinkViewModel>(ui(), backend);
+        network = std::make_unique<NetworkViewModel>(ui(), backend);
+        modules = std::make_unique<ModulesViewModel>(ui(), backend);
+        debugLog = std::make_unique<DebugLogViewModel>(ui());
+        textEntry = std::make_unique<TextEntryViewModel>(ui());
         ui().window().set_size(slint::LogicalSize({800, 480}));
         ui().show();
     }
@@ -84,9 +99,16 @@ int main()
     f.click(540, 255);
     CHECK(pc.get_muted());
 
-    // settings: the gear opens the screen; choosing "light" switches the palette; durations reach the backend
+    // quick panel: opens from Nav, its backlight and tiles reach the settings
     f.ui().global<Nav>().set_page(0);
-    f.click(780, 466);
+    f.ui().global<Nav>().set_quick_open(true);
+    slint::private_api::testing::mock_elapsed_time(500);
+    CHECK(f.ui().global<SettingsVM>().get_system_brightness() == 80);
+    f.click(540, 150);   // backlight slider, about 60 %
+    CHECK(f.ui().global<SettingsVM>().get_system_brightness() >= 50);
+    f.ui().global<Nav>().set_quick_open(false);
+    slint::private_api::testing::mock_elapsed_time(500);
+    f.ui().global<Nav>().invoke_open_settings(0);
     CHECK(f.ui().global<Nav>().get_screen() == Screen::Settings);
     f.ui().global<Nav>().set_screen(Screen::Home);
     CHECK(f.ui().global<Palette>().get_dark());
@@ -94,6 +116,76 @@ int main()
     CHECK(!f.ui().global<Palette>().get_dark());
     f.ui().global<SettingsVM>().invoke_set_choice("pomodoro.focus", "50");
     CHECK(f.ui().global<SettingsVM>().get_pomodoro_focus() == 50);
+
+    // power: shutdown asks first (confirm on), the PC goes offline after "yes"
+    auto &confirm = f.ui().global<Confirm>();
+    CHECK(f.ui().global<PcVM>().get_online());
+    f.ui().global<Nav>().set_power_menu_open(true);
+    slint::private_api::testing::mock_elapsed_time(100);
+    f.click(400, 240 - 130 + 26);   // first row of the menu: Shut down
+    CHECK(confirm.get_open() && confirm.get_kind() == "power" && confirm.get_arg() == "shutdown");
+    CHECK(f.ui().global<PcVM>().get_online());
+    f.ui().global<PcVM>().invoke_power("shutdown");
+    for (int i = 0; i < 1; ++i) f.backend.tick();
+    CHECK(!f.ui().global<PcVM>().get_online());
+    for (int i = 0; i < 6; ++i) f.backend.tick();   // the mock PC boots again
+    CHECK(f.ui().global<PcVM>().get_online());
+
+    // network: scan, a wrong password asks again, the right one connects, forget removes it
+    auto &net = f.ui().global<NetworkVM>();
+    CHECK(net.get_connected() && net.get_networks()->row_count() == 5);
+    net.invoke_scan();
+    CHECK(net.get_scanning());
+    f.backend.tick(); f.backend.tick();
+    CHECK(!net.get_scanning());
+    net.invoke_connect("Neighbour-2.4", "wrongpass");
+    CHECK(net.get_auth_failed_ssid() == "Neighbour-2.4");
+    net.invoke_connect("Neighbour-2.4", "goodpassword");
+    CHECK(net.get_ssid() == "Neighbour-2.4" && net.get_auth_failed_ssid() == "");
+    net.invoke_forget("Neighbour-2.4");
+    CHECK(!net.get_connected());
+    CHECK(net.invoke_valid_password("12345678") && !net.invoke_valid_password("short"));
+
+    // password dialog text
+    auto &te = f.ui().global<TextEntryVM>();
+    te.invoke_type("abcd"); te.invoke_type("efgh");
+    CHECK(te.get_valid() && te.get_text() == "abcdefgh");
+    te.invoke_backspace();
+    CHECK(!te.get_valid());
+    te.invoke_clear();
+    CHECK(te.get_text() == "");
+
+    // modules: firmware update runs and ends with the new version
+    auto &mods = f.ui().global<ModulesVM>();
+    CHECK(mods.get_items()->row_count() == 1);
+    mods.invoke_update_firmware("slot-1");
+    CHECK(mods.get_items()->row_data(0)->updating);
+    for (int i = 0; i < 5; ++i) f.backend.tick();
+    CHECK(!mods.get_items()->row_data(0)->updating && mods.get_items()->row_data(0)->fw_text == "Firmware v1.3.0");
+
+    // reminder: the first demo event starts in 20 min; 30 min before shows it, off hides it
+    auto &rem = f.ui().global<ReminderVM>();
+    CHECK(rem.get_key() == "");
+    f.ui().global<SettingsVM>().invoke_set_choice("calendar.remind", "30");
+    CHECK(rem.get_key() != "" && rem.get_title() == "Sprint planning");
+    f.ui().global<SettingsVM>().invoke_set_choice("calendar.remind", "0");
+    CHECK(rem.get_key() == "");
+
+    // debug log: commands appear as IPC lines; the filter and clear work
+    auto &dl = f.ui().global<DebugLogVM>();
+    CHECK(dl.get_lines()->row_count() > 0);
+    dl.invoke_set_filter("other");
+    CHECK(dl.get_lines()->row_count() == 0);
+    dl.invoke_set_filter("ipc");
+    CHECK(dl.get_lines()->row_count() > 0);
+    dl.invoke_clear();
+    CHECK(dl.get_lines()->row_count() == 0);
+
+    // reset defaults
+    f.ui().global<SettingsVM>().invoke_set_int("system.brightness", 20);
+    CHECK(f.ui().global<SettingsVM>().get_system_brightness() == 20);
+    f.ui().global<SettingsVM>().invoke_reset_defaults();
+    CHECK(f.ui().global<SettingsVM>().get_system_brightness() == 80);
 
     std::printf("ok\n");
     return 0;

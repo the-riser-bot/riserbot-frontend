@@ -1,0 +1,65 @@
+import { Theme } from "../theme.slint";
+import { Icons } from "../generated/icons.slint";
+import { Key, KeyLayers } from "../generated/keyboard.slint";
+import { Icon } from "icon.slint";
+
+// ASCII on-screen keyboard. It only reports what was pressed (`typed` / `backspace`); the owner decides where the text goes.
+// Keys come from qml/KeyboardLayout.js (generated into generated/keyboard.slint).
+// layer 0 letters, 1 digits and symbols, 2 more symbols; shift applies to the next letter only.
+export component OnScreenKeyboard inherits Rectangle {
+    callback typed(string);
+    callback backspace();
+
+    property <int> layer: 0;
+    property <bool> shifted: false;
+    property <[[Key]]> rows: layer == 0 ? KeyLayers.l0 : layer == 1 ? KeyLayers.l1 : KeyLayers.l2;
+    property <length> key-h: 56px;
+    property <length> gap: 6px;
+    property <length> unit: (root.width - 16px - 9 * gap) / 10;
+
+    height: 4 * key-h + 3 * gap + 16px;
+
+    function press(k: Key) {
+        if (k.kind == "shift") {
+            shifted = !shifted;
+        } else if (k.kind == "layer") {
+            layer = k.target;
+            shifted = false;
+        } else if (k.kind == "backspace") {
+            backspace();
+        } else {
+            typed(shifted && layer == 0 ? k.text.to-uppercase() : k.text);
+            if (k.kind == "char") { shifted = false; }
+        }
+    }
+
+    VerticalLayout {
+        padding-top: 8px;
+        spacing: root.gap;
+        alignment: start;
+        for row in root.rows: HorizontalLayout {
+            height: root.key-h;
+            alignment: center;
+            spacing: root.gap;
+            for k in row: Rectangle {
+                width: k.kind == "space" ? 6 * root.unit + 5 * root.gap : k.kind == "char" ? root.unit : 1.5 * root.unit;
+                height: root.key-h;
+                border-radius: 8px;
+                property <bool> special: k.kind != "char" && k.kind != "space";
+                property <bool> latched: k.kind == "shift" && root.shifted;
+                background: latched ? Theme.primary : special ? Theme.secondary-container : Theme.surface-container-highest;
+                property <color> ink: latched ? Theme.ink-primary : special ? Theme.ink-secondary-container : Theme.ink-surface;
+                Rectangle { border-radius: 8px; background: parent.ink; opacity: t.pressed ? 0.12 : 0; }
+                if k.kind == "shift": Icon { text: Icons.arrow-up; size: 22px; color: parent.ink; }
+                if k.kind != "shift": Text {
+                    text: k.kind == "backspace" ? "Del" : root.shifted && root.layer == 0 && k.kind == "char" ? k.label.to-uppercase() : k.label;
+                    color: parent.ink;
+                    font-size: k.kind == "layer" ? 16px : 22px;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                t := TouchArea { clicked => { root.press(k); } }
+            }
+        }
+    }
+}
