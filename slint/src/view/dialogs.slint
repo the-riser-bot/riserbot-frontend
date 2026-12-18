@@ -60,7 +60,7 @@ component PowerRow inherits Rectangle {
     in property <bool> danger: false;
     callback clicked();
 
-    height: 52px;
+    height: 64px;
     opacity: PcVM.online ? 1.0 : 0.38;
     Rectangle { border-radius: 12px; background: Theme.ink-surface; opacity: t.pressed && PcVM.online ? 0.12 : 0; }
     HorizontalLayout {

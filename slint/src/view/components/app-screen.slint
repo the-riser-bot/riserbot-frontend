@@ -5,6 +5,7 @@ import { Icon } from "icon.slint";
 // Frame of one full screen: opaque surface, 52 px title bar with a back button, content below.
 export component AppScreen inherits Rectangle {
     in property <string> title;
+    in property <string> glyph;
     callback back();
 
     background: Theme.surface;
@@ -15,17 +16,21 @@ export component AppScreen inherits Rectangle {
             height: 52px;
             HorizontalLayout {
                 padding-left: 8px;
-                spacing: 8px;
+                spacing: 12px;
                 Rectangle {
-                    width: 52px;
-                    Icon { text: Icons.chevron-left; size: 32px; }
+                    width: 40px;
+                    Icon { text: Icons.chevron-left; size: 24px; }
                     TouchArea { clicked => { root.back(); } }
                 }
-                Text {
-                    text: root.title;
-                    color: Theme.ink-surface;
-                    font-size: 22px;
-                    vertical-alignment: center;
+                HorizontalLayout {
+                    spacing: 10px;
+                    Icon { text: root.glyph; size: 24px; width: 24px; color: Theme.primary; }
+                    Text {
+                        text: root.title;
+                        color: Theme.ink-surface;
+                        font-size: 22px;
+                        vertical-alignment: center;
+                    }
                 }
             }
         }

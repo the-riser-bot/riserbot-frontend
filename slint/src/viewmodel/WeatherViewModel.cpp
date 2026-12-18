@@ -7,6 +7,17 @@
 #include <cstdio>
 #include <memory>
 
+static std::string conditionText(const std::string &c)
+{
+    if (c == "clear") return "Clear";
+    if (c == "partly") return "Partly cloudy";
+    if (c == "cloudy") return "Cloudy";
+    if (c == "rain") return "Rain";
+    if (c == "storm") return "Thunderstorm";
+    if (c == "snow") return "Snow";
+    return "Fog";
+}
+
 WeatherViewModel::WeatherViewModel(MainWindow &ui, IBackend &backend) : m_ui(ui)
 {
     ui.global<WeatherVM>().on_refresh([&backend] { backend.command("weather.refresh"); });
@@ -27,10 +38,10 @@ WeatherViewModel::WeatherViewModel(MainWindow &ui, IBackend &backend) : m_ui(ui)
 void WeatherViewModel::render()
 {
     const WeatherSnapshot &w = m_w;
-    // 27.4 -> "27\u00b0" (the unit letter is not shown, like the Qt UI shows only the degree sign)
+    // 27.4 -> "27\u00b0C" (or "81\u00b0F" with imperial units)
     auto temp = [this](double c) {
         char b[16];
-        std::snprintf(b, sizeof b, "%.0f\u00b0", m_imperial ? c * 9.0 / 5.0 + 32.0 : c);
+        std::snprintf(b, sizeof b, "%.0f\u00b0%c", m_imperial ? c * 9.0 / 5.0 + 32.0 : c, m_imperial ? 'F' : 'C');
         return slint::SharedString(b);
     };
     {
@@ -44,6 +55,10 @@ void WeatherViewModel::render()
         g.set_stale(w.stale);
         const std::string at = rb::timeText(w.updatedAtMs);
         g.set_updated_text(slint::SharedString((w.stale ? "Offline \u00b7 updated " : "Updated ") + at));
+        if (!w.forecast.empty()) {
+            g.set_high_text(temp(w.forecast[0].hi));
+            g.set_low_text(temp(w.forecast[0].lo));
+        }
         if (!w.forecast.empty())
             g.set_high_low_text(slint::SharedString(std::string(temp(w.forecast[0].hi).data()) + " / " + temp(w.forecast[0].lo).data()));
 
@@ -60,7 +75,8 @@ void WeatherViewModel::render()
             const WeatherDay &d = w.forecast[i];
             ForecastDay r{};
             r.weekday = slint::SharedString(rb::weekdayText(d.dayMs));
-            r.date = slint::SharedString(rb::dateText(d.dayMs));
+            r.date = slint::SharedString(rb::monthDayText(d.dayMs));
+            r.condition_text = slint::SharedString(conditionText(d.code));
             r.condition = slint::SharedString(d.code);
             r.lo_text = temp(d.lo);
             r.hi_text = temp(d.hi);

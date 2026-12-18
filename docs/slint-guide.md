@@ -107,6 +107,9 @@ slint\build\riserbot-slint.exe --screen settings --snapshot out.png
 
 ## 已知限制
 
+- 與 Qt 版逐頁對照過版面（Home / PC / Apps / Modules / Others / Weather / Calendar / Pomodoro 設定 / 設定各分類 / 快速面板 / 電源選單 / 確認對話框，皆為 PC mock、800x480 離屏截圖）。尚未對齊：About 頁的 RiserBot 標誌、Licences 的授權全文頁（Qt 版點進去看全文）、PC 設定的「Connection token」（含輸入對話框與驗證）、Wi-Fi 密碼之外的 zh_TW 日期格式（等翻譯一起做）。
+- headless 測試（`ui_check`）沒有字型，版面比 800x480 截圖高，所以點擊座標是在該環境量出來的；改 PC 頁排版時要重新量。
+
 - Debug log 一行一筆、過長會截斷（沒有換行）；永遠跟著最新一行（不會停在使用者捲動的位置）。
 - Quick panel 的下滑手勢與 Debug log 的鍵盤退格都只用合成事件/headless 驗證，觸控與實機手感未驗證。
 

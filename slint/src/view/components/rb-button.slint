@@ -1,26 +1,31 @@
 import { Theme } from "../theme.slint";
+import { Icon } from "icon.slint";
 
-// Pill button. `primary` fills with the accent colour, `danger` with the error colour, `flat` has no fill
-// (text button). A disabled button is dimmed and ignores taps.
+// Pill button like the Qt RbButton (46 px high). Default = secondary container; `primary` = accent fill,
+// `danger` = error fill, `flat` = text button. `glyph` adds a leading icon. A disabled button is dimmed and ignores taps.
 export component RbButton inherits Rectangle {
     in property <string> text;
+    in property <string> glyph;
     in property <bool> primary: false;
     in property <bool> danger: false;
     in property <bool> flat: false;
     in property <bool> enabled: true;
     callback clicked();
 
-    min-width: max(96px, label.preferred-width + 40px);
-    height: 44px;
-    border-radius: self.height / 2;
-    background: danger ? Theme.error : primary ? Theme.primary : flat ? transparent : Theme.surface-container-high;
-    opacity: !enabled ? 0.38 : touch.pressed ? 0.7 : 1.0;
+    property <color> fg: danger ? Theme.surface : primary ? Theme.ink-primary : flat ? Theme.primary : Theme.ink-secondary-container;
 
-    label := Text {
-        text: root.text;
-        color: root.danger ? Theme.surface : root.primary ? Theme.ink-primary : root.flat ? Theme.primary : Theme.ink-surface;
-        font-size: 16px;
-        font-weight: 600;
+    min-width: max(72px, row.preferred-width + 40px);
+    height: 46px;
+    border-radius: min(self.height / 2, 28px);
+    background: danger ? Theme.error : primary ? Theme.primary : flat ? transparent : Theme.secondary-container;
+    opacity: root.enabled ? 1.0 : 0.38;
+
+    Rectangle { border-radius: parent.border-radius; background: root.fg; opacity: touch.pressed ? 0.10 : 0; }
+    row := HorizontalLayout {
+        alignment: center;
+        spacing: 8px;
+        if root.glyph != "": Icon { size: 18px; width: 18px; text: root.glyph; color: root.fg; }
+        if root.text != "": Text { text: root.text; color: root.fg; font-size: 15px; vertical-alignment: center; overflow: elide; }
     }
     touch := TouchArea {
         enabled: root.enabled;

@@ -79,6 +79,10 @@ void SettingsViewModel::apply()
     g.set_weather_units(str(m_s, "weather.units"));
     g.set_weather_interval(get(m_s, "weather.interval").i);
     g.set_weather_city(str(m_s, "weather.city"));
+    {
+        const slint::SharedString lat = str(m_s, "weather.lat"), lon = str(m_s, "weather.lon");
+        g.set_weather_coords(lat.empty() || lon.empty() ? slint::SharedString() : slint::SharedString(std::string(lat.data()) + ", " + lon.data()));
+    }
     g.set_calendar_google(get(m_s, "calendar.google").b);
     g.set_calendar_outlook(get(m_s, "calendar.outlook").b);
     g.set_calendar_remind(get(m_s, "calendar.remind").i);

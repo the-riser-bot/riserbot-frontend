@@ -6,8 +6,9 @@ import { Card } from "../components/card.slint";
 export component CalendarPage inherits Rectangle {
     Card {
         x: Theme.gap;
+        y: Theme.gap;
         width: parent.width - 2 * Theme.gap;
-        height: parent.height - Theme.gap;
+        height: parent.height - 2 * Theme.gap;
         title: @tr("Next 7 days");
 
         Flickable {
@@ -22,6 +23,7 @@ export component CalendarPage inherits Rectangle {
                     height: 24px;
                     border-radius: 12px;
                     background: e.is-today ? Theme.primary : Theme.surface-container-high;
+                    Rectangle { x: parent.width + 8px; y: 11px; width: root.width - 56px - parent.width; height: 1px; background: Theme.outline-variant; }
                     tag := Text {
                         text: e.title;
                         color: e.is-today ? Theme.ink-primary : Theme.ink-surface;

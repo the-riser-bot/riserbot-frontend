@@ -10,6 +10,7 @@ namespace rb {
 std::int64_t nowMs();
 std::string timeText(std::int64_t ms);      // 14:05
 std::string weekdayText(std::int64_t ms);   // Fri
+std::string monthDayText(std::int64_t ms);  // 12/9
 std::string dateText(std::int64_t ms);      // 12/18
 std::string dayKey(std::int64_t ms);        // 2026-12-18
 int daysFromToday(std::int64_t ms, std::int64_t nowMs);

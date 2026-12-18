@@ -12,9 +12,10 @@ export global ClockVM {
 
 export global PomodoroVM {
     in property <PomodoroPhase> phase;
-    in property <string> remaining-text;   // "24:59"
-    in property <float> progress;          // 0..1 of the current phase
+    in property <string> remaining-text;   // "24:59"; idle shows the focus length
+    in property <float> progress;          // 0..1 of the phase still left (the ring shrinks as time passes)
     in property <int> round;
+    in property <int> rounds;              // focus rounds before the long break (setting)
     in property <int> today-count;
 
     callback start();
@@ -28,6 +29,7 @@ export struct ForecastDay {
     weekday: string,
     date: string,
     condition: string,
+    condition-text: string,
     lo-text: string,
     hi-text: string,
     bar-start: float,   // 0..1 of the shared range
@@ -43,6 +45,8 @@ export global WeatherVM {
     in property <string> city;
     in property <string> updated-text;
     in property <string> high-low-text;
+    in property <string> high-text;
+    in property <string> low-text;
     in property <bool> stale;
     in property <[ForecastDay]> forecast;   // next five days
     callback refresh();
@@ -113,6 +117,7 @@ export global SettingsVM {
     in property <string> weather-units;       // metric | imperial
     in property <int> weather-interval;       // minutes
     in property <string> weather-city;
+    in property <string> weather-coords;   // "25.033, 121.565" or empty
     in property <bool> calendar-google;
     in property <bool> calendar-outlook;
     in property <int> calendar-remind;        // minutes before; 0 = off

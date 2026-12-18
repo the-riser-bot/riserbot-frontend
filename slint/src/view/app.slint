@@ -33,7 +33,7 @@ export component MainWindow inherits Window {
     default-font-family: "Google Sans Flex";
 
     property <int> page-count: 5;   // Home, PC, Apps, Modules, Others
-    property <length> dots-h: 28px;
+    property <length> dots-h: Theme.dots-h;
     property <bool> dialog-open: Picker.open || Confirm.open || TextEntry.open || Nav.power-menu-open;
 
     // A swipe down that starts in the top strip pulls the quick panel. It wraps the content (never overlays it),
@@ -48,8 +48,15 @@ export component MainWindow inherits Window {
         }
 
         Rectangle {
+            x: 0;
+            y: 0;
+            width: parent.width;
+            height: parent.height;
             // swipe pages (a swipe left shows the next one, wrapping around)
             Rectangle {
+                x: 0;
+                y: 0;
+                width: parent.width;
                 height: parent.height - dots-h;
                 clip: true;
                 SwipeGestureHandler {
@@ -75,12 +82,18 @@ export component MainWindow inherits Window {
                 height: dots-h;
                 count: page-count;
                 current: Nav.page;
+                activated(i) => { Nav.page = i; }
             }
 
             if Nav.screen != Screen.home: AppScreen {
+                glyph: Nav.screen == Screen.weather ? Icons.partly
+                     : Nav.screen == Screen.calendar ? Icons.calendar
+                     : Nav.screen == Screen.settings ? Icons.gear
+                     : Nav.screen == Screen.pomodoro ? Icons.timer
+                     : Icons.note;
                 title: Nav.screen == Screen.weather ? @tr("Weather")
                      : Nav.screen == Screen.calendar ? @tr("Calendar")
-                     : Nav.screen == Screen.settings ? @tr("Settings")
+                     : Nav.screen == Screen.settings ? @tr("Settings - {}", Nav.settings-section == 0 ? @tr("Network") : Nav.settings-section == 1 ? @tr("Weather") : Nav.settings-section == 2 ? @tr("Calendar & notifications") : Nav.settings-section == 3 ? @tr("PC") : Nav.settings-section == 4 ? @tr("Appearance") : Nav.settings-section == 5 ? @tr("System") : Nav.settings-section == 6 ? @tr("About") : @tr("Licences"))
                      : Nav.screen == Screen.pomodoro ? @tr("Pomodoro")
                      : @tr("Debug log");
                 back => { Nav.screen = Screen.home; }

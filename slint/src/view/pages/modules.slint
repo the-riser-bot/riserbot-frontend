@@ -12,11 +12,11 @@ export component ModulesPage inherits Rectangle {
 
     HorizontalLayout {
         padding: Theme.gap;
-        padding-top: 0;
         spacing: Theme.gap;
 
         Card {
-            horizontal-stretch: 2;
+            horizontal-stretch: 0;
+            width: (root.width - 3 * Theme.gap) * 2 / 5;
             title: @tr("Expansion modules");
             subtitle: @tr("{} connected", ModulesVM.items.length);
             Flickable {
@@ -57,7 +57,6 @@ export component ModulesPage inherits Rectangle {
 
             if root.index >= 0: VerticalLayout {
                 spacing: 14px;
-                alignment: start;
                 HorizontalLayout {
                     spacing: 14px;
                     Rectangle {
@@ -86,10 +85,12 @@ export component ModulesPage inherits Rectangle {
                     }
                     Text { text: @tr("Updating\u{2026} {}%", round(ModulesVM.items[root.index].progress * 100)); color: Theme.primary; font-size: 12px; }
                 }
+                Rectangle { vertical-stretch: 1; }
                 HorizontalLayout {
                     alignment: end;
                     RbButton {
                         text: @tr("Update firmware");
+                        glyph: Icons.sync;
                         primary: true;
                         enabled: !ModulesVM.items[root.index].updating;
                         clicked => { ModulesVM.update-firmware(ModulesVM.items[root.index].id); }

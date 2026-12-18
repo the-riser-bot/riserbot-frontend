@@ -1,35 +1,38 @@
 import { Theme } from "../theme.slint";
 import { Icon } from "icon.slint";
 
-// Launcher tile: round icon plate over a label. `glyph` is the icon font character (from the ViewModel).
+// Launcher tile like the Qt TileButton: a rounded tile (16 px corners, 5 px margin) with the icon over the label.
+// `glyph` is the icon font character (from the ViewModel or Icons.xxx). highlighted = primary fill.
 export component TileButton inherits Rectangle {
     in property <string> label;
     in property <string> glyph;
     in property <bool> highlighted: false;
     in property <bool> enabled: true;
+    in property <length> icon-size: 36px;
     callback clicked();
 
-    opacity: root.enabled ? 1.0 : 0.4;
-    background: highlighted || touch.pressed ? Theme.surface-container-high : transparent;
-    border-radius: 12px;
+    opacity: root.enabled ? 1.0 : 0.38;
 
+    Rectangle {
+        x: 5px;
+        y: 5px;
+        width: parent.width - 10px;
+        height: parent.height - 10px;
+        border-radius: 16px;
+        background: root.highlighted ? Theme.primary : touch.pressed ? Theme.surface-container-highest : Theme.surface-container-high;
+        border-width: 1px;
+        border-color: Theme.hairline;
+    }
     VerticalLayout {
         alignment: center;
-        spacing: 6px;
-        HorizontalLayout {
-            alignment: center;
-            Rectangle {
-                width: 44px;
-                height: 44px;
-                border-radius: 22px;
-                background: Theme.primary-container;
-                Icon { size: 24px; text: root.glyph; color: Theme.ink-primary-container; }
-            }
-        }
+        spacing: 8px;
+        padding-left: 10px;
+        padding-right: 10px;
+        Icon { size: root.icon-size; height: root.icon-size; text: root.glyph; color: root.highlighted ? Theme.ink-primary : Theme.primary; }
         Text {
             text: root.label;
-            color: Theme.ink-surface;
-            font-size: 13px;
+            color: root.highlighted ? Theme.ink-primary : Theme.ink-surface;
+            font-size: 14px;
             horizontal-alignment: center;
             overflow: elide;
         }

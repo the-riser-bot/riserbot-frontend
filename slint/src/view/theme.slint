@@ -23,6 +23,10 @@ export global Theme {
     out property <color> tertiary: Palette.c.tertiary;
     out property <color> surface: Palette.c.surface;
     out property <color> surface-container: Palette.c.surface-container;
+    out property <color> surface-container-low: Palette.c.surface-container-low;
+    // card and surface fill: a tonal container in both themes
+    out property <color> card-fill: Palette.dark ? Palette.c.surface-container : Palette.c.surface-container-low;
+    out property <color> hairline: Palette.dark ? #ffffff1a : #00000014;
     out property <color> surface-container-high: Palette.c.surface-container-high;
     out property <color> ink-surface: Palette.c.on-surface;
     out property <color> ink-surface-variant: Palette.c.on-surface-variant;
@@ -48,5 +52,6 @@ export global Theme {
     }
 
     out property <length> gap: 10px;
-    out property <length> radius: 16px;
+    out property <length> radius: 8px;      // card corners (Qt shapeSm)
+    out property <length> dots-h: 20px;
 }

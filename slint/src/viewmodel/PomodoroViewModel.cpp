@@ -19,7 +19,7 @@ PomodoroPhase toSlint(PomodoroSnapshot::Phase p)
 
 }   // namespace
 
-PomodoroViewModel::PomodoroViewModel(MainWindow &ui, IBackend &backend)
+PomodoroViewModel::PomodoroViewModel(MainWindow &ui, IBackend &backend) : m_ui(ui)
 {
     auto &vm = ui.global<PomodoroVM>();
     vm.on_start([&backend] { backend.command("pomodoro.start"); });
@@ -27,15 +27,29 @@ PomodoroViewModel::PomodoroViewModel(MainWindow &ui, IBackend &backend)
     vm.on_resume([&backend] { backend.command("pomodoro.resume"); });
     vm.on_stop([&backend] { backend.command("pomodoro.stop"); });
 
-    // `ui` outlives the backend listener: both are owned by main().
-    backend.setPomodoroListener([&ui](const PomodoroSnapshot &s) {
-        auto &g = ui.global<PomodoroVM>();
-        char buf[16];
-        std::snprintf(buf, sizeof buf, "%02d:%02d", s.remainingSec / 60, s.remainingSec % 60);
-        g.set_remaining_text(slint::SharedString(buf));
-        g.set_phase(toSlint(s.phase));
-        g.set_progress(s.totalSec > 0 ? 1.0f - float(s.remainingSec) / float(s.totalSec) : 0.0f);
-        g.set_round(s.round);
-        g.set_today_count(s.todayCount);
+    backend.addSettingsListener([this](const SettingsMap &m) {
+        auto f = m.find("pomodoro.focus"), r = m.find("pomodoro.rounds");
+        if (f != m.end()) m_focusMin = f->second.i;
+        if (r != m.end()) m_rounds = r->second.i;
+        render();
     });
+    backend.setPomodoroListener([this](const PomodoroSnapshot &s) {
+        m_s = s;
+        render();
+    });
+}
+
+void PomodoroViewModel::render()
+{
+    auto &g = m_ui.global<PomodoroVM>();
+    // idle: show the focus length; otherwise what is left
+    const int shown = m_s.phase == PomodoroSnapshot::Phase::Idle ? m_focusMin * 60 : m_s.remainingSec;
+    char buf[16];
+    std::snprintf(buf, sizeof buf, "%02d:%02d", shown / 60, shown % 60);
+    g.set_remaining_text(slint::SharedString(buf));
+    g.set_phase(toSlint(m_s.phase));
+    g.set_progress(m_s.totalSec > 0 ? float(m_s.remainingSec) / float(m_s.totalSec) : 0.0f);
+    g.set_round(m_s.round);
+    g.set_rounds(m_rounds);
+    g.set_today_count(m_s.todayCount);
 }

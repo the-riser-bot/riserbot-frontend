@@ -1,6 +1,7 @@
 import { Theme } from "../theme.slint";
 
-// Rounded surface every card sits on, with an optional title row. Children go below the title.
+// Rounded surface every card sits on (same geometry as the Qt Card): 1 px hairline border, title at the top left
+// (14 px), optional right-hand text (`subtitle`), children in the body below (14 px side padding, 12 px at the bottom).
 // `clickable` turns the whole card into a button (children that handle touches stay on top).
 export component Card inherits Rectangle {
     in property <string> title;
@@ -10,25 +11,44 @@ export component Card inherits Rectangle {
     in property <bool> clickable: false;
     callback clicked();
 
-    background: Theme.surface-container;
+    background: Theme.card-fill;
     border-radius: Theme.radius;
+    border-width: self.background.alpha > 0 ? 1px : 0px;
+    border-color: Theme.hairline;
 
-    if root.clickable: TouchArea { clicked => { root.clicked(); } }
+    Rectangle {   // press state layer
+        border-radius: Theme.radius;
+        background: Theme.ink-surface;
+        opacity: root.clickable && touch.pressed ? 0.10 : 0;
+    }
+    touch := TouchArea { enabled: root.clickable; clicked => { root.clicked(); } }
 
+    if root.title != "": Text {
+        x: 14px;
+        y: 9px;
+        height: 22px;
+        text: root.title;
+        color: root.title-color;
+        font-size: 14px;
+        vertical-alignment: center;
+    }
+    if root.subtitle != "": Text {
+        x: parent.width - self.width - 14px;
+        y: 9px;
+        width: min(self.preferred-width, parent.width / 2);
+        height: 22px;
+        text: root.subtitle;
+        color: root.subtitle-color;
+        font-size: 12px;
+        horizontal-alignment: right;
+        vertical-alignment: center;
+        overflow: elide;
+    }
     VerticalLayout {
-        padding: 14px;
-        spacing: 6px;
-        if root.title != "": HorizontalLayout {
-            vertical-stretch: 0;
-            Text { text: root.title; color: root.title-color; font-size: 14px; font-weight: 600; }
-            Text {
-                text: root.subtitle;
-                color: root.subtitle-color;
-                font-size: 13px;
-                horizontal-alignment: right;
-                overflow: elide;
-            }
-        }
+        padding-left: 14px;
+        padding-right: 14px;
+        padding-bottom: 12px;
+        padding-top: root.title != "" ? 39px : 14px;
         @children
     }
 }

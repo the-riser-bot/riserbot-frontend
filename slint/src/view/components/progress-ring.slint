@@ -6,6 +6,7 @@ export component ProgressRing {
     in property <float> progress;
     in property <color> ring-color: Theme.primary;
     in property <length> thickness: 10px;
+    in property <color> track-color: Theme.secondary-container;
 
     // everything below is in plain px numbers so it can go into the path string
     property <float> s: min(root.width, root.height) / 1px;
@@ -21,7 +22,7 @@ export component ProgressRing {
         height: s * 1px;
         border-radius: s * 0.5px;
         border-width: thickness;
-        border-color: Theme.surface-container-high;
+        border-color: root.track-color;
     }
     Path {
         visible: root.progress > 0;

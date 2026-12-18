@@ -19,6 +19,8 @@ SettingsMap defaultSettings()
         {"weather.units", V::ofString("metric")},
         {"weather.interval", V::ofInt(15)},
         {"weather.city", V::ofString("Taipei")},
+        {"weather.lat", V::ofString("25.033")},   // shown only; the Qt mock keeps them as numbers
+        {"weather.lon", V::ofString("121.565")},
         {"calendar.google", V::ofBool(true)},
         {"calendar.outlook", V::ofBool(false)},
         {"calendar.remind", V::ofInt(10)},
@@ -412,7 +414,11 @@ void MockBackend::setModuleListener(std::function<void(const std::vector<ModuleI
 {
     m_moduleListener = std::move(fn);
     if (m_modules.empty())
-        m_modules.push_back({"slot-1", "Relay board", "1.2.0", false, 0});
+    {
+        m_modules.push_back({"usb-1.1", "Sensor hub", "1.0.3", false, 0});
+        m_modules.push_back({"usb-1.2", "Light bar", "1.0.3", false, 0});
+        m_modules.push_back({"usb-1.3", "Audio dock", "1.0.3", false, 0});
+    }
     publishModules();
 }
 

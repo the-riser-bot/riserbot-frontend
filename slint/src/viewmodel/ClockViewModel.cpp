@@ -3,6 +3,7 @@
 #include "app.h"
 
 #include <chrono>
+#include <cstring>
 #include <memory>
 #include <string>
 #include <vector>
@@ -25,7 +26,8 @@ void ClockViewModel::update()
 #endif
     char t[8], d[32];
     std::strftime(t, sizeof t, "%H:%M", &tm);
-    std::strftime(d, sizeof d, "%a %m/%d", &tm);
+    std::strftime(d, sizeof d, "%a, %b %d", &tm);
+    if (d[std::strlen(d) - 2] == '0') std::memmove(d + std::strlen(d) - 2, d + std::strlen(d) - 1, 2);
     auto &g = m_ui.global<ClockVM>();
     g.set_time(slint::SharedString(t));
     g.set_digits(std::make_shared<slint::VectorModel<slint::SharedString>>(std::vector<slint::SharedString>{

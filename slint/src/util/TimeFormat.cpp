@@ -38,7 +38,20 @@ std::int64_t nowMs()
 
 std::string timeText(std::int64_t ms) { return fmt(ms, "%H:%M"); }
 std::string weekdayText(std::int64_t ms) { return fmt(ms, "%a"); }
-std::string dateText(std::int64_t ms) { return fmt(ms, "%m/%d"); }
+std::string monthDayText(std::int64_t ms)
+{
+    const std::tm tm = localTm(ms);
+    return std::to_string(tm.tm_mon + 1) + "/" + std::to_string(tm.tm_mday);
+}
+
+// "Fri, Dec 18" (the Qt UI's English date; the zh_TW form comes with the translations)
+std::string dateText(std::int64_t ms)
+{
+    std::string d = fmt(ms, "%a, %b %d");
+    const size_t p = d.size() - 2;
+    if (d[p] == '0') d.erase(p, 1);   // no leading zero on the day
+    return d;
+}
 std::string dayKey(std::int64_t ms) { return fmt(ms, "%Y-%m-%d"); }
 
 int daysFromToday(std::int64_t ms, std::int64_t now)

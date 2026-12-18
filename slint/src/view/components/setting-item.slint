@@ -1,15 +1,19 @@
 import { Theme } from "../theme.slint";
 import { Icons } from "../generated/icons.slint";
 import { Icon } from "icon.slint";
+import { Nav } from "../nav.slint";
 
 // Section title inside a settings page.
-export component SettingHeader inherits Text {
-    color: Theme.primary;
-    font-size: 14px;
-    font-weight: 600;
+export component SettingHeader inherits Rectangle {
+    in property <string> text;
     height: 40px;
-    vertical-alignment: bottom;
-    horizontal-alignment: left;
+    Text {
+        x: 16px;
+        y: (parent.height - self.height) / 2 + 4px;
+        text: root.text;
+        color: Theme.primary;
+        font-size: 14px;
+    }
 }
 
 // Switch drawn only: the row around it handles the tap.
@@ -44,6 +48,7 @@ export component SettingItem inherits Rectangle {
     in property <bool> chevron: false;
     in property <bool> info: false;
     in property <bool> enabled: true;
+    in property <color> swatch: transparent;   // a colour dot before the value (accent picker)
     callback clicked();
     callback toggled(bool);
 
@@ -73,6 +78,7 @@ export component SettingItem inherits Rectangle {
             Text { text: root.title; color: Theme.ink-surface; font-size: 16px; overflow: elide; }
             if root.summary != "": Text { text: root.summary; color: Theme.ink-surface-variant; font-size: 14px; overflow: elide; }
         }
+        if root.swatch.alpha > 0: VerticalLayout { alignment: center; Rectangle { width: 20px; height: 20px; border-radius: 10px; background: root.swatch; } }
         if root.value-text != "": Text {
             text: root.value-text;
             color: root.info ? Theme.ink-surface-variant : Theme.primary;
@@ -81,5 +87,51 @@ export component SettingItem inherits Rectangle {
         }
         if root.is-switch: VerticalLayout { alignment: center; RbSwitch { checked: root.checked; } }
         if root.chevron: Icon { text: Icons.chevron-right; size: 24px; width: 24px; color: Theme.ink-surface-variant; }
+    }
+}
+
+// Title with the live value on the right and a thin slider underneath (84 px). `committed` fires once on release.
+export component SliderItem inherits Rectangle {
+    in property <string> glyph;
+    in property <string> title;
+    in property <int> level;       // 0..100
+    callback committed(int);
+
+    property <bool> dragging: false;
+    property <float> pos: 0;
+    property <float> shown: dragging ? pos : level / 100.0;
+
+    height: 84px;
+    if root.glyph != "": Icon { x: 16px; y: 12px; width: 24px; height: 24px; text: root.glyph; color: Theme.ink-surface-variant; }
+    Text { x: root.glyph != "" ? 56px : 16px; y: 14px; text: root.title; color: Theme.ink-surface; font-size: 16px; }
+    Text { x: parent.width - self.width - 16px; y: 14px; text: round(root.shown * 100) + "%"; color: Theme.primary; font-size: 16px; }
+    Rectangle {
+        x: 12px;
+        y: 52px;
+        width: parent.width - 24px;
+        height: 22px;
+        Rectangle { y: 8px; height: 6px; border-radius: 3px; background: Theme.secondary-container; }
+        Rectangle { y: 8px; height: 6px; width: root.shown * parent.width; border-radius: 3px; background: Theme.primary; }
+        Rectangle { x: root.shown * (parent.width - 22px); width: 22px; height: 22px; border-radius: 11px; background: Theme.primary; }
+        touch := TouchArea {
+            pointer-event(e) => {
+                if (e.button == PointerEventButton.left) {
+                    if (e.kind == PointerEventKind.down) {
+                        root.dragging = true;
+                        Nav.locked = true;
+                        root.pos = clamp((self.mouse-x - 11px) / (self.width - 22px), 0, 1);
+                    } else if (e.kind == PointerEventKind.up && root.dragging) {
+                        root.dragging = false;
+                        Nav.locked = false;
+                        root.committed(Math.round(root.pos * 100));
+                    }
+                }
+            }
+            moved => {
+                if (root.dragging) {
+                    root.pos = clamp((self.mouse-x - 11px) / (self.width - 22px), 0, 1);
+                }
+            }
+        }
     }
 }

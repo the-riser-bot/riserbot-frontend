@@ -18,7 +18,8 @@ export component PillSlider inherits Rectangle {
     property <float> pos: 0;     // 0..1 while dragging
     property <float> shown: dragging ? pos : level / 100.0;
 
-    height: 40px;
+    preferred-height: 40px;
+    min-height: 24px;
     border-radius: self.height / 2;
     background: Theme.secondary-container;
     opacity: root.enabled ? 1.0 : 0.38;

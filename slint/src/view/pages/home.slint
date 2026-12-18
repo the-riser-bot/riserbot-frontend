@@ -9,78 +9,71 @@ import { ClockView } from "../components/clock-view.slint";
 import { RbButton } from "../components/rb-button.slint";
 import { ProgressRing } from "../components/progress-ring.slint";
 
+// Pomodoro: the ring counts down (idle shows the focus length), state and round on the right, buttons below.
 component PomodoroCard inherits Card {
+    title: @tr("Pomodoro");
     clickable: true;
     clicked => { Nav.screen = Screen.pomodoro; }
-    property <bool> running: PomodoroVM.phase != PomodoroPhase.idle && PomodoroVM.phase != PomodoroPhase.paused;
+    property <bool> on-break: PomodoroVM.phase == PomodoroPhase.short-break || PomodoroVM.phase == PomodoroPhase.long-break;
+    property <color> main-color: on-break ? Theme.tertiary : Theme.primary;
+    title-color: main-color;
 
     HorizontalLayout {
-        padding: 20px;
-        spacing: 24px;
-
+        spacing: Theme.gap;
         Rectangle {
             horizontal-stretch: 1;
             ProgressRing {
-                width: parent.width;
-                height: parent.height;
+                width: min(parent.width, parent.height);
+                height: self.width;
                 progress: PomodoroVM.progress;
-                ring-color: PomodoroVM.phase == PomodoroPhase.short-break || PomodoroVM.phase == PomodoroPhase.long-break
-                    ? Theme.tertiary : Theme.primary;
+                ring-color: root.main-color;
             }
-            VerticalLayout {
-                alignment: center;
-                Text {
-                    text: PomodoroVM.remaining-text;
-                    color: Theme.ink-surface;
-                    font-size: 40px;
-                    font-weight: 700;
-                    horizontal-alignment: center;
-                }
-                Text {
-                    text: PomodoroVM.phase == PomodoroPhase.focus ? @tr("Focus")
-                        : PomodoroVM.phase == PomodoroPhase.paused ? @tr("Paused")
-                        : PomodoroVM.phase == PomodoroPhase.short-break ? @tr("Short break")
-                        : PomodoroVM.phase == PomodoroPhase.long-break ? @tr("Long break")
-                        : @tr("Ready");
-                    color: Theme.ink-surface-variant;
-                    font-size: 16px;
-                    horizontal-alignment: center;
-                }
+            Text {
+                text: PomodoroVM.remaining-text;
+                color: PomodoroVM.phase == PomodoroPhase.paused ? Theme.ink-surface-variant : Theme.ink-surface;
+                font-size: 44px;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
             }
         }
         VerticalLayout {
-            horizontal-stretch: 0.8;
+            horizontal-stretch: 1;
             alignment: center;
-            spacing: 12px;
+            spacing: 4px;
             Text {
-                text: @tr("Round {} · Today {}", PomodoroVM.round, PomodoroVM.today-count);
+                text: PomodoroVM.phase == PomodoroPhase.focus ? @tr("Focus")
+                    : PomodoroVM.phase == PomodoroPhase.paused ? @tr("Paused")
+                    : PomodoroVM.phase == PomodoroPhase.short-break ? @tr("Short break")
+                    : PomodoroVM.phase == PomodoroPhase.long-break ? @tr("Long break")
+                    : @tr("Ready");
+                color: root.main-color;
+                font-size: 22px;
+                font-weight: 700;
+                horizontal-alignment: center;
+                overflow: elide;
+            }
+            Text {
+                text: @tr("Round {}/{} \u{b7} Today {}", PomodoroVM.round, PomodoroVM.rounds, PomodoroVM.today-count);
                 color: Theme.ink-surface-variant;
-                font-size: 16px;
+                font-size: 14px;
+                horizontal-alignment: center;
+                overflow: elide;
             }
-            if PomodoroVM.phase == PomodoroPhase.idle: RbButton {
-                text: @tr("Start");
-                primary: true;
-                clicked => { PomodoroVM.start(); }
-            }
-            if PomodoroVM.phase == PomodoroPhase.focus: RbButton {
-                text: @tr("Pause");
-                primary: true;
-                clicked => { PomodoroVM.pause(); }
-            }
-            if PomodoroVM.phase == PomodoroPhase.paused: RbButton {
-                text: @tr("Resume");
-                primary: true;
-                clicked => { PomodoroVM.resume(); }
-            }
-            if PomodoroVM.phase != PomodoroPhase.idle: RbButton {
-                text: @tr("Stop");
-                clicked => { PomodoroVM.stop(); }
+            HorizontalLayout {
+                alignment: center;
+                spacing: 8px;
+                padding-top: 6px;
+                if PomodoroVM.phase == PomodoroPhase.idle: RbButton { width: 124px; text: @tr("Start"); glyph: Icons.play; primary: true; clicked => { PomodoroVM.start(); } }
+                if PomodoroVM.phase == PomodoroPhase.focus: RbButton { width: 124px; text: @tr("Pause"); glyph: Icons.pause; clicked => { PomodoroVM.pause(); } }
+                if PomodoroVM.phase == PomodoroPhase.paused: RbButton { width: 124px; text: @tr("Resume"); glyph: Icons.play; primary: true; clicked => { PomodoroVM.resume(); } }
+                if PomodoroVM.phase != PomodoroPhase.idle: RbButton { min-width: 56px; max-width: 56px; glyph: Icons.stop; clicked => { PomodoroVM.stop(); } }
             }
         }
     }
 }
 
-// Clock, date and a one-line weather summary. Tap opens the Weather screen.
+// Clock over date, weather summary underneath. No fill: it sits on the page. Tap opens the Weather screen.
 component ClockWeatherCard inherits Card {
     title: @tr("Now");
     subtitle: WeatherVM.stale ? WeatherVM.updated-text : WeatherVM.city;
@@ -94,15 +87,17 @@ component ClockWeatherCard inherits Card {
         VerticalLayout {
             vertical-stretch: 1;
             alignment: center;
-            ClockView { height: 64px; family-key: SettingsVM.appearance-clock-font; }
-            Text { text: ClockVM.date; color: Theme.ink-surface-variant; font-size: 16px; horizontal-alignment: center; }
+            spacing: 4px;
+            ClockView { height: 74px; family-key: SettingsVM.appearance-clock-font; }
+            Text { text: ClockVM.date; color: Theme.ink-surface-variant; font-size: 14px; horizontal-alignment: center; overflow: elide; }
         }
         HorizontalLayout {
+            height: 26px;
             spacing: 8px;
-            WeatherGlyph { condition: WeatherVM.condition; width: 28px; height: 28px; }
-            Text { text: WeatherVM.temp-text; color: Theme.ink-surface; font-size: 20px; vertical-alignment: center; }
-            Text { text: WeatherVM.description; color: Theme.primary; font-size: 14px; vertical-alignment: center; overflow: elide; }
-            Text { text: WeatherVM.high-low-text; color: Theme.ink-surface-variant; font-size: 14px; vertical-alignment: center; }
+            WeatherGlyph { condition: WeatherVM.condition; width: 24px; height: 24px; }
+            Text { text: WeatherVM.temp-text; color: Theme.ink-surface; font-size: 16px; vertical-alignment: center; }
+            Text { text: WeatherVM.description; color: Theme.primary; font-size: 13px; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
+            Text { text: WeatherVM.high-low-text; color: Theme.ink-surface-variant; font-size: 13px; vertical-alignment: center; }
         }
     }
 }
@@ -112,64 +107,65 @@ component CalendarCard inherits Card {
     title: @tr("Next event");
     title-color: Theme.ink-inverse-variant;
     background: Theme.inverse-surface;
+    border-radius: 16px;
     clickable: true;
     clicked => { Nav.screen = Screen.calendar; }
 
     VerticalLayout {
         for e in CalendarVM.upcoming: Rectangle {
-            HorizontalLayout {
-                spacing: 10px;
-                padding-top: 8px;
-                padding-bottom: 8px;
-                Rectangle { width: 4px; background: Theme.ink-inverse; }
-                VerticalLayout {
-                    alignment: center;
-                    Text { text: e.title; color: Theme.ink-inverse; font-size: 16px; overflow: elide; }
-                    Text { text: e.day-text; color: Theme.ink-inverse-variant; font-size: 13px; overflow: elide; }
-                }
+            vertical-stretch: 1;
+            Rectangle { x: 0; y: (parent.height - 32px) / 2; width: 4px; height: 32px; background: Theme.ink-inverse; }
+            VerticalLayout {
+                x: 14px;
+                width: parent.width - 14px;
+                alignment: center;
+                spacing: 1px;
+                Text { text: e.title; color: Theme.ink-inverse; font-size: 16px; overflow: elide; }
+                Text { text: e.day-text; color: Theme.ink-inverse-variant; font-size: 12px; overflow: elide; }
             }
         }
-        if CalendarVM.upcoming.length == 0: Text { text: @tr("No upcoming events"); color: Theme.ink-inverse-variant; horizontal-alignment: center; }
+        if CalendarVM.upcoming.length == 0: Text { text: @tr("No upcoming events"); color: Theme.ink-inverse-variant; font-size: 16px; horizontal-alignment: center; vertical-alignment: center; }
     }
 }
 
-// Shortcuts row: the first three launcher apps. Tap elsewhere opens the Apps screen.
+// Shortcuts row: the first three launcher apps and the power tile. Tap elsewhere opens the Apps page.
 component LaunchCard inherits Card {
     title: @tr("Quick launch");
     clickable: true;
     clicked => { Nav.page = 2; }
 
     HorizontalLayout {
-        for app[i] in LauncherVM.apps: TileButton {
-            visible: i < 3;
-            horizontal-stretch: i < 3 ? 1 : 0;
-            max-width: i < 3 ? 10000px : 0px;
+        for i in min(3, LauncherVM.apps.length): TileButton {
+            horizontal-stretch: 1;
+            preferred-width: 1px;
             enabled: PcVM.online;
-            glyph: app.glyph;
-            label: app.name;
-            clicked => { LauncherVM.launch(app.id); }
+            glyph: LauncherVM.apps[i].glyph;
+            label: LauncherVM.apps[i].name;
+            clicked => { LauncherVM.launch(LauncherVM.apps[i].id); }
         }
         // stays enabled while the PC is off: the menu is also how it is powered on
-        TileButton { glyph: Icons.power; label: @tr("Power"); clicked => { Nav.power-menu-open = true; } }
+        TileButton { horizontal-stretch: 1; preferred-width: 1px; glyph: Icons.power; label: @tr("Power"); clicked => { Nav.power-menu-open = true; } }
     }
-    if LauncherVM.apps.length == 0: Text { text: @tr("No shortcuts yet"); color: Theme.ink-surface-variant; horizontal-alignment: center; }
+    if LauncherVM.apps.length == 0: Text { text: @tr("No shortcuts yet"); color: Theme.ink-surface-variant; font-size: 16px; horizontal-alignment: center; }
 }
 
-// Home: clock/weather over the next events (1/3), Pomodoro over quick launch (2/3), like the Qt HomePage.
+// Home: clock/weather over the next events (1/3 of the width), Pomodoro over quick launch (2/3); the top row is half the height.
 export component HomePage inherits Rectangle {
+    property <length> top-h: (root.height - 3 * Theme.gap) / 2;
     HorizontalLayout {
         padding: Theme.gap;
         spacing: Theme.gap;
         VerticalLayout {
-            horizontal-stretch: 1;
+            horizontal-stretch: 0;
+            preferred-width: (root.width - 4 * Theme.gap) / 3;
             spacing: Theme.gap;
-            ClockWeatherCard { vertical-stretch: 1; }
+            ClockWeatherCard { min-height: root.top-h; max-height: root.top-h; preferred-height: root.top-h; }
             CalendarCard { vertical-stretch: 1; }
         }
         VerticalLayout {
-            horizontal-stretch: 2;
+            horizontal-stretch: 1;
             spacing: Theme.gap;
-            PomodoroCard { vertical-stretch: 1; }
+            PomodoroCard { min-height: root.top-h; max-height: root.top-h; preferred-height: root.top-h; }
             LaunchCard { vertical-stretch: 1; }
         }
     }

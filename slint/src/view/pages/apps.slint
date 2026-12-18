@@ -9,8 +9,9 @@ import { TileButton } from "../components/tile-button.slint";
 export component AppsPage inherits Rectangle {
     Card {
         x: Theme.gap;
+        y: Theme.gap;
         width: parent.width - 2 * Theme.gap;
-        height: parent.height - Theme.gap;
+        height: parent.height - 2 * Theme.gap;
         title: @tr("Quick launch");
         subtitle: PcVM.online ? @tr("Opens on your PC") : @tr("PC is off");
         subtitle-color: PcVM.online ? Theme.ink-surface-variant : Theme.orange;

@@ -10,4 +10,11 @@ class MainWindow;
 class PomodoroViewModel {
 public:
     PomodoroViewModel(MainWindow &ui, IBackend &backend);
+
+private:
+    void render();
+
+    MainWindow &m_ui;
+    PomodoroSnapshot m_s;
+    int m_focusMin = 25, m_rounds = 4;
 };

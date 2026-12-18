@@ -24,9 +24,11 @@ export component PcPage inherits Rectangle {
 
         VerticalLayout {
             horizontal-stretch: 2;
+            preferred-width: 1px;
             spacing: Theme.gap;
             Card {
                 vertical-stretch: 3;
+                preferred-height: 1px;
                 background: transparent;
                 title: @tr("Status");
                 title-color: PcVM.online ? Theme.primary : Theme.ink-surface-variant;
@@ -37,6 +39,7 @@ export component PcPage inherits Rectangle {
             }
             Card {
                 vertical-stretch: 2;
+                preferred-height: 1px;
                 title: @tr("PC info");
                 VerticalLayout {
                     InfoRow { label: @tr("Name"); value: PcVM.info-name; }
@@ -50,6 +53,7 @@ export component PcPage inherits Rectangle {
 
         Card {
             horizontal-stretch: 3;
+            preferred-width: 1px;
             title: @tr("Controls");
             VerticalLayout {
                 spacing: 16px;
@@ -76,11 +80,13 @@ export component PcPage inherits Rectangle {
                 // macros and the power tile, two per row
                 Rectangle {
                     vertical-stretch: 1;
+                    property <int> rows: ceil((PcVM.macros.length + 1) / 2);
+                    property <length> row-h: self.height / max(1, self.rows);
                     for m[i] in PcVM.macros: TileButton {
                         x: mod(i, 2) * (parent.width / 2);
-                        y: floor(i / 2) * 84px;
+                        y: floor(i / 2) * parent.row-h;
                         width: parent.width / 2;
-                        height: 84px;
+                        height: parent.row-h;
                         enabled: PcVM.online;
                         // mute is a toggle: label and icon show the action the press will do
                         glyph: m.id == "mute" ? (PcVM.muted ? Icons.volume : Icons.mute) : m.glyph;
@@ -92,9 +98,9 @@ export component PcPage inherits Rectangle {
                     }
                     TileButton {
                         x: mod(PcVM.macros.length, 2) * (parent.width / 2);
-                        y: floor(PcVM.macros.length / 2) * 84px;
+                        y: floor(PcVM.macros.length / 2) * parent.row-h;
                         width: parent.width / 2;
-                        height: 84px;
+                        height: parent.row-h;
                         glyph: Icons.power;
                         label: @tr("Power");
                         clicked => { Nav.power-menu-open = true; }

@@ -9,7 +9,7 @@ import { RbButton } from "../components/rb-button.slint";
 import { Picker, PickOption } from "../picker.slint";
 import { Card } from "../components/card.slint";
 import { Icon } from "../components/icon.slint";
-import { SettingHeader, SettingItem } from "../components/setting-item.slint";
+import { SettingHeader, SettingItem, SliderItem } from "../components/setting-item.slint";
 
 component WeatherSettings inherits VerticalLayout {
     alignment: start;
@@ -36,6 +36,7 @@ component WeatherSettings inherits VerticalLayout {
     }
     SettingHeader { text: @tr("Location"); }
     SettingItem { glyph: Icons.pin; title: @tr("City"); value-text: SettingsVM.weather-city; info: true; }
+    if SettingsVM.weather-coords != "": SettingItem { glyph: Icons.globe; title: @tr("Coordinates"); summary: @tr("Set in CatToolbox"); value-text: SettingsVM.weather-coords; info: true; }
     SettingHeader { text: @tr("Data"); }
     SettingItem {
         glyph: Icons.restart;
@@ -126,6 +127,7 @@ component AppearanceSettings inherits VerticalLayout {
         glyph: Icons.palette;
         title: @tr("Accent color");
         value-text: accent-label(SettingsVM.appearance-accent);
+        swatch: accent-swatch(SettingsVM.appearance-accent);
         clicked => {
             Picker.ask(@tr("Accent color"), "appearance.accent", SettingsVM.appearance-accent, [
                 { label: accent-label("red"), value: "red", swatch: accent-swatch("red") },
@@ -150,7 +152,7 @@ component AppearanceSettings inherits VerticalLayout {
     // live preview of the home clock
     Rectangle {
         height: 110px;
-        Rectangle { x: 14px; width: parent.width - 28px; border-radius: 12px; background: Theme.surface-container-high; ClockView { x: 8px; y: 8px; width: parent.width - 16px; height: parent.height - 16px; family-key: SettingsVM.appearance-clock-font; } }
+        Rectangle { x: 14px; width: parent.width - 28px; ClockView { x: 8px; y: 8px; width: parent.width - 16px; height: parent.height - 16px; family-key: SettingsVM.appearance-clock-font; } }
     }
 }
 
@@ -225,7 +227,7 @@ component NetworkSettings inherits VerticalLayout {
     SettingItem { glyph: Icons.globe; title: @tr("IP address"); value-text: NetworkVM.ip != "" ? NetworkVM.ip : "\u{2014}"; info: true; }
     HorizontalLayout {
         height: 44px;
-        SettingHeader { text: @tr("Available networks"); height: 44px; horizontal-stretch: 1; vertical-alignment: center; }
+        SettingHeader { text: @tr("Available networks"); height: 44px; horizontal-stretch: 1; }
         Text {
             text: NetworkVM.scanning ? @tr("Scanning\u{2026}") : NetworkVM.scan-error;
             color: NetworkVM.scanning ? Theme.ink-surface-variant : Theme.error;
@@ -249,7 +251,6 @@ component SystemSettings inherits VerticalLayout {
     SettingItem {
         glyph: Icons.globe;
         title: @tr("Language");
-        summary: @tr("Stored only: translations are not ported yet");
         value-text: SettingsVM.locale == "zh_TW" ? "\u{7e41}\u{9ad4}\u{4e2d}\u{6587}" : "English";
         clicked => {
             Picker.ask(@tr("Language"), "locale", SettingsVM.locale,
@@ -257,24 +258,11 @@ component SystemSettings inherits VerticalLayout {
         }
     }
     SettingHeader { text: @tr("Display"); }
-    Rectangle {
-        height: 72px;
-        HorizontalLayout {
-            padding-left: 16px;
-            padding-right: 16px;
-            spacing: 16px;
-            Icon { text: Icons.sun; size: 24px; width: 24px; color: Theme.ink-surface-variant; }
-            Text { text: @tr("Backlight"); color: Theme.ink-surface; font-size: 16px; vertical-alignment: center; }
-            VerticalLayout {
-                horizontal-stretch: 1;
-                alignment: center;
-                PillSlider {
-                    icon: Icons.sun;
-                    level: SettingsVM.system-brightness;
-                    committed(v) => { SettingsVM.set-int("system.brightness", max(v, 5)); }
-                }
-            }
-        }
+    SliderItem {
+        glyph: Icons.sun;
+        title: @tr("Backlight");
+        level: SettingsVM.system-brightness;
+        committed(v) => { SettingsVM.set-int("system.brightness", max(v, 5)); }
     }
     SettingItem {
         glyph: Icons.moon;
@@ -348,12 +336,12 @@ export component SettingsPage inherits Rectangle {
         Rectangle {
             width: 64px;
             background: Theme.surface-container;
-            border-radius: Theme.radius;
+            border-radius: 28px;
             VerticalLayout {
                 padding: 6px;
-                alignment: start;
-                for g[i] in [Icons.wifi, Icons.cloud, Icons.calendar, Icons.monitor, Icons.palette, Icons.sliders, Icons.info, Icons.key]: Rectangle {
-                    height: 44px;
+                alignment: stretch;
+                for g[i] in [Icons.wifi, Icons.cloud, Icons.bell, Icons.monitor, Icons.palette, Icons.sliders, Icons.info, Icons.key]: Rectangle {
+                    vertical-stretch: 1;
                     border-radius: 16px;
                     background: i == Nav.settings-section ? Theme.secondary-container : transparent;
                     Rectangle { border-radius: 16px; background: Theme.ink-surface; opacity: t.pressed ? 0.12 : 0; }
@@ -381,9 +369,8 @@ export component SettingsPage inherits Rectangle {
 
 // Pomodoro durations, cycle and alerts (opened from the Pomodoro card).
 export component PomodoroSettingsPage inherits Rectangle {
-    HorizontalLayout {
-        padding: Theme.gap;
-        Card {
+    Rectangle {
+        Rectangle {
             Flickable {
                 VerticalLayout {
                     alignment: start;

@@ -107,7 +107,8 @@ export component QuickPanel inherits Rectangle {
 
             // ---- Pi backlight ----
             HorizontalLayout {
-                height: 40px;
+                height: 51px;
+                padding-bottom: 11px;
                 spacing: 12px;
                 Text { text: @tr("Backlight"); color: Theme.ink-surface; font-size: 16px; vertical-alignment: center; }
                 PillSlider {
@@ -120,46 +121,60 @@ export component QuickPanel inherits Rectangle {
 
             // ---- two cards ----
             HorizontalLayout {
+                vertical-stretch: 1;
                 spacing: 12px;
                 padding-bottom: 8px;
                 Rectangle {
-                    horizontal-stretch: 1;
+                    horizontal-stretch: 0;
+                    width: (root.width - 60px) / 2;
                     border-radius: 16px;
                     background: Theme.surface;
-                    GridLayout {
+                    VerticalLayout {
                         padding: 7px;
-                        Row {
+                        HorizontalLayout {
                             TileButton {
+                                horizontal-stretch: 1;
+                                preferred-width: 1px;
                                 glyph: NetworkVM.glyph;
                                 label: NetworkVM.wired ? @tr("Ethernet (LAN)") : NetworkVM.connected ? NetworkVM.ssid : @tr("Not connected");
                                 highlighted: NetworkVM.connected;
                                 clicked => { Nav.quick-open = false; Nav.open-settings(0); }
                             }
                             TileButton {
+                                horizontal-stretch: 1;
+                                preferred-width: 1px;
                                 glyph: Icons.moon;
                                 label: @tr("Dark mode");
                                 highlighted: SettingsVM.appearance-mode == "dark";
                                 clicked => { SettingsVM.set-choice("appearance.mode", SettingsVM.appearance-mode == "dark" ? "light" : "dark"); }
                             }
                             TileButton {
+                                horizontal-stretch: 1;
+                                preferred-width: 1px;
                                 glyph: Icons.clock;
                                 label: @tr("Night dim");
                                 highlighted: SettingsVM.system-night-dim;
                                 clicked => { SettingsVM.set-bool("system.nightDim", !SettingsVM.system-night-dim); }
                             }
                         }
-                        Row {
+                        HorizontalLayout {
                             TileButton {
+                                horizontal-stretch: 1;
+                                preferred-width: 1px;
                                 glyph: Icons.power;
                                 label: @tr("PC power");
                                 clicked => { Nav.quick-open = false; Nav.power-menu-open = true; }
                             }
                             TileButton {
+                                horizontal-stretch: 1;
+                                preferred-width: 1px;
                                 glyph: Icons.home;
                                 label: @tr("Home");
                                 clicked => { Nav.quick-open = false; Nav.screen = Screen.home; Nav.page = 0; }
                             }
                             TileButton {
+                                horizontal-stretch: 1;
+                                preferred-width: 1px;
                                 enabled: PcVM.online;
                                 glyph: PcVM.muted ? Icons.mute : Icons.volume;
                                 label: @tr("Mute");
@@ -170,7 +185,8 @@ export component QuickPanel inherits Rectangle {
                     }
                 }
                 Rectangle {
-                    horizontal-stretch: 1;
+                    horizontal-stretch: 0;
+                    width: (root.width - 60px) / 2;
                     border-radius: 16px;
                     background: Theme.surface;
                     VerticalLayout {
@@ -178,6 +194,7 @@ export component QuickPanel inherits Rectangle {
                         spacing: 12px;
                         PillSlider {
                             vertical-stretch: 1;
+                            preferred-height: 1px;
                             icon: PcVM.muted ? Icons.mute : Icons.volume;
                             enabled: PcVM.online;
                             level: PcVM.volume;
@@ -185,6 +202,7 @@ export component QuickPanel inherits Rectangle {
                         }
                         PillSlider {
                             vertical-stretch: 1;
+                            preferred-height: 1px;
                             icon: PcVM.mic-muted ? Icons.mic-off : Icons.mic;
                             icon-clickable: true;
                             enabled: PcVM.online;
@@ -194,6 +212,7 @@ export component QuickPanel inherits Rectangle {
                         }
                         PillSlider {
                             vertical-stretch: 1;
+                            preferred-height: 1px;
                             icon: Icons.sun;
                             enabled: PcVM.online;
                             level: PcVM.brightness;

@@ -93,10 +93,10 @@ int main()
     f.ui().global<Nav>().set_page(1);
     slint::private_api::testing::mock_elapsed_time(500);   // page animation
     auto &pc = f.ui().global<PcVM>();
-    f.click(556, 190);
+    f.click(545, 290);   // headless layout (no fonts) is taller than the snapshot: brightness is the third slider
     CHECK(pc.get_brightness() >= 28 && pc.get_brightness() <= 32);
     CHECK(!pc.get_muted());
-    f.click(540, 255);
+    f.click(500, 398);
     CHECK(pc.get_muted());
 
     // quick panel: opens from Nav, its backlight and tiles reach the settings
@@ -157,11 +157,11 @@ int main()
 
     // modules: firmware update runs and ends with the new version
     auto &mods = f.ui().global<ModulesVM>();
-    CHECK(mods.get_items()->row_count() == 1);
-    mods.invoke_update_firmware("slot-1");
+    CHECK(mods.get_items()->row_count() == 3);
+    mods.invoke_update_firmware("usb-1.1");
     CHECK(mods.get_items()->row_data(0)->updating);
     for (int i = 0; i < 5; ++i) f.backend.tick();
-    CHECK(!mods.get_items()->row_data(0)->updating && mods.get_items()->row_data(0)->fw_text == "Firmware v1.3.0");
+    CHECK(!mods.get_items()->row_data(0)->updating && mods.get_items()->row_data(0)->fw_text == "Firmware v1.3.0" && mods.get_items()->row_data(1)->fw_text == "Firmware v1.0.3");
 
     // reminder: the first demo event starts in 20 min; 30 min before shows it, off hides it
     auto &rem = f.ui().global<ReminderVM>();
