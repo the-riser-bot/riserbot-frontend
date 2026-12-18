@@ -1,0 +1,75 @@
+import { Theme } from "theme.slint";
+import { Icons } from "generated/icons.slint";
+import { SettingsVM } from "viewmodels.slint";
+import { Icon } from "components/icon.slint";
+
+export struct PickOption { label: string, value: string, swatch: color }
+
+// State of the option dialog (View state only). A screen calls Picker.ask(...); choosing an option
+// sends SettingsVM.set-choice(key, value) and closes the dialog.
+export global Picker {
+    in-out property <bool> open: false;
+    in-out property <string> title;
+    in-out property <string> key;
+    in-out property <string> current;
+    in-out property <[PickOption]> options;
+
+    public function ask(title: string, key: string, current: string, options: [PickOption]) {
+        self.title = title;
+        self.key = key;
+        self.current = current;
+        self.options = options;
+        self.open = true;
+    }
+}
+
+// Overlay: dimmed background and a list of the options of Picker.
+export component PickerDialog inherits Rectangle {
+    background: #00000099;
+    TouchArea { clicked => { Picker.open = false; } }
+
+    Rectangle {
+        width: 360px;
+        height: min(parent.height - 40px, 64px + Picker.options.length * 52px);
+        background: Theme.surface-container-high;
+        border-radius: 28px;
+        TouchArea {}   // taps inside the dialog do not close it
+
+        VerticalLayout {
+            padding: 12px;
+            Text { text: Picker.title; color: Theme.ink-surface; font-size: 20px; height: 48px; vertical-alignment: center; horizontal-alignment: left; }
+            Flickable {
+                VerticalLayout {
+                    alignment: start;
+                    for o in Picker.options: Rectangle {
+                        height: 52px;
+                        border-radius: 12px;
+                        background: t.pressed ? Theme.ink-surface.with-alpha(0.12) : transparent;
+                        HorizontalLayout {
+                            padding-left: 12px;
+                            padding-right: 12px;
+                            spacing: 12px;
+                            if o.swatch.alpha != 0: Rectangle {
+                                width: 24px;
+                                height: 24px;
+                                y: 14px;
+                                border-radius: 12px;
+                                background: o.swatch;
+                                border-width: 1px;
+                                border-color: Theme.outline-variant;
+                            }
+                            Text { text: o.label; color: Theme.ink-surface; font-size: 16px; vertical-alignment: center; horizontal-stretch: 1; }
+                            if o.value == Picker.current: Icon { text: Icons.check; size: 22px; color: Theme.primary; width: 24px; }
+                        }
+                        t := TouchArea {
+                            clicked => {
+                                SettingsVM.set-choice(Picker.key, o.value);
+                                Picker.open = false;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

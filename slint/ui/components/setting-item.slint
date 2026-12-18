@@ -1,0 +1,85 @@
+import { Theme } from "../theme.slint";
+import { Icons } from "../generated/icons.slint";
+import { Icon } from "icon.slint";
+
+// Section title inside a settings page.
+export component SettingHeader inherits Text {
+    color: Theme.primary;
+    font-size: 14px;
+    font-weight: 600;
+    height: 40px;
+    vertical-alignment: bottom;
+    horizontal-alignment: left;
+}
+
+// Switch drawn only: the row around it handles the tap.
+component RbSwitch inherits Rectangle {
+    in property <bool> checked;
+    width: 52px;
+    height: 32px;
+    border-radius: 16px;
+    background: checked ? Theme.primary : Theme.surface-container-high;
+    border-width: checked ? 0px : 2px;
+    border-color: Theme.outline;
+    Rectangle {
+        x: checked ? parent.width - self.width - 4px : 8px;
+        y: (parent.height - self.height) / 2;
+        width: checked ? 24px : 16px;
+        height: self.width;
+        border-radius: self.width / 2;
+        background: checked ? Theme.ink-primary : Theme.outline;
+        animate x { duration: 120ms; }
+    }
+}
+
+// One settings row: leading icon, headline and supporting text, then a value, a switch or a chevron.
+// `info` = read-only fact (no press feedback, dim value).
+export component SettingItem inherits Rectangle {
+    in property <string> glyph;
+    in property <string> title;
+    in property <string> summary;
+    in property <string> value-text;
+    in property <bool> is-switch: false;
+    in property <bool> checked: false;
+    in property <bool> chevron: false;
+    in property <bool> info: false;
+    in property <bool> enabled: true;
+    callback clicked();
+    callback toggled(bool);
+
+    height: summary != "" ? 72px : 56px;
+    opacity: enabled ? 1.0 : 0.38;
+
+    Rectangle { background: Theme.ink-surface; opacity: touch.pressed ? 0.12 : 0; }
+    touch := TouchArea {
+        enabled: root.enabled && !root.info && (root.is-switch || root.chevron || root.value-text != "");
+        clicked => {
+            if (root.is-switch) {
+                root.toggled(!root.checked);
+            } else {
+                root.clicked();
+            }
+        }
+    }
+    HorizontalLayout {
+        padding-left: 16px;
+        padding-right: 16px;
+        spacing: 16px;
+        if root.glyph != "": Icon { text: root.glyph; size: 24px; width: 24px; color: Theme.ink-surface-variant; }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            spacing: 2px;
+            Text { text: root.title; color: Theme.ink-surface; font-size: 16px; overflow: elide; }
+            if root.summary != "": Text { text: root.summary; color: Theme.ink-surface-variant; font-size: 14px; overflow: elide; }
+        }
+        if root.value-text != "": Text {
+            text: root.value-text;
+            color: root.info ? Theme.ink-surface-variant : Theme.primary;
+            font-size: 14px;
+            vertical-alignment: center;
+        }
+        if root.is-switch: VerticalLayout { alignment: center; RbSwitch { checked: root.checked; } }
+        if root.chevron: Icon { text: Icons.chevron-right; size: 24px; width: 24px; color: Theme.ink-surface-variant; }
+    }
+}

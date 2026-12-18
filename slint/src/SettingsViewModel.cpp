@@ -1,0 +1,107 @@
+// SettingsViewModel.cpp - see SettingsViewModel.h.
+#include "SettingsViewModel.h"
+#include "app.h"
+
+#include <chrono>
+#include <cstdlib>
+#include <ctime>
+
+namespace {
+
+const SettingValue kNone;
+
+const SettingValue &get(const SettingsMap &m, const char *k)
+{
+    auto it = m.find(k);
+    return it == m.end() ? kNone : it->second;
+}
+
+slint::SharedString str(const SettingsMap &m, const char *k) { return slint::SharedString(get(m, k).s); }
+
+std::string hostName()
+{
+    const char *h = std::getenv("COMPUTERNAME");
+    if (!h) h = std::getenv("HOSTNAME");
+    return h ? h : "-";
+}
+
+}   // namespace
+
+SettingsViewModel::SettingsViewModel(MainWindow &ui, IBackend &backend) : m_ui(ui), m_backend(backend)
+{
+    auto &g = ui.global<SettingsVM>();
+    g.on_set_bool([this](slint::SharedString key, bool v) {
+        auto it = m_s.find(std::string(key));
+        if (it == m_s.end()) return;
+        it->second.b = v;   // optimistic; the backend value overwrites
+        apply();
+        m_backend.command("settings.set", {{"key", std::string(key)}, {"value", v ? "true" : "false"}});
+    });
+    g.on_set_choice([this](slint::SharedString key, slint::SharedString value) {
+        auto it = m_s.find(std::string(key));
+        if (it == m_s.end()) return;
+        if (it->second.type == SettingValue::Type::Int) it->second.i = std::atoi(std::string(value).c_str());
+        else it->second.s = std::string(value);
+        apply();
+        m_backend.command("settings.set", {{"key", std::string(key)}, {"value", std::string(value)}});
+    });
+
+    g.set_about_version("0.1.0-slint");
+    g.set_about_build(__DATE__);
+    g.set_about_toolkit("Slint");
+    g.set_about_backend("Mock");
+    g.set_about_host(slint::SharedString(hostName()));
+#ifdef _WIN32
+    g.set_about_os("Windows");
+#else
+    g.set_about_os("Linux");
+#endif
+
+    backend.addSettingsListener([this](const SettingsMap &m) {
+        m_s = m;
+        apply();
+    });
+    m_timer.start(slint::TimerMode::Repeated, std::chrono::minutes(1), [this] { applyTheme(); });
+}
+
+void SettingsViewModel::apply()
+{
+    auto &g = m_ui.global<SettingsVM>();
+    g.set_weather_units(str(m_s, "weather.units"));
+    g.set_weather_interval(get(m_s, "weather.interval").i);
+    g.set_weather_city(str(m_s, "weather.city"));
+    g.set_calendar_google(get(m_s, "calendar.google").b);
+    g.set_calendar_outlook(get(m_s, "calendar.outlook").b);
+    g.set_calendar_remind(get(m_s, "calendar.remind").i);
+    g.set_calendar_sound(get(m_s, "calendar.sound").b);
+    g.set_pomodoro_focus(get(m_s, "pomodoro.focus").i);
+    g.set_pomodoro_short(get(m_s, "pomodoro.short").i);
+    g.set_pomodoro_long(get(m_s, "pomodoro.long").i);
+    g.set_pomodoro_rounds(get(m_s, "pomodoro.rounds").i);
+    g.set_pomodoro_auto_next(get(m_s, "pomodoro.autoNext").b);
+    g.set_pomodoro_sound(get(m_s, "pomodoro.sound").b);
+    g.set_pc_confirm_power(get(m_s, "pc.confirmPower").b);
+    g.set_appearance_mode(str(m_s, "appearance.mode"));
+    g.set_appearance_accent(str(m_s, "appearance.accent"));
+    applyTheme();
+}
+
+void SettingsViewModel::applyTheme()
+{
+    const std::string mode = get(m_s, "appearance.mode").s;
+    bool dark = mode != "light";
+    if (mode == "auto") {
+        const std::time_t t = std::time(nullptr);
+        std::tm tm{};
+#ifdef _WIN32
+        localtime_s(&tm, &t);
+#else
+        localtime_r(&t, &tm);
+#endif
+        const int from = get(m_s, "system.nightFrom").i, to = get(m_s, "system.nightTo").i, h = tm.tm_hour;
+        dark = from > to ? (h >= from || h < to) : (h >= from && h < to);
+    }
+    auto &p = m_ui.global<Palette>();
+    p.set_dark(dark);
+    p.set_accent(str(m_s, "appearance.accent"));
+}

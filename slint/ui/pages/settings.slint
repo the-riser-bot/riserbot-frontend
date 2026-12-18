@@ -1,0 +1,261 @@
+import { Theme } from "../theme.slint";
+import { Icons } from "../generated/icons.slint";
+import { SettingsVM, WeatherVM } from "../viewmodels.slint";
+import { Picker, PickOption } from "../picker.slint";
+import { Card } from "../components/card.slint";
+import { Icon } from "../components/icon.slint";
+import { SettingHeader, SettingItem } from "../components/setting-item.slint";
+
+component WeatherSettings inherits VerticalLayout {
+    alignment: start;
+    SettingHeader { text: @tr("Display"); }
+    SettingItem {
+        glyph: Icons.sun;
+        title: @tr("Temperature unit");
+        value-text: SettingsVM.weather-units == "imperial" ? @tr("Imperial (°F)") : @tr("Metric (°C)");
+        clicked => {
+            Picker.ask(@tr("Temperature unit"), "weather.units", SettingsVM.weather-units,
+                [{ label: @tr("Metric (°C)"), value: "metric" }, { label: @tr("Imperial (°F)"), value: "imperial" }]);
+        }
+    }
+    SettingItem {
+        glyph: Icons.sync;
+        title: @tr("Update interval");
+        summary: @tr("How often weather is fetched while online");
+        value-text: @tr("{} min", SettingsVM.weather-interval);
+        clicked => {
+            Picker.ask(@tr("Update interval"), "weather.interval", SettingsVM.weather-interval,
+                [{ label: @tr("{} min", 5), value: "5" }, { label: @tr("{} min", 15), value: "15" },
+                 { label: @tr("{} min", 30), value: "30" }, { label: @tr("{} min", 60), value: "60" }]);
+        }
+    }
+    SettingHeader { text: @tr("Location"); }
+    SettingItem { glyph: Icons.pin; title: @tr("City"); value-text: SettingsVM.weather-city; info: true; }
+    SettingHeader { text: @tr("Data"); }
+    SettingItem {
+        glyph: Icons.restart;
+        title: @tr("Refresh now");
+        summary: WeatherVM.updated-text;
+        chevron: true;
+        clicked => { WeatherVM.refresh(); }
+    }
+    SettingItem { glyph: Icons.cloud; title: @tr("Weather data by Open-Meteo.com"); info: true; }
+}
+
+component CalendarSettings inherits VerticalLayout {
+    alignment: start;
+    SettingHeader { text: @tr("Accounts"); }
+    SettingItem {
+        glyph: Icons.calendar;
+        title: "Google Calendar";
+        value-text: SettingsVM.calendar-google ? @tr("Connected") : @tr("Not connected");
+        info: true;
+    }
+    SettingItem {
+        glyph: Icons.calendar;
+        title: "Outlook";
+        summary: @tr("Link accounts and set the sync interval in CatToolbox");
+        value-text: SettingsVM.calendar-outlook ? @tr("Connected") : @tr("Not connected");
+        info: true;
+    }
+    SettingHeader { text: @tr("Notifications"); }
+    SettingItem {
+        glyph: Icons.clock;
+        title: @tr("Remind before event");
+        value-text: SettingsVM.calendar-remind == 0 ? @tr("Off") : @tr("{} min", SettingsVM.calendar-remind);
+        clicked => {
+            Picker.ask(@tr("Remind before event"), "calendar.remind", SettingsVM.calendar-remind,
+                [{ label: @tr("Off"), value: "0" }, { label: @tr("{} min", 5), value: "5" }, { label: @tr("{} min", 10), value: "10" },
+                 { label: @tr("{} min", 15), value: "15" }, { label: @tr("{} min", 30), value: "30" }, { label: @tr("{} min", 60), value: "60" }]);
+        }
+    }
+    SettingItem {
+        glyph: Icons.volume;
+        title: @tr("Alert sound");
+        summary: @tr("Play a sound with the reminder");
+        is-switch: true;
+        checked: SettingsVM.calendar-sound;
+        enabled: SettingsVM.calendar-remind > 0;
+        toggled(on) => { SettingsVM.set-bool("calendar.sound", on); }
+    }
+}
+
+component PcSettings inherits VerticalLayout {
+    alignment: start;
+    SettingHeader { text: @tr("Safety"); }
+    SettingItem {
+        glyph: Icons.lock;
+        title: @tr("Confirm power actions");
+        summary: @tr("Ask before sleep, restart and shut down");
+        is-switch: true;
+        checked: SettingsVM.pc-confirm-power;
+        toggled(on) => { SettingsVM.set-bool("pc.confirmPower", on); }
+    }
+}
+
+component AppearanceSettings inherits VerticalLayout {
+    alignment: start;
+    function accent-label(n: string) -> string {
+        return n == "red" ? @tr("Red") : n == "orange" ? @tr("Orange") : n == "yellow" ? @tr("Yellow")
+             : n == "green" ? @tr("Green") : n == "blue" ? @tr("Blue") : n == "indigo" ? @tr("Indigo")
+             : n == "violet" ? @tr("Violet") : n == "white" ? @tr("White") : @tr("Black");
+    }
+    function accent-swatch(n: string) -> color {
+        return n == "red" ? #FF4D4D : n == "orange" ? #FF8A1F : n == "yellow" ? #E4FF1A
+             : n == "green" ? #3DDC84 : n == "blue" ? #2F9BFF : n == "indigo" ? #7B6CFF
+             : n == "violet" ? #C264FF : n == "white" ? #F2F2F2 : #111111;
+    }
+
+    SettingHeader { text: @tr("Theme"); }
+    SettingItem {
+        glyph: Icons.moon;
+        title: @tr("Theme mode");
+        summary: SettingsVM.appearance-mode == "auto" ? @tr("Dark during the night hours set in System") : "";
+        value-text: SettingsVM.appearance-mode == "dark" ? @tr("Dark") : SettingsVM.appearance-mode == "light" ? @tr("Light") : @tr("Auto (night hours)");
+        clicked => {
+            Picker.ask(@tr("Theme mode"), "appearance.mode", SettingsVM.appearance-mode,
+                [{ label: @tr("Dark"), value: "dark" }, { label: @tr("Light"), value: "light" }, { label: @tr("Auto (night hours)"), value: "auto" }]);
+        }
+    }
+    SettingItem {
+        glyph: Icons.palette;
+        title: @tr("Accent color");
+        value-text: accent-label(SettingsVM.appearance-accent);
+        clicked => {
+            Picker.ask(@tr("Accent color"), "appearance.accent", SettingsVM.appearance-accent, [
+                { label: accent-label("red"), value: "red", swatch: accent-swatch("red") },
+                { label: accent-label("orange"), value: "orange", swatch: accent-swatch("orange") },
+                { label: accent-label("yellow"), value: "yellow", swatch: accent-swatch("yellow") },
+                { label: accent-label("green"), value: "green", swatch: accent-swatch("green") },
+                { label: accent-label("blue"), value: "blue", swatch: accent-swatch("blue") },
+                { label: accent-label("indigo"), value: "indigo", swatch: accent-swatch("indigo") },
+                { label: accent-label("violet"), value: "violet", swatch: accent-swatch("violet") },
+                { label: accent-label("white"), value: "white", swatch: accent-swatch("white") },
+                { label: accent-label("black"), value: "black", swatch: accent-swatch("black") }]);
+        }
+    }
+}
+
+component AboutSettings inherits VerticalLayout {
+    alignment: start;
+    SettingHeader { text: @tr("Software"); }
+    SettingItem { glyph: Icons.chip; title: @tr("Version"); value-text: SettingsVM.about-version; info: true; }
+    SettingItem { glyph: Icons.clock; title: @tr("Build date"); value-text: SettingsVM.about-build; info: true; }
+    SettingItem { glyph: Icons.apps; title: @tr("UI toolkit"); value-text: SettingsVM.about-toolkit; info: true; }
+    SettingItem { glyph: Icons.server; title: @tr("Backend"); value-text: SettingsVM.about-backend; info: true; }
+    SettingHeader { text: @tr("Device"); }
+    SettingItem { glyph: Icons.pin; title: @tr("Host name"); value-text: SettingsVM.about-host; info: true; }
+    SettingItem { glyph: Icons.gear; title: @tr("Operating system"); value-text: SettingsVM.about-os; info: true; }
+}
+
+// Master-detail: a narrow icon rail on the left, the selected category on the right.
+// Implemented so far: weather, calendar, PC, appearance, about. (Network, system and licences are still on the Qt side.)
+export component SettingsPage inherits Rectangle {
+    property <int> current: 0;
+
+    HorizontalLayout {
+        padding: Theme.gap;
+        spacing: Theme.gap;
+
+        Rectangle {
+            width: 64px;
+            background: Theme.surface-container;
+            border-radius: Theme.radius;
+            VerticalLayout {
+                padding: 6px;
+                for g[i] in [Icons.cloud, Icons.bell, Icons.monitor, Icons.palette, Icons.info]: Rectangle {
+                    border-radius: 16px;
+                    background: i == root.current ? Theme.secondary-container : transparent;
+                    Rectangle { border-radius: 16px; background: Theme.ink-surface; opacity: t.pressed ? 0.12 : 0; }
+                    Icon { text: g; size: 24px; color: i == root.current ? Theme.ink-secondary-container : Theme.ink-surface-variant; }
+                    t := TouchArea { clicked => { root.current = i; } }
+                }
+            }
+        }
+
+        Card {
+            horizontal-stretch: 1;
+            Flickable {
+                if root.current == 0: WeatherSettings {}
+                if root.current == 1: CalendarSettings {}
+                if root.current == 2: PcSettings {}
+                if root.current == 3: AppearanceSettings {}
+                if root.current == 4: AboutSettings {}
+            }
+        }
+    }
+}
+
+// Pomodoro durations, cycle and alerts (opened from the Pomodoro card).
+export component PomodoroSettingsPage inherits Rectangle {
+    HorizontalLayout {
+        padding: Theme.gap;
+        Card {
+            Flickable {
+                VerticalLayout {
+                    alignment: start;
+                    SettingHeader { text: @tr("Durations"); }
+                    SettingItem {
+                        glyph: Icons.play;
+                        title: @tr("Focus");
+                        value-text: @tr("{} min", SettingsVM.pomodoro-focus);
+                        clicked => {
+                            Picker.ask(@tr("Focus"), "pomodoro.focus", SettingsVM.pomodoro-focus,
+                                [{ label: @tr("{} min", 15), value: "15" }, { label: @tr("{} min", 20), value: "20" },
+                                 { label: @tr("{} min", 25), value: "25" }, { label: @tr("{} min", 30), value: "30" },
+                                 { label: @tr("{} min", 45), value: "45" }, { label: @tr("{} min", 50), value: "50" },
+                                 { label: @tr("{} min", 60), value: "60" }, { label: @tr("{} min", 90), value: "90" }]);
+                        }
+                    }
+                    SettingItem {
+                        glyph: Icons.pause;
+                        title: @tr("Short break");
+                        value-text: @tr("{} min", SettingsVM.pomodoro-short);
+                        clicked => {
+                            Picker.ask(@tr("Short break"), "pomodoro.short", SettingsVM.pomodoro-short,
+                                [{ label: @tr("{} min", 3), value: "3" }, { label: @tr("{} min", 5), value: "5" },
+                                 { label: @tr("{} min", 10), value: "10" }, { label: @tr("{} min", 15), value: "15" }]);
+                        }
+                    }
+                    SettingItem {
+                        glyph: Icons.moon;
+                        title: @tr("Long break");
+                        value-text: @tr("{} min", SettingsVM.pomodoro-long);
+                        clicked => {
+                            Picker.ask(@tr("Long break"), "pomodoro.long", SettingsVM.pomodoro-long,
+                                [{ label: @tr("{} min", 10), value: "10" }, { label: @tr("{} min", 15), value: "15" },
+                                 { label: @tr("{} min", 20), value: "20" }, { label: @tr("{} min", 30), value: "30" }]);
+                        }
+                    }
+                    SettingHeader { text: @tr("Cycle"); }
+                    SettingItem {
+                        glyph: Icons.sync;
+                        title: @tr("Focus rounds before long break");
+                        value-text: "\{SettingsVM.pomodoro-rounds}";
+                        clicked => {
+                            Picker.ask(@tr("Focus rounds before long break"), "pomodoro.rounds", SettingsVM.pomodoro-rounds,
+                                [{ label: "2", value: "2" }, { label: "3", value: "3" }, { label: "4", value: "4" },
+                                 { label: "5", value: "5" }, { label: "6", value: "6" }]);
+                        }
+                    }
+                    SettingItem {
+                        glyph: Icons.play;
+                        title: @tr("Start next focus automatically");
+                        summary: @tr("When off, the timer waits after each break");
+                        is-switch: true;
+                        checked: SettingsVM.pomodoro-auto-next;
+                        toggled(on) => { SettingsVM.set-bool("pomodoro.autoNext", on); }
+                    }
+                    SettingHeader { text: @tr("Alerts"); }
+                    SettingItem {
+                        glyph: Icons.bell;
+                        title: @tr("Sound when a phase ends");
+                        is-switch: true;
+                        checked: SettingsVM.pomodoro-sound;
+                        toggled(on) => { SettingsVM.set-bool("pomodoro.sound", on); }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -8,6 +8,8 @@ import { RbButton } from "../components/rb-button.slint";
 import { ProgressRing } from "../components/progress-ring.slint";
 
 component PomodoroCard inherits Card {
+    clickable: true;
+    clicked => { Nav.screen = Screen.pomodoro; }
     property <bool> running: PomodoroVM.phase != PomodoroPhase.idle && PomodoroVM.phase != PomodoroPhase.paused;
 
     HorizontalLayout {

@@ -7,12 +7,13 @@
 //
 // Options: --exit-after <ms>  quit by itself (smoke test)
 //          --snapshot <png>   save a screenshot after 700 ms and quit (window is placed off screen)
-//          --screen <name>    open weather | calendar | apps | pc at start
+//          --screen <name>    open weather | calendar | apps | pc | settings | pomodoro at start
 #include "ClockViewModel.h"
 #include "MockBackend.h"
 #include "CalendarViewModel.h"
 #include "LauncherViewModel.h"
 #include "PcViewModel.h"
+#include "SettingsViewModel.h"
 #include "PomodoroViewModel.h"
 #include "WeatherViewModel.h"
 #include "app.h"
@@ -41,6 +42,8 @@ int main(int argc, char **argv)
     if (screen == "weather") ui->global<Nav>().set_screen(Screen::Weather);
     else if (screen == "calendar") ui->global<Nav>().set_screen(Screen::Calendar);
     else if (screen == "apps") ui->global<Nav>().set_screen(Screen::Apps);
+    else if (screen == "settings") ui->global<Nav>().set_screen(Screen::Settings);
+    else if (screen == "pomodoro") ui->global<Nav>().set_screen(Screen::Pomodoro);
     else if (screen == "pc") ui->global<Nav>().set_page(1);
     MockBackend backend;
     ClockViewModel clock(*ui);
@@ -49,6 +52,7 @@ int main(int argc, char **argv)
     CalendarViewModel calendar(*ui, backend);
     LauncherViewModel launcher(*ui, backend);
     PcViewModel pc(*ui, backend);
+    SettingsViewModel settings(*ui, backend);
 
     slint::Timer tick;
     tick.start(slint::TimerMode::Repeated, std::chrono::seconds(1), [&backend] { backend.tick(); });

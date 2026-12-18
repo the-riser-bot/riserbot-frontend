@@ -49,6 +49,19 @@ struct LauncherApp {
     std::string id, name, icon;   // the desktop agent owns the real command; the UI only sends the id
 };
 
+// One setting value. Keys are dotted, like the backend config: "pomodoro.focus", "appearance.accent", ...
+struct SettingValue {
+    bool b = false;
+    int i = 0;
+    std::string s;
+    enum class Type { Bool, Int, String } type = Type::String;
+
+    static SettingValue ofBool(bool v) { SettingValue x; x.type = Type::Bool; x.b = v; return x; }
+    static SettingValue ofInt(int v) { SettingValue x; x.type = Type::Int; x.i = v; return x; }
+    static SettingValue ofString(std::string v) { SettingValue x; x.type = Type::String; x.s = std::move(v); return x; }
+};
+using SettingsMap = std::map<std::string, SettingValue>;
+
 struct PcMacro {
     std::string id, name;   // built-in ids (mute, screenshot, lock) are translated by the View; others show `name`
 };
@@ -80,4 +93,7 @@ public:
     virtual void setCalendarListener(std::function<void(const std::vector<CalendarEvent> &)> fn) = 0;
     virtual void setLauncherListener(std::function<void(const std::vector<LauncherApp> &)> fn) = 0;
     virtual void setPcListener(std::function<void(const PcSnapshot &)> fn) = 0;
+    // Several ViewModels depend on settings (units, theme, durations), so this one adds a listener.
+    // Change a setting with command("settings.set", {{"key", ...}, {"value", ...}}).
+    virtual void addSettingsListener(std::function<void(const SettingsMap &)> fn) = 0;
 };

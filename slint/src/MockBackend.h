@@ -12,8 +12,9 @@ class MockBackend : public IBackend {
 public:
     struct Durations { int focus = 25 * 60; int shortBreak = 5 * 60; int longBreak = 15 * 60; };
 
-    MockBackend() = default;
-    explicit MockBackend(Durations d) : m_d(d) {}
+    MockBackend();
+    // Fixed phase lengths in seconds (tests); the settings then do not change them. Auto-next is off.
+    explicit MockBackend(Durations d);
 
     void command(const std::string &type, const Args &args = {}) override;
     void setPomodoroListener(std::function<void(const PomodoroSnapshot &)> fn) override;
@@ -21,6 +22,7 @@ public:
     void setCalendarListener(std::function<void(const std::vector<CalendarEvent> &)> fn) override;
     void setLauncherListener(std::function<void(const std::vector<LauncherApp> &)> fn) override;
     void setPcListener(std::function<void(const PcSnapshot &)> fn) override;
+    void addSettingsListener(std::function<void(const SettingsMap &)> fn) override;
     void tick();   // one second passed
 
 private:
@@ -30,7 +32,15 @@ private:
     void pcCommand(const std::string &type, const Args &args);
     void enter(PomodoroSnapshot::Phase p, int seconds);
 
+    void applySettings();
+    void publishSettings();
+    int settingInt(const char *key) const;
+    bool settingBool(const char *key) const;
+
     Durations m_d;
+    bool m_fixedDurations = false;
+    SettingsMap m_settings;
+    std::vector<std::function<void(const SettingsMap &)>> m_settingsListeners;
     PomodoroSnapshot m_s;
     std::function<void(const PomodoroSnapshot &)> m_listener;
     PcSnapshot m_pc;

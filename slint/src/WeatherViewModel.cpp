@@ -7,23 +7,34 @@
 #include <cstdio>
 #include <memory>
 
-namespace {
-
-slint::SharedString temp(double c)
-{
-    char b[16];
-    std::snprintf(b, sizeof b, "%.0f\u00b0", c);
-    return slint::SharedString(b);
-}
-
-}   // namespace
-
-WeatherViewModel::WeatherViewModel(MainWindow &ui, IBackend &backend)
+WeatherViewModel::WeatherViewModel(MainWindow &ui, IBackend &backend) : m_ui(ui)
 {
     ui.global<WeatherVM>().on_refresh([&backend] { backend.command("weather.refresh"); });
 
-    backend.setWeatherListener([&ui](const WeatherSnapshot &w) {
-        auto &g = ui.global<WeatherVM>();
+    backend.setWeatherListener([this](const WeatherSnapshot &w) {
+        m_w = w;
+        m_hasData = true;
+        render();
+    });
+    backend.addSettingsListener([this](const SettingsMap &m) {
+        auto it = m.find("weather.units");
+        m_imperial = it != m.end() && it->second.s == "imperial";
+        if (m_hasData)
+            render();
+    });
+}
+
+void WeatherViewModel::render()
+{
+    const WeatherSnapshot &w = m_w;
+    // 27.4 -> "27\u00b0" (the unit letter is not shown, like the Qt UI shows only the degree sign)
+    auto temp = [this](double c) {
+        char b[16];
+        std::snprintf(b, sizeof b, "%.0f\u00b0", m_imperial ? c * 9.0 / 5.0 + 32.0 : c);
+        return slint::SharedString(b);
+    };
+    {
+        auto &g = m_ui.global<WeatherVM>();
         g.set_temp_text(temp(w.tempC));
         g.set_feels_text(temp(w.feelsC));
         g.set_humidity_text(slint::SharedString(std::to_string(w.humidity) + "%"));
@@ -34,8 +45,7 @@ WeatherViewModel::WeatherViewModel(MainWindow &ui, IBackend &backend)
         const std::string at = rb::timeText(w.updatedAtMs);
         g.set_updated_text(slint::SharedString((w.stale ? "Offline \u00b7 updated " : "Updated ") + at));
         if (!w.forecast.empty())
-            g.set_high_low_text(slint::SharedString(
-                std::to_string(w.forecast[0].hi) + "\u00b0 / " + std::to_string(w.forecast[0].lo) + "\u00b0"));
+            g.set_high_low_text(slint::SharedString(std::string(temp(w.forecast[0].hi).data()) + " / " + temp(w.forecast[0].lo).data()));
 
         // the next five days; the bars share one scale (lowest lo .. highest hi)
         std::vector<ForecastDay> rows;
@@ -59,5 +69,5 @@ WeatherViewModel::WeatherViewModel(MainWindow &ui, IBackend &backend)
             rows.push_back(r);
         }
         g.set_forecast(std::make_shared<slint::VectorModel<ForecastDay>>(std::move(rows)));
-    });
+    }
 }

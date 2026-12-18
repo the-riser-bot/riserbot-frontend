@@ -48,6 +48,15 @@ int main()
     b.command("pomodoro.start"); ticks(b, 3);
     CHECK(s.phase == Phase::LongBreak && s.remainingSec == 4);   // every 4th round
 
+    // settings reach the state machine: focus 2 min
+    MockBackend m;
+    PomodoroSnapshot t;
+    m.setPomodoroListener([&](const PomodoroSnapshot &x) { t = x; });
+    m.command("settings.set", {{"key", "pomodoro.focus"}, {"value", "2"}});
+    m.command("pomodoro.start");
+    CHECK(t.totalSec == 120);
+    m.command("settings.set", {{"key", "no.such.key"}, {"value", "1"}});   // unknown key: ignored
+
     std::puts("ok");
     return 0;
 }

@@ -6,6 +6,69 @@
 
 using Phase = PomodoroSnapshot::Phase;
 
+namespace {
+
+SettingsMap defaultSettings()
+{
+    using V = SettingValue;
+    return {
+        {"weather.units", V::ofString("metric")},
+        {"weather.interval", V::ofInt(15)},
+        {"weather.city", V::ofString("Taipei")},
+        {"calendar.google", V::ofBool(true)},
+        {"calendar.outlook", V::ofBool(false)},
+        {"calendar.remind", V::ofInt(10)},
+        {"calendar.sound", V::ofBool(true)},
+        {"pomodoro.focus", V::ofInt(25)},
+        {"pomodoro.short", V::ofInt(5)},
+        {"pomodoro.long", V::ofInt(15)},
+        {"pomodoro.rounds", V::ofInt(4)},
+        {"pomodoro.autoNext", V::ofBool(true)},
+        {"pomodoro.sound", V::ofBool(true)},
+        {"pc.confirmPower", V::ofBool(true)},
+        {"appearance.mode", V::ofString("dark")},
+        {"appearance.accent", V::ofString("blue")},
+        {"system.nightFrom", V::ofInt(22)},
+        {"system.nightTo", V::ofInt(7)},
+    };
+}
+
+}   // namespace
+
+MockBackend::MockBackend() : m_settings(defaultSettings())
+{
+    applySettings();
+}
+
+MockBackend::MockBackend(Durations d) : m_d(d), m_fixedDurations(true), m_settings(defaultSettings())
+{
+    m_settings["pomodoro.autoNext"] = SettingValue::ofBool(false);
+}
+
+int MockBackend::settingInt(const char *key) const { return m_settings.at(key).i; }
+bool MockBackend::settingBool(const char *key) const { return m_settings.at(key).b; }
+
+void MockBackend::applySettings()
+{
+    if (m_fixedDurations)
+        return;
+    m_d.focus = settingInt("pomodoro.focus") * 60;
+    m_d.shortBreak = settingInt("pomodoro.short") * 60;
+    m_d.longBreak = settingInt("pomodoro.long") * 60;
+}
+
+void MockBackend::addSettingsListener(std::function<void(const SettingsMap &)> fn)
+{
+    m_settingsListeners.push_back(std::move(fn));
+    m_settingsListeners.back()(m_settings);
+}
+
+void MockBackend::publishSettings()
+{
+    for (auto &l : m_settingsListeners)
+        l(m_settings);
+}
+
 void MockBackend::setPomodoroListener(std::function<void(const PomodoroSnapshot &)> fn)
 {
     m_listener = std::move(fn);
@@ -27,6 +90,19 @@ void MockBackend::enter(Phase p, int seconds)
 
 void MockBackend::command(const std::string &type, const Args &args)
 {
+    if (type == "settings.set") {
+        auto k = args.find("key"), v = args.find("value");
+        auto cur = k == args.end() ? m_settings.end() : m_settings.find(k->second);
+        if (cur == m_settings.end() || v == args.end())
+            return;   // unknown key
+        SettingValue &s = cur->second;
+        if (s.type == SettingValue::Type::Bool) s.b = v->second == "true";
+        else if (s.type == SettingValue::Type::Int) s.i = std::atoi(v->second.c_str());
+        else s.s = v->second;
+        applySettings();
+        publishSettings();
+        return;
+    }
     if (type.rfind("pc.", 0) == 0) {
         pcCommand(type, args);
         return;
@@ -57,14 +133,18 @@ void MockBackend::tick()
     }
     if (m_s.phase == Phase::Focus) {
         ++m_s.todayCount;
-        if (m_s.round % 4 == 0)
+        if (m_s.round % settingInt("pomodoro.rounds") == 0)
             enter(Phase::LongBreak, m_d.longBreak);
         else
             enter(Phase::ShortBreak, m_d.shortBreak);
     } else {   // a break ended
         ++m_s.round;
-        m_s.phase = Phase::Idle;
-        m_s.remainingSec = m_s.totalSec = 0;
+        if (settingBool("pomodoro.autoNext"))
+            enter(Phase::Focus, m_d.focus);
+        else {
+            m_s.phase = Phase::Idle;
+            m_s.remainingSec = m_s.totalSec = 0;
+        }
     }
     publish();
 }

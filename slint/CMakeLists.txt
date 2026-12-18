@@ -24,7 +24,8 @@ add_library(rb_ui STATIC
     src/WeatherViewModel.cpp
     src/CalendarViewModel.cpp
     src/LauncherViewModel.cpp
-    src/PcViewModel.cpp)
+    src/PcViewModel.cpp
+    src/SettingsViewModel.cpp)
 slint_target_sources(rb_ui ui/app.slint)
 target_link_libraries(rb_ui PUBLIC Slint::Slint rb_core)
 

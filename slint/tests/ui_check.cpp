@@ -1,7 +1,7 @@
 // ui_check.cpp - checks the real UI without showing a window (Slint testing backend, synthetic clicks).
 //
-//   no args : click through the UI and assert the ViewModel/backend state (ctest runs this)
-//   --shot <home|pc|weather|calendar|apps> <out.png> : save a screenshot of one screen
+// Clicks through the UI and asserts the ViewModel/backend state (ctest runs this).
+// Screenshots are not possible with the testing backend (no renderer): use `riserbot-slint --snapshot`.
 //
 // Click positions are in window coordinates of the 800x480 layout.
 #include "CalendarViewModel.h"
@@ -10,9 +10,9 @@
 #include "MockBackend.h"
 #include "PcViewModel.h"
 #include "PomodoroViewModel.h"
+#include "SettingsViewModel.h"
 #include "WeatherViewModel.h"
 #include "app.h"
-#include "png.h"
 
 // Testing helpers of the SDK. The stable slint::testing API needs a Slint build with the testing and
 // experimental features, which the prebuilt package may not have; the private helpers are there.
@@ -35,6 +35,7 @@ struct Fixture {
     std::unique_ptr<CalendarViewModel> calendar;
     std::unique_ptr<LauncherViewModel> launcher;
     std::unique_ptr<PcViewModel> pc;
+    std::unique_ptr<SettingsViewModel> settings;
     MainWindow &ui() { return **handle; }
 
     Fixture()
@@ -46,35 +47,19 @@ struct Fixture {
         calendar = std::make_unique<CalendarViewModel>(ui(), backend);
         launcher = std::make_unique<LauncherViewModel>(ui(), backend);
         pc = std::make_unique<PcViewModel>(ui(), backend);
+        settings = std::make_unique<SettingsViewModel>(ui(), backend);
         ui().window().set_size(slint::LogicalSize({800, 480}));
         ui().show();
     }
     void click(float x, float y) { slint::private_api::testing::send_mouse_click(&ui(), x, y); }
 };
 
-bool shot(Fixture &f, const std::string &file)
-{
-    auto buf = f.ui().window().take_snapshot();
-    if (!buf) { std::printf("snapshot not available\n"); return false; }
-    return png::write(file, reinterpret_cast<const std::uint8_t *>(buf->begin()), int(buf->width()), int(buf->height()));
-}
-
 }   // namespace
 
-int main(int argc, char **argv)
+int main()
 {
     slint::cbindgen_private::slint_testing_init_backend();   // windows stay off screen
     Fixture f;
-
-    if (argc >= 4 && !std::strcmp(argv[1], "--shot")) {
-        const std::string s = argv[2];
-        if (s == "weather") f.ui().global<Nav>().set_screen(Screen::Weather);
-        else if (s == "calendar") f.ui().global<Nav>().set_screen(Screen::Calendar);
-        else if (s == "apps") f.ui().global<Nav>().set_screen(Screen::Apps);
-        else if (s == "pc") f.ui().global<Nav>().set_page(1);
-        slint::private_api::testing::mock_elapsed_time(500);   // let the page animation finish
-        return shot(f, argv[3]) ? 0 : 1;
-    }
 
     auto &pom = f.ui().global<PomodoroVM>();
     CHECK(pom.get_phase() == PomodoroPhase::Idle);
@@ -98,6 +83,17 @@ int main(int argc, char **argv)
     CHECK(!pc.get_muted());
     f.click(540, 255);
     CHECK(pc.get_muted());
+
+    // settings: the gear opens the screen; choosing "light" switches the palette; durations reach the backend
+    f.ui().global<Nav>().set_page(0);
+    f.click(780, 466);
+    CHECK(f.ui().global<Nav>().get_screen() == Screen::Settings);
+    f.ui().global<Nav>().set_screen(Screen::Home);
+    CHECK(f.ui().global<Palette>().get_dark());
+    f.ui().global<SettingsVM>().invoke_set_choice("appearance.mode", "light");
+    CHECK(!f.ui().global<Palette>().get_dark());
+    f.ui().global<SettingsVM>().invoke_set_choice("pomodoro.focus", "50");
+    CHECK(f.ui().global<SettingsVM>().get_pomodoro_focus() == 50);
 
     std::printf("ok\n");
     return 0;

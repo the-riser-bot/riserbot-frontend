@@ -7,10 +7,15 @@ import { CalendarPage } from "pages/calendar.slint";
 import { AppsPage } from "pages/apps.slint";
 import { AppScreen } from "components/app-screen.slint";
 import { PageDots } from "components/page-dots.slint";
+import { SettingsPage, PomodoroSettingsPage } from "pages/settings.slint";
+import { Picker, PickerDialog } from "picker.slint";
+import { Icons } from "generated/icons.slint";
+import { Icon } from "components/icon.slint";
 
 // C++ needs the globals and enums re-exported from the window file to see them.
-export { ClockVM, PomodoroVM, PomodoroPhase, WeatherVM, CalendarVM, LauncherVM, PcVM } from "viewmodels.slint";
+export { ClockVM, PomodoroVM, PomodoroPhase, WeatherVM, CalendarVM, LauncherVM, PcVM, SettingsVM } from "viewmodels.slint";
 export { Nav, Screen } from "nav.slint";
+export { Palette } from "generated/palette.slint";
 
 export component MainWindow inherits Window {
     title: "RiserBot";
@@ -20,7 +25,7 @@ export component MainWindow inherits Window {
     default-font-family: "Google Sans Flex";
 
     property <int> page-count: 2;
-    property <length> dots-h: 20px;
+    property <length> dots-h: 28px;
 
     // swipe pages (a swipe left shows the next one, wrapping around)
     Rectangle {
@@ -47,15 +52,29 @@ export component MainWindow inherits Window {
         count: page-count;
         current: Nav.page;
     }
+    Rectangle {   // settings button until the quick panel is ported
+        x: parent.width - 48px;
+        y: parent.height - dots-h;
+        width: 40px;
+        height: dots-h;
+        Icon { text: Icons.gear; size: 20px; color: Theme.ink-surface-variant; }
+        TouchArea { clicked => { Nav.screen = Screen.settings; } }
+    }
 
     if Nav.screen != Screen.home: AppScreen {
         title: Nav.screen == Screen.weather ? @tr("Weather")
              : Nav.screen == Screen.calendar ? @tr("Calendar")
+             : Nav.screen == Screen.settings ? @tr("Settings")
+             : Nav.screen == Screen.pomodoro ? @tr("Pomodoro")
              : @tr("Quick launch");
         back => { Nav.screen = Screen.home; }
 
         if Nav.screen == Screen.weather: WeatherPage {}
         if Nav.screen == Screen.calendar: CalendarPage {}
         if Nav.screen == Screen.apps: AppsPage {}
+        if Nav.screen == Screen.settings: SettingsPage {}
+        if Nav.screen == Screen.pomodoro: PomodoroSettingsPage {}
     }
+
+    if Picker.open: PickerDialog {}
 }

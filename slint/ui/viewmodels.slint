@@ -103,3 +103,36 @@ export global PcVM {
     callback set-brightness(int);
     callback run-macro(string);
 }
+
+// ---- settings ----
+// Every key of the backend config that a screen shows has one property here ("pomodoro.autoNext" -> pomodoro-auto-next).
+// The View changes a setting only through the set-* callbacks; the new value comes back as the property.
+export global SettingsVM {
+    in property <string> weather-units;       // metric | imperial
+    in property <int> weather-interval;       // minutes
+    in property <string> weather-city;
+    in property <bool> calendar-google;
+    in property <bool> calendar-outlook;
+    in property <int> calendar-remind;        // minutes before; 0 = off
+    in property <bool> calendar-sound;
+    in property <int> pomodoro-focus;         // minutes
+    in property <int> pomodoro-short;
+    in property <int> pomodoro-long;
+    in property <int> pomodoro-rounds;
+    in property <bool> pomodoro-auto-next;
+    in property <bool> pomodoro-sound;
+    in property <bool> pc-confirm-power;
+    in property <string> appearance-mode;     // dark | light | auto
+    in property <string> appearance-accent;
+
+    // About (read-only)
+    in property <string> about-version;
+    in property <string> about-build;
+    in property <string> about-toolkit;
+    in property <string> about-backend;
+    in property <string> about-host;
+    in property <string> about-os;
+
+    callback set-bool(string, bool);          // key, value
+    callback set-choice(string, string);      // key, value as text; the ViewModel converts to the key's type
+}
