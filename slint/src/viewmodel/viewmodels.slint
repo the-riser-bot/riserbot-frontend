@@ -129,6 +129,8 @@ export global SettingsVM {
     in property <bool> pomodoro-auto-next;
     in property <bool> pomodoro-sound;
     in property <bool> pc-confirm-power;
+    in property <bool> pc-token-set;       // the desktop connection token is set (the token itself is write-only)
+    callback set-agent-token(string);
     in property <string> appearance-mode;     // dark | light | auto
     in property <string> appearance-accent;
     in property <string> appearance-clock-font;   // system | lcd | pixel | aldrich | bungee
@@ -221,6 +223,7 @@ export global DebugLogVM {
     in property <string> filter: "all";   // all | ipc | other
     callback set-filter(string);
     callback clear();
+    callback set-mode(string);     // "password" | "token": which rule `valid` checks
 }
 
 // ---- licence text page (Settings > Licences) ----
@@ -241,4 +244,5 @@ export global TextEntryVM {
     callback type(string);         // append (a key press, or a physical key)
     callback backspace();
     callback clear();
+    callback set-mode(string);     // "password" | "token": which rule `valid` checks
 }

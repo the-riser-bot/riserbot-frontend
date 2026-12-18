@@ -1,7 +1,7 @@
 import { Theme } from "theme.slint";
 import { Nav, Screen } from "nav.slint";
 import { Icons } from "generated/icons.slint";
-import { PcVM, NetworkVM, SettingsVM, ReminderVM, TextEntryVM } from "../viewmodel/viewmodels.slint";
+import { PcVM, NetworkVM, SettingsVM, ReminderVM, TextEntryVM, LinkVM } from "../viewmodel/viewmodels.slint";
 import { Icon } from "components/icon.slint";
 import { RbButton } from "components/rb-button.slint";
 import { DialogSurface } from "components/dialog-surface.slint";
@@ -151,17 +151,28 @@ export component ReminderPopup inherits Rectangle {
 export global TextEntry {
     in-out property <bool> open: false;
     in-out property <string> ssid;
+    in-out property <string> kind: "password";   // password (Wi-Fi) | token (desktop connection)
     in-out property <bool> reveal: false;
+    // the token cannot be sent while the backend is down: Save greys out
+    out property <bool> can-submit: TextEntryVM.valid && (self.kind != "token" || LinkVM.state != "offline");
 
     public function ask-password(ssid: string) {
-        TextEntryVM.clear();
+        self.kind = "password";
+        TextEntryVM.set-mode("password");
         self.ssid = ssid;
         self.reveal = false;
         self.open = true;
     }
+    public function ask-token() {
+        self.kind = "token";
+        TextEntryVM.set-mode("token");
+        self.reveal = false;
+        self.open = true;
+    }
     public function submit() {
-        if (TextEntryVM.valid) {
-            NetworkVM.connect(self.ssid, TextEntryVM.text);
+        if (self.can-submit) {
+            if (self.kind == "token") { SettingsVM.set-agent-token(TextEntryVM.text); }
+            else { NetworkVM.connect(self.ssid, TextEntryVM.text); }
             TextEntryVM.clear();
             self.open = false;
         }
@@ -191,7 +202,7 @@ export component TextEntryDialog inherits Rectangle {
     VerticalLayout {
         padding: 16px;
         spacing: 12px;
-        Text { text: @tr("Password for {}", TextEntry.ssid); color: Theme.ink-surface; font-size: 24px; overflow: elide; vertical-stretch: 0; }
+        Text { text: TextEntry.kind == "token" ? @tr("New connection token") : @tr("Password for {}", TextEntry.ssid); color: Theme.ink-surface; font-size: 24px; overflow: elide; vertical-stretch: 0; }
         HorizontalLayout {
             vertical-stretch: 0;
             spacing: 8px;
@@ -217,9 +228,9 @@ export component TextEntryDialog inherits Rectangle {
         HorizontalLayout {
             vertical-stretch: 0;
             spacing: 8px;
-            Text { text: @tr("8 to 63 characters"); color: Theme.ink-surface-variant; font-size: 14px; vertical-alignment: center; horizontal-stretch: 1; }
+            Text { text: TextEntry.kind == "token" ? @tr("8 to 63 characters, no spaces. The PC app disconnects until it uses the new token.") : @tr("8 to 63 characters"); wrap: word-wrap; color: Theme.ink-surface-variant; font-size: 14px; vertical-alignment: center; horizontal-stretch: 1; }
             RbButton { text: @tr("Cancel"); flat: true; clicked => { TextEntry.cancel(); } }
-            RbButton { text: @tr("Connect"); primary: true; enabled: TextEntryVM.valid; clicked => { TextEntry.submit(); } }
+            RbButton { text: TextEntry.kind == "token" ? @tr("Save") : @tr("Connect"); primary: true; enabled: TextEntry.can-submit; clicked => { TextEntry.submit(); } }
         }
         Rectangle { vertical-stretch: 1; }
     }

@@ -20,7 +20,8 @@ add_library(rb_core STATIC
     src/model/MockBackend.cpp
     src/model/Json.cpp
     src/model/UnixSocket.cpp
-    src/util/TimeFormat.cpp)
+    src/util/TimeFormat.cpp
+    src/util/LocalIp.cpp)
 target_include_directories(rb_core PUBLIC src/model src/util)
 if(WIN32)
     target_link_libraries(rb_core PUBLIC ws2_32)

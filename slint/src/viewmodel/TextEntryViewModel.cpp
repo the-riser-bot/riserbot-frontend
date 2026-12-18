@@ -5,6 +5,13 @@
 
 namespace {
 constexpr size_t kMaxBytes = 64;
+
+bool validToken(const std::string &t)
+{
+    if (t.size() < 8 || t.size() > 63) return false;
+    for (unsigned char c : t) if (c < 0x21 || c > 0x7E) return false;   // printable, no spaces
+    return true;
+}
 }
 
 TextEntryViewModel::TextEntryViewModel(MainWindow &ui) : m_ui(ui)
@@ -24,6 +31,11 @@ TextEntryViewModel::TextEntryViewModel(MainWindow &ui) : m_ui(ui)
         }
         apply();
     });
+    g.on_set_mode([this](slint::SharedString m) {
+        m_token = m == "token";
+        m_text.clear();
+        apply();
+    });
     g.on_clear([this] {
         m_text.clear();
         apply();
@@ -39,5 +51,5 @@ void TextEntryViewModel::apply()
         if ((c & 0xC0) != 0x80) masked += "\xE2\x80\xA2";   // bullet, one per character
     g.set_text(slint::SharedString(m_text));
     g.set_masked(slint::SharedString(masked));
-    g.set_valid(NetworkViewModel::validPassword(m_text));
+    g.set_valid(m_token ? validToken(m_text) : NetworkViewModel::validPassword(m_text));
 }

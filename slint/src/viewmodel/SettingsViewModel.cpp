@@ -3,6 +3,7 @@
 #include "app.h"
 
 #include <chrono>
+#include <cstdio>
 #include <cstdlib>
 #include <ctime>
 
@@ -53,6 +54,10 @@ SettingsViewModel::SettingsViewModel(MainWindow &ui, IBackend &backend) : m_ui(u
         apply();
         m_backend.command("settings.set", {{"key", std::string(key)}, {"value", std::to_string(v)}});
     });
+    // write-only: the token goes to the backend and is never kept here; only the backend's "set" flag comes back
+    g.on_set_agent_token([this](slint::SharedString token) {
+        m_backend.command("settings.set", {{"key", "agent.token"}, {"value", std::string(token)}});
+    });
     g.on_reset_defaults([this] { m_backend.command("config.reset"); });
 
     g.set_about_version("0.1.0-slint");
@@ -80,9 +85,17 @@ void SettingsViewModel::apply()
     g.set_weather_interval(get(m_s, "weather.interval").i);
     g.set_weather_city(str(m_s, "weather.city"));
     {
-        const slint::SharedString lat = str(m_s, "weather.lat"), lon = str(m_s, "weather.lon");
-        g.set_weather_coords(lat.empty() || lon.empty() ? slint::SharedString() : slint::SharedString(std::string(lat.data()) + ", " + lon.data()));
+        auto num = [this](const char *k) -> std::string {
+            const SettingValue &v = get(m_s, k);
+            if (v.type != SettingValue::Type::Double) return {};
+            char b[32];
+            std::snprintf(b, sizeof b, "%.3f", v.d);
+            return b;
+        };
+        const std::string lat = num("weather.lat"), lon = num("weather.lon");
+        g.set_weather_coords(lat.empty() || lon.empty() ? slint::SharedString() : slint::SharedString(lat + ", " + lon));
     }
+    g.set_pc_token_set(get(m_s, "agent.tokenSet").b);
     g.set_calendar_google(get(m_s, "calendar.google").b);
     g.set_calendar_outlook(get(m_s, "calendar.outlook").b);
     g.set_calendar_remind(get(m_s, "calendar.remind").i);

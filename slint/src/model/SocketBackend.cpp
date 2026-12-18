@@ -1,6 +1,7 @@
 // SocketBackend.cpp - see SocketBackend.h.
 #include "SocketBackend.h"
 #include "DebugLog.h"
+#include "LocalIp.h"
 
 #include <algorithm>
 #include <cstdlib>
@@ -10,7 +11,7 @@ namespace {
 SettingValue toSetting(const Json &v)
 {
     if (v.isBool()) return SettingValue::ofBool(v.flag());
-    if (v.isNumber()) return SettingValue::ofInt(v.integer());
+    if (v.isNumber()) return v.isIntegral() ? SettingValue::ofInt(v.integer()) : SettingValue::ofDouble(v.num());
     return SettingValue::ofString(v.str());
 }
 
@@ -182,6 +183,7 @@ void SocketBackend::dispatch(const std::string &type, const Json &m, std::int64_
         m_net.wired = m["wired"].flag();
         m_net.ssid = m["ssid"].str();
         m_net.signal = m["signal"].integer();
+        m_net.ip = (m_net.connected || m_net.wired) ? rb::localIp() : std::string();   // the protocol carries no IP; read the NIC like the Qt UI
         if (m_netL) m_netL(m_net);
     } else if (type == "network.list") {
         m_net.scanning = m["scanning"].flag();

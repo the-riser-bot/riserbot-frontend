@@ -16,4 +16,5 @@ private:
 
     MainWindow &m_ui;
     std::string m_text;
+    bool m_token = false;   // desktop connection token rule (8 to 63 printable characters, no spaces) instead of Wi-Fi password
 };

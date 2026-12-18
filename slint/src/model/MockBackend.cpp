@@ -19,8 +19,9 @@ SettingsMap defaultSettings()
         {"weather.units", V::ofString("metric")},
         {"weather.interval", V::ofInt(15)},
         {"weather.city", V::ofString("Taipei")},
-        {"weather.lat", V::ofString("25.033")},   // shown only; the Qt mock keeps them as numbers
-        {"weather.lon", V::ofString("121.565")},
+        {"weather.lat", V::ofDouble(25.033)},
+        {"weather.lon", V::ofDouble(121.565)},
+        {"agent.tokenSet", V::ofBool(false)},
         {"calendar.google", V::ofBool(true)},
         {"calendar.outlook", V::ofBool(false)},
         {"calendar.remind", V::ofInt(10)},
@@ -70,6 +71,7 @@ void MockBackend::setStorePath(const std::string &path)
                 SettingValue &s = kv.second;
                 if (s.type == SettingValue::Type::Bool && v.isBool()) s.b = v.flag();
                 else if (s.type == SettingValue::Type::Int && v.isNumber()) s.i = v.integer();
+                else if (s.type == SettingValue::Type::Double && v.isNumber()) s.d = v.num();
                 else if (s.type == SettingValue::Type::String && v.isString()) s.s = v.str();
             }
         applySettings();
@@ -83,7 +85,7 @@ void MockBackend::saveSettings() const
     Json j = Json::object();
     for (const auto &kv : m_settings) {
         const SettingValue &s = kv.second;
-        j.set(kv.first, s.type == SettingValue::Type::Bool ? Json(s.b) : s.type == SettingValue::Type::Int ? Json(s.i) : Json(s.s));
+        j.set(kv.first, s.type == SettingValue::Type::Bool ? Json(s.b) : s.type == SettingValue::Type::Int ? Json(s.i) : s.type == SettingValue::Type::Double ? Json(s.d) : Json(s.s));
     }
     std::error_code ec;
     std::filesystem::create_directories(std::filesystem::path(m_storePath).parent_path(), ec);
@@ -158,6 +160,12 @@ void MockBackend::command(const std::string &type, const Args &args)
     }
     if (type == "settings.set") {
         auto k = args.find("key"), v = args.find("value");
+        if (k != args.end() && k->second == "agent.token" && v != args.end()) {   // write-only: only a flag is kept
+            m_settings["agent.tokenSet"].b = true;
+            saveSettings();
+            publishSettings();
+            return;
+        }
         auto cur = k == args.end() ? m_settings.end() : m_settings.find(k->second);
         if (cur == m_settings.end() || v == args.end())
             return;   // unknown key

@@ -57,6 +57,15 @@ int main()
     CHECK(t.totalSec == 120);
     m.command("settings.set", {{"key", "no.such.key"}, {"value", "1"}});   // unknown key: ignored
 
+    // write-only token: only the flag comes back, and numbers keep their fraction
+    SettingsMap last;
+    m.addSettingsListener([&](const SettingsMap &x) { last = x; });
+    CHECK(!last["agent.tokenSet"].b);
+    m.command("settings.set", {{"key", "agent.token"}, {"value", "secret-token-1"}});
+    CHECK(last["agent.tokenSet"].b);
+    CHECK(last.count("agent.token") == 0);
+    CHECK(last["weather.lat"].type == SettingValue::Type::Double && last["weather.lat"].d > 25.0 && last["weather.lat"].d < 25.1);
+
     std::puts("ok");
     return 0;
 }

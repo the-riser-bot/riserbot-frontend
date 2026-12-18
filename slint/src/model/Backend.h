@@ -53,11 +53,13 @@ struct LauncherApp {
 struct SettingValue {
     bool b = false;
     int i = 0;
+    double d = 0;   // Type::Double (weather.lat / weather.lon)
     std::string s;
-    enum class Type { Bool, Int, String } type = Type::String;
+    enum class Type { Bool, Int, Double, String } type = Type::String;
 
     static SettingValue ofBool(bool v) { SettingValue x; x.type = Type::Bool; x.b = v; return x; }
     static SettingValue ofInt(int v) { SettingValue x; x.type = Type::Int; x.i = v; return x; }
+    static SettingValue ofDouble(double v) { SettingValue x; x.type = Type::Double; x.d = v; return x; }
     static SettingValue ofString(std::string v) { SettingValue x; x.type = Type::String; x.s = std::move(v); return x; }
 };
 using SettingsMap = std::map<std::string, SettingValue>;

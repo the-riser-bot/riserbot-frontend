@@ -97,6 +97,15 @@ component PcSettings inherits VerticalLayout {
         checked: SettingsVM.pc-confirm-power;
         toggled(on) => { SettingsVM.set-bool("pc.confirmPower", on); }
     }
+    SettingHeader { text: @tr("Desktop connection"); }
+    SettingItem {
+        glyph: Icons.server;
+        title: @tr("Connection token");
+        summary: @tr("The PC app must use the same token");
+        value-text: SettingsVM.pc-token-set ? @tr("Set") : @tr("Not set");
+        enabled: LinkVM.state != "offline";
+        clicked => { TextEntry.ask-token(); }
+    }
 }
 
 component AppearanceSettings inherits VerticalLayout {

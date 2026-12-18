@@ -107,13 +107,15 @@ int main()
     CHECK(Json::parse(readLine(peer), c) && c["values"]["pomodoro.autoNext"].isBool() && !c["values"]["pomodoro.autoNext"].flag());
     b.command("network.connect", {{"ssid", "12345678"}, {"password", "hunter2hunter2"}});
     CHECK(Json::parse(readLine(peer), c) && c["ssid"].isString() && c["password"].str() == "hunter2hunter2");
+    b.command("settings.set", {{"key", "agent.token"}, {"value", "tok3n-s3cret"}});
+    CHECK(Json::parse(readLine(peer), c) && c["type"].str() == "config.set" && c["values"]["agent.token"].str() == "tok3n-s3cret");
     b.command("pc.shutdown");
     CHECK(Json::parse(readLine(peer), c) && c["type"].str() == "pc.shutdown");
 
     // the password must not appear in the log
     bool leaked = false, redacted = false;
     for (const auto &l : rb::DebugLog::instance().lines()) {
-        if (l.text.find("hunter2") != std::string::npos) leaked = true;
+        if (l.text.find("hunter2") != std::string::npos || l.text.find("s3cret") != std::string::npos) leaked = true;
         if (l.text.find("\"password\":\"***\"") != std::string::npos) redacted = true;
     }
     CHECK(!leaked && redacted);
