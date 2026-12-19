@@ -10,11 +10,11 @@ import { Picker } from "picker.slint";
 import { Confirm, TextEntry } from "dialogs.slint";
 
 // Lock screen (F10): black, grey text, clock / date / weather / notifications. Every touch stops here; holding the
-// middle of the screen for 2 s (a ring fills while holding) unlocks and goes back to Home.
+// middle of the screen for 1.5 s (a ring fills while holding) unlocks and goes back to Home.
 export component LockScreen inherits Rectangle {
     property <color> ink: #A8ADB4;
     property <color> ink-dim: #6F747B;
-    property <duration> hold-time: 2000ms;
+    property <duration> hold-time: 1500ms;
     property <float> hold;   // 0..1 while the middle is held
     // the middle of the screen: where holding counts
     property <bool> in-middle: abs(touch.pressed-x - root.width / 2) < 170px && abs(touch.pressed-y - root.height / 2) < 130px;
@@ -67,12 +67,12 @@ export component LockScreen inherits Rectangle {
     // the unlock ring: appears while the middle is held
     Rectangle {
         x: (parent.width - self.width) / 2;
-        y: 300px;
-        width: 64px;
-        height: 64px;
+        y: 280px;
+        width: 96px;
+        height: 96px;
         visible: root.hold > 0;
-        ProgressRing { progress: root.hold; thickness: 5px; ring-color: root.ink; track-color: #1A1C1F; }
-        Icon { text: Icons.lock; size: 26px; color: root.ink; x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2; }
+        ProgressRing { x: 0; y: 0; width: parent.width; height: parent.height; progress: root.hold; thickness: 6px; ring-color: root.ink; track-color: #1A1C1F; }
+        Icon { x: 0; y: 0; width: parent.width; height: parent.height; text: Icons.lock; size: 40px; color: root.ink; }
     }
 
     // bottom: weather (left), notifications (right)
