@@ -8,7 +8,7 @@
 #   --run:   start riserbot-frontend full screen on the Pi with the Slint linuxkms backend (connects to /tmp/frontend.sock by default,
 #            the socket of the backend's deploy.sh --debug/--run)
 #   --debug: start gdbserver on the Pi (port GDB_PORT, default 2345), rsync the binary with symbols to the PC, and wait for VS Code "Pi: riserbot-frontend" (F5)
-#   PI_HOST (default riserbot.local)  PI_USER (default pi)  PI_DIR (default riserbot-frontend, under ~)
+#   PI_HOST (default riserbot.local)  PI_USER (default pi)  PI_DIR (default riserbot-frontend; relative = under the Pi's ~, or an absolute path)
 #   SLINT_DIR: path of the prebuilt Slint SDK. Native build: the SDK on the Pi (aarch64); without it Slint is built from source on the Pi (needs Rust, very slow the first time).
 #              --cross: the arm64 SDK on the PC (default ~/.local/share/riserbot/slint-sdk/<version>/arm64, installed by riserbot/scripts/setup-dev.sh --sdk-arch arm64)
 #   RB_SYSROOT: --cross sysroot directory (default build/sysroot)   CROSS_BUILD_DIR (default build/aarch64)
@@ -33,6 +33,13 @@ ask() { # ask <var> <prompt> <default>
 }
 ask PI_HOST "Pi host/IP" riserbot.local; ask PI_USER "Pi user" pi
 target="$PI_USER@$PI_HOST"; dir="${PI_DIR:-riserbot-frontend}"
+# Resolve the Pi-side directory to ONE absolute path (PI_DIR may be relative to the Pi's $HOME, absolute, or ~/...), so that mkdir,
+# rsync, the exe path and gdbserver all agree. Without this "~/$dir" and "$dir/" pointed to different places for absolute values.
+pi_home="$(ssh "$target" 'printf %s "$HOME"')" || { echo "cannot ssh to $target" >&2; exit 1; }
+case "$dir" in
+  "~") dir="$pi_home" ;; "~/"*) dir="$pi_home/${dir#\~/}" ;; /*) ;; *) dir="$pi_home/$dir" ;;
+esac
+dir="${dir%/}"
 type="${BUILD_TYPE:-Debug}"; port="${GDB_PORT:-2345}"
 build=1; run=0; debug=0; cross=0; sync_sysroot=0; app_args=()
 while [ $# -gt 0 ]; do
@@ -47,8 +54,8 @@ done
 [ $sync_sysroot = 0 ] || [ $cross = 1 ] || { echo "--sync-sysroot only makes sense with --cross" >&2; exit 2; }
 backend="${UI_BACKEND:-socket=/tmp/frontend.sock}"
 env="SLINT_BACKEND=linuxkms ${UI_ENV:-}"
-exe="~/$dir/build/linux/riserbot-frontend"
-if [ $cross = 1 ]; then env="LD_LIBRARY_PATH=\$HOME/$dir/build/linux $env"; fi   # libslint_cpp.so is copied next to the binary
+exe="$dir/build/linux/riserbot-frontend"
+if [ $cross = 1 ]; then env="LD_LIBRARY_PATH=$dir/build/linux $env"; fi   # libslint_cpp.so is copied next to the binary
 args="--backend $backend ${app_args[*]:-}"
 
 # Cross build settings
@@ -71,8 +78,8 @@ sync_sysroot_from_pi() {
 }
 
 step() { echo "==> [$1/4] $2"; }
-step 1 "Preparing ~/$dir on the Pi"
-ssh "$target" "mkdir -p ~/$dir"
+step 1 "Preparing $dir on the Pi"
+ssh "$target" "mkdir -p '$dir'"
 if [ $cross = 1 ] && [ $build = 1 ] && { [ $sync_sysroot = 1 ] || [ ! -d "$sysroot/usr/lib/aarch64-linux-gnu" ]; }; then
   sync_sysroot_from_pi
 fi
@@ -82,7 +89,7 @@ if [ $build = 1 ] && [ $cross = 0 ]; then
   # external/ is a submodule and must be copied too; git data and .claude are not needed on the Pi
   rsync -a --delete --exclude build/ --exclude .git --exclude .claude "$src/" "$target:$dir/"
   step 3 "Building on the Pi"
-  ssh -t "$target" "cd ~/$dir && cmake -S . -B build/linux -G Ninja -DCMAKE_BUILD_TYPE=$type -DCMAKE_CXX_FLAGS=-g \
+  ssh -t "$target" "cd '$dir' && cmake -S . -B build/linux -G Ninja -DCMAKE_BUILD_TYPE=$type -DCMAKE_CXX_FLAGS=-g \
       -DSLINT_FEATURE_BACKEND_LINUXKMS=ON -DSLINT_FEATURE_RENDERER_SOFTWARE=ON \${SLINT_DIR:+-DCMAKE_PREFIX_PATH=\$SLINT_DIR} && cmake --build build/linux --target riserbot-frontend"
 elif [ $build = 1 ]; then
   step 2 "Cross-compiling riserbot-frontend on the PC (aarch64, $type)"
@@ -92,14 +99,13 @@ elif [ $build = 1 ]; then
     echo "  install it with: riserbot/scripts/setup-dev.sh --sdk-arch arm64 --skip-build   (or set SLINT_DIR)" >&2
     exit 1; }
   # RB_REPO_DIR: where the licence texts live on the Pi (copied in step 3)
-  pi_home="$(ssh "$target" 'printf %s "$HOME"')"
   cmake -S "$src" -B "$cross_dir" -G Ninja -DCMAKE_BUILD_TYPE="$type" -DCMAKE_CXX_FLAGS=-g \
         -DCMAKE_TOOLCHAIN_FILE="$src/cmake/aarch64-linux.cmake" -DRB_SYSROOT="$sysroot" \
-        -DCMAKE_PREFIX_PATH="$sdk" -DRB_REPO_DIR="$pi_home/$dir"
+        -DCMAKE_PREFIX_PATH="$sdk" -DRB_REPO_DIR="$dir"
   cmake --build "$cross_dir" --target riserbot-frontend
   file "$cross_dir/riserbot-frontend"
   step 3 "Copying the binary to the Pi"
-  ssh "$target" "mkdir -p ~/$dir/build/linux ~/$dir/licenses"
+  ssh "$target" "mkdir -p '$dir/build/linux' '$dir/licenses'"
   rsync -av --progress "$cross_dir/riserbot-frontend" "$sdk/lib/"libslint_cpp.so* "$target:$dir/build/linux/"
   rsync -a --delete "$src/licenses/" "$target:$dir/licenses/"
   # Keep the binary with symbols where VS Code expects it (see --debug)
@@ -110,13 +116,13 @@ fi
 
 if [ $run = 1 ]; then
   step 4 "Running riserbot-frontend on the Pi"
-  ssh -t "$target" "cd ~/$dir && $env $exe $args"
+  ssh -t "$target" "cd '$dir' && $env $exe $args"
 elif [ $debug = 1 ]; then
   step 4 "Starting gdbserver on the Pi"
   mkdir -p "$src/build/pi"
   [ $cross = 1 ] || rsync -av "$target:$dir/build/linux/riserbot-frontend" "$src/build/pi/"
   echo "gdbserver on $PI_HOST:$port - press F5 in VS Code (Pi: riserbot-frontend). Ctrl+C to stop."
-  ssh -t "$target" "command -v gdbserver >/dev/null || { echo 'Pi: run setup-pi.sh from riserbot-device' >&2; exit 1; }; cd ~/$dir && $env gdbserver :$port $exe $args"
+  ssh -t "$target" "command -v gdbserver >/dev/null || { echo 'Pi: run setup-pi.sh from riserbot-device' >&2; exit 1; }; cd '$dir' && $env gdbserver :$port $exe $args"
 else
   step 4 "Done (deployed only; add --run or --debug to start)"
 fi

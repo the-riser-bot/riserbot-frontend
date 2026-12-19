@@ -6,6 +6,16 @@
 //   settings-section : category shown in Settings (0 network, 1 weather, 2 calendar, 3 PC, 4 appearance, 5 system, 6 about, 7 licences)
 export enum Screen { home, weather, calendar, settings, pomodoro, debuglog }
 
+// The lock screen (F10). C++ (LockViewModel) locks after the idle time; the lock screen itself unlocks (long press).
+//   locked   : the lock screen is up
+//   unlocked : the user held the screen long enough: C++ tells riserbotd to restore the backlight
+//   relock   : the backend came back while locked: C++ sends ui.lock again (riserbotd restores the light when the UI disconnects)
+export global Lock {
+    in-out property <bool> locked: false;
+    callback unlocked();
+    callback relock();
+}
+
 export global Nav {
     in-out property <int> page: 0;
     in-out property <Screen> screen: Screen.home;

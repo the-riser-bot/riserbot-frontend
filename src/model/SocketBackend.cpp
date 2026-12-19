@@ -104,6 +104,8 @@ void SocketBackend::disconnect(std::int64_t now)
     m_nextTry = now + backoffMs(m_attempt++);
     m_pc.online = false;
     publishPc();
+    m_update = {};   // the update state belongs to the connection: unknown while riserbotd is away
+    if (m_updateL) m_updateL(m_update);
     setLink(LinkState::Offline);
 }
 
@@ -261,6 +263,29 @@ void SocketBackend::dispatch(const std::string &type, const Json &m, std::int64_
         m_weather.updatedAtMs = m["updatedMs"].int64();
         m_weather.stale = m["stale"].flag();
         publishWeather();
+    } else if (type == "weather.hourly") {
+        m_weather.hourly.clear();
+        for (const Json &h : m["hours"].items()) m_weather.hourly.push_back({h["tMs"].int64(), h["temp"].num(), h["code"].str(), h["rain"].isNumber() ? h["rain"].integer() : -1});
+        publishWeather();
+    } else if (type == "weather.sun") {
+        m_weather.sun = {m["sunriseMs"].isNumber() ? m["sunriseMs"].int64() : 0, m["sunsetMs"].isNumber() ? m["sunsetMs"].int64() : 0};
+        publishWeather();
+    } else if (type == "weather.air") {
+        m_weather.air = {true, m["aqi"].integer(), m["pm25"].isNumber() ? m["pm25"].num() : -1, m["pm10"].isNumber() ? m["pm10"].num() : -1};
+        publishWeather();
+    } else if (type == "system.update") {
+        const std::string s = m["state"].str();
+        using St = UpdateStatus::State;
+        if (s == "idle") m_update.state = St::Idle;
+        else if (s == "updating") m_update.state = St::Updating;
+        else if (s == "done") m_update.state = St::Done;
+        else if (s == "failed") m_update.state = St::Failed;
+        else {
+            rb::log(rb::LogLevel::Warning, "riserbotd: unknown update state ignored: " + s);
+            return;
+        }
+        m_update.percent = std::clamp(m["percent"].integer(), 0, 100);
+        if (m_updateL) m_updateL(m_update);
     } else if (type == "calendar.events") {
         m_events.clear();
         for (const Json &e : m["events"].items())
@@ -312,4 +337,5 @@ void SocketBackend::addSettingsListener(std::function<void(const SettingsMap &)>
 void SocketBackend::setNetworkListener(std::function<void(const NetworkStatus &)> fn) { m_netL = std::move(fn); m_netL(m_net); }
 void SocketBackend::setNetworkResultListener(std::function<void(const NetworkResult &)> fn) { m_netResultL = std::move(fn); }
 void SocketBackend::setModuleListener(std::function<void(const std::vector<ModuleInfo> &)> fn) { m_modL = std::move(fn); m_modL(m_modules); }
+void SocketBackend::setUpdateListener(std::function<void(const UpdateStatus &)> fn) { m_updateL = std::move(fn); m_updateL(m_update); }
 void SocketBackend::setLinkListener(std::function<void(LinkState)> fn) { m_linkL = std::move(fn); m_linkL(m_link); }

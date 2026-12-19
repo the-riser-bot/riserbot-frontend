@@ -13,6 +13,7 @@
 #include "SettingsViewModel.h"
 #include "WeatherViewModel.h"
 #include "LinkViewModel.h"
+#include "UpdateViewModel.h"
 #include "NetworkViewModel.h"
 #include "ModulesViewModel.h"
 #include "DebugLogViewModel.h"
@@ -42,6 +43,7 @@ struct Fixture {
     std::unique_ptr<PcViewModel> pc;
     std::unique_ptr<SettingsViewModel> settings;
     std::unique_ptr<LinkViewModel> link;
+    std::unique_ptr<UpdateViewModel> update;
     std::unique_ptr<NetworkViewModel> network;
     std::unique_ptr<ModulesViewModel> modules;
     std::unique_ptr<DebugLogViewModel> debugLog;
@@ -59,6 +61,7 @@ struct Fixture {
         pc = std::make_unique<PcViewModel>(ui(), backend);
         settings = std::make_unique<SettingsViewModel>(ui(), backend);
         link = std::make_unique<LinkViewModel>(ui(), backend);
+        update = std::make_unique<UpdateViewModel>(ui(), backend);
         network = std::make_unique<NetworkViewModel>(ui(), backend);
         modules = std::make_unique<ModulesViewModel>(ui(), backend);
         debugLog = std::make_unique<DebugLogViewModel>(ui());

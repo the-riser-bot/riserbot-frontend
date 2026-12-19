@@ -150,6 +150,18 @@ component AppearanceSettings inherits VerticalLayout {
                 { label: accent-label("black"), value: "black", swatch: accent-swatch("black") }]);
         }
     }
+    SettingHeader { text: @tr("Lock screen"); }
+    SettingItem {
+        glyph: Icons.lock;
+        title: @tr("Auto lock");
+        summary: @tr("Show the clock and dim the screen when idle; hold the screen to unlock");
+        value-text: SettingsVM.system-lock-after == 0 ? @tr("Off") : SettingsVM.system-lock-after < 60 ? @tr("{} s", SettingsVM.system-lock-after) : @tr("{} min", Math.round(SettingsVM.system-lock-after / 60));
+        clicked => {
+            Picker.ask(@tr("Auto lock"), "system.lockAfter", SettingsVM.system-lock-after,
+                [{ label: @tr("Off"), value: "0" }, { label: @tr("{} s", 30), value: "30" }, { label: @tr("{} min", 1), value: "60" }, { label: @tr("{} min", 2), value: "120" },
+                 { label: @tr("{} min", 3), value: "180" }, { label: @tr("{} min", 5), value: "300" }]);
+        }
+    }
     SettingHeader { text: @tr("Clock"); }
     SettingItem {
         glyph: Icons.note;
@@ -267,10 +279,10 @@ component SystemSettings inherits VerticalLayout {
     SettingItem {
         glyph: Icons.globe;
         title: @tr("Language");
-        value-text: SettingsVM.locale == "zh_TW" ? "\u{7e41}\u{9ad4}\u{4e2d}\u{6587}" : "English";
+        value-text: SettingsVM.locale == "zh_TW" ? "\u{7e41}\u{9ad4}\u{4e2d}\u{6587}" : SettingsVM.locale == "zh_CN" ? "\u{7b80}\u{4f53}\u{4e2d}\u{6587}" : "English";
         clicked => {
             Picker.ask(@tr("Language"), "locale", SettingsVM.locale,
-                [{ label: "\u{7e41}\u{9ad4}\u{4e2d}\u{6587}", value: "zh_TW" }, { label: "English", value: "en" }]);
+                [{ label: "\u{7e41}\u{9ad4}\u{4e2d}\u{6587}", value: "zh_TW" }, { label: "\u{7b80}\u{4f53}\u{4e2d}\u{6587}", value: "zh_CN" }, { label: "English", value: "en" }]);
         }
     }
     SettingHeader { text: @tr("Time"); }

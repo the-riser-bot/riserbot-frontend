@@ -1,6 +1,6 @@
 # riserbot-frontend: the Pi touch UI of RiserBot, C++ + Slint (MVVM). Needs the Slint C++ SDK 1.18.x: -DCMAKE_PREFIX_PATH=<sdk dir>, or it is built from source (needs Rust).
 cmake_minimum_required(VERSION 3.21)
-project(riserbot-frontend VERSION 0.6.2 LANGUAGES CXX)
+project(riserbot-frontend VERSION 0.7.0 LANGUAGES CXX)
 
 # Version string vX.Y.Z-<6-character commit> (-dirty when the working tree has changes); change X.Y.Z in project(VERSION).
 # Read when CMake configures; a build outside a git checkout can pass -DRB_COMMIT=<id>.
@@ -46,7 +46,8 @@ add_library(rb_core STATIC
     src/util/LocalIp.cpp
     src/util/I18n.cpp
     src/util/SysInfo.cpp
-    src/util/ScreenScale.cpp)
+    src/util/ScreenScale.cpp
+    src/util/IdleWatcher.cpp)
 target_include_directories(rb_core PUBLIC src/model src/util)
 target_compile_definitions(rb_core PUBLIC RB_VERSION="${RB_VERSION_STRING}")   # shown in Settings > About, sent in hello
 if(WIN32)
@@ -63,6 +64,8 @@ add_library(rb_ui STATIC
     src/viewmodel/PcViewModel.cpp
     src/viewmodel/SettingsViewModel.cpp
     src/viewmodel/LinkViewModel.cpp
+    src/viewmodel/LockViewModel.cpp
+    src/viewmodel/UpdateViewModel.cpp
     src/viewmodel/NetworkViewModel.cpp
     src/viewmodel/ModulesViewModel.cpp
     src/viewmodel/DebugLogViewModel.cpp
@@ -118,6 +121,10 @@ add_test(NAME socketbackend COMMAND tst_socketbackend)
 add_executable(tst_sysinfo test/tst_sysinfo.cpp)
 target_link_libraries(tst_sysinfo PRIVATE rb_core)
 add_test(NAME sysinfo COMMAND tst_sysinfo)
+
+add_executable(tst_idle test/tst_idle.cpp)
+target_link_libraries(tst_idle PRIVATE rb_core)
+add_test(NAME idle COMMAND tst_idle)
 
 add_executable(tst_screenscale test/tst_screenscale.cpp)
 target_link_libraries(tst_screenscale PRIVATE rb_core)

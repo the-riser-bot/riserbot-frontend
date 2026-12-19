@@ -32,7 +32,7 @@ powershell -File scripts/build.ps1 -Sdk C:/Tools/slint-sdk
 .\build\windows\riserbot-frontend.exe --lang zh_TW
 ```
 
-常用參數：`--screen`、`--section`、`--quick`、`--dialog`、`--lang en|zh_TW`、`--backend socket[=path]`、`--snapshot <png>`（離屏截圖）、`--settings <json>`。
+常用參數：`--screen`、`--section`、`--quick`、`--dialog`、`--lang en|zh_TW|zh_CN`、`--backend socket[=path]`、`--snapshot <png>`（離屏截圖）、`--settings <json>`。
 
 ## 測試
 

@@ -43,6 +43,7 @@ public:
     void setNetworkResultListener(std::function<void(const NetworkResult &)> fn) override;
     void setModuleListener(std::function<void(const std::vector<ModuleInfo> &)> fn) override;
     void setLinkListener(std::function<void(LinkState)> fn) override;
+    void setUpdateListener(std::function<void(const UpdateStatus &)> fn) override;
 
 private:
     void connectNow(std::int64_t now);
@@ -73,6 +74,7 @@ private:
     SettingsMap m_settings;
     NetworkStatus m_net;
     std::vector<ModuleInfo> m_modules;
+    UpdateStatus m_update;
 
     std::function<void(const PomodoroSnapshot &)> m_pomL;
     std::function<void(const WeatherSnapshot &)> m_weatherL;
@@ -84,4 +86,5 @@ private:
     std::function<void(const NetworkResult &)> m_netResultL;
     std::function<void(const std::vector<ModuleInfo> &)> m_modL;
     std::function<void(LinkState)> m_linkL;
+    std::function<void(const UpdateStatus &)> m_updateL;
 };

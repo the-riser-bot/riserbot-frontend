@@ -37,7 +37,7 @@ powershell -File scripts/build.ps1 -Sdk C:/Tools/slint-sdk
 .\build\windows\riserbot-frontend.exe --lang en
 ```
 
-Useful options: `--screen weather|calendar|settings|pomodoro|debuglog|pc|apps|modules|others`, `--section 0..7`, `--quick`, `--dialog power|confirm|password`, `--lang en|zh_TW`, `--backend socket[=path]`, `--snapshot <png>` (off-screen screenshot), `--settings <json>`.
+Useful options: `--screen weather|calendar|settings|pomodoro|debuglog|pc|apps|modules|others`, `--section 0..7`, `--quick`, `--dialog power|confirm|password`, `--lang en|zh_TW|zh_CN`, `--backend socket[=path]`, `--snapshot <png>` (off-screen screenshot), `--settings <json>`.
 
 ## Test
 
@@ -68,7 +68,7 @@ Not yet verified on real hardware.
 | `src/model/` | `IBackend`, mock backend, socket backend, JSON, debug log (no Slint) |
 | `src/util/`, `src/main.cpp` | Time, IP and translation helpers; wiring |
 | `test/` | Unit tests and the headless UI check |
-| `i18n/` | `riserbot_zh_TW.ts` (translation source) and the generated `.po` |
+| `i18n/` | `riserbot_zh_TW.ts` and `zh_CN.json` (translation sources) and the generated `.po` |
 | `fonts/`, `licenses/`, `images/` | Clock fonts, licence texts, logo (UI and icon fonts are in `external/ui-common`) |
 | `scripts/` | Build, run, screenshot, check, deploy, code generators |
 

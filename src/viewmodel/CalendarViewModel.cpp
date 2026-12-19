@@ -69,7 +69,15 @@ void CalendarViewModel::refresh()
         }
         rows.push_back(c);
     }
+    // lock screen: the next timed event that has not started yet today ("14:05  Standup")
+    std::string nextToday;
+    for (const CalendarEvent &e : m_events)
+        if (!e.allDay && e.startMs > now && rb::daysFromToday(e.startMs, now) == 0) {
+            nextToday = rb::timeText(e.startMs) + "  " + e.title;
+            break;
+        }
     auto &g = m_ui.global<CalendarVM>();
+    g.set_next_today_text(slint::SharedString(nextToday));
     g.set_upcoming(std::make_shared<slint::VectorModel<CalendarEntry>>(std::move(upcoming)));
     g.set_rows(std::make_shared<slint::VectorModel<CalendarEntry>>(std::move(rows)));
     updateReminder(now);

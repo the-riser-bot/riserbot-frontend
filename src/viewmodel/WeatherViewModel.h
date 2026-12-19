@@ -1,4 +1,4 @@
-// WeatherViewModel.h - weather snapshot -> WeatherVM global (texts, next-5-days rows with range bars).
+// WeatherViewModel.h - weather snapshot -> WeatherVM global (texts, next-5-days rows with range bars, the next hours).
 //
 //   WeatherSnapshot + weather.units --> "27 C" or "81 F", "Offline - updated 14:05", forecast rows (bar 0..1)
 //   View refresh() --> backend.command("weather.refresh")

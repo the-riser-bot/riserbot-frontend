@@ -83,7 +83,7 @@ export component QuickPanel inherits Rectangle {
                             background: LinkVM.state == "online" ? Theme.primary : LinkVM.state == "offline" ? Theme.error : Theme.outline;
                         }
                         Text {
-                            text: LinkVM.state == "online" ? @tr("Connected") : LinkVM.state == "offline" ? @tr("Offline") : @tr("Mock");
+                            text: (LinkVM.state == "online" ? @tr("Connected") : LinkVM.state == "offline" ? @tr("Offline") : @tr("Mock")) + (NetworkVM.ip != "" ? "  IP " + NetworkVM.ip : "");
                             color: Theme.ink-surface;
                             font-size: 14px;
                             vertical-alignment: center;
@@ -91,16 +91,21 @@ export component QuickPanel inherits Rectangle {
                     }
                 }
                 Rectangle { horizontal-stretch: 1; }
-                if NetworkVM.ip != "": Chip { y: 4px; text: "IP " + NetworkVM.ip; }
                 Chip { y: 4px; text: ClockVM.date + "  " + ClockVM.time; }
                 Rectangle {
-                    width: 32px;
+                    width: gear.preferred-width + 24px;
                     height: 32px;
                     y: 4px;
                     border-radius: 16px;
                     border-width: 1px;
                     border-color: Theme.outline-variant;
-                    Icon { text: Icons.gear; size: 20px; color: Theme.ink-surface-variant; }
+                    gear := HorizontalLayout {
+                        x: 12px;
+                        width: self.preferred-width;
+                        spacing: 6px;
+                        Icon { text: Icons.gear; size: 20px; width: 20px; color: Theme.ink-surface-variant; }
+                        Text { text: @tr("Settings"); color: Theme.ink-surface-variant; font-size: 14px; vertical-alignment: center; }
+                    }
                     TouchArea { clicked => { Nav.quick-open = false; Nav.open-settings(0); } }
                 }
             }

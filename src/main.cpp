@@ -6,7 +6,7 @@
 //   slint::Timer (1 s) --> backend.tick()
 //
 // Options: --exit-after <ms>  quit by itself (smoke test)
-//          --lang en|zh_TW    mock: set the UI language
+//          --lang en|zh_TW|zh_CN    mock: set the UI language
 //          --snapshot <png>   save a screenshot after 700 ms and quit (window is placed off screen)
 //          --screen <name>    open weather | calendar | settings | pomodoro | debuglog, or page apps | pc | modules | others, at start
 //          --section <n>      Settings category to show (0 network ... 7 licences)
@@ -14,6 +14,8 @@
 //          --backend socket[=path]   talk to riserbotd (default path /run/riserbot/frontend.sock); default is the mock
 //          --settings <file>  mock backend: keep settings in this JSON file (default: user config dir)
 //          --dialog <name>    open power | confirm | password at start
+//          --lock             start with the lock screen up
+//          --update <state>   mock: show the update banner: updating | done | failed (updating shows 42%)
 #include "ClockViewModel.h"
 #include "MockBackend.h"
 #include "SocketBackend.h"
@@ -24,6 +26,8 @@
 #include "PomodoroViewModel.h"
 #include "WeatherViewModel.h"
 #include "LinkViewModel.h"
+#include "UpdateViewModel.h"
+#include "LockViewModel.h"
 #include "NetworkViewModel.h"
 #include "ModulesViewModel.h"
 #include "DebugLogViewModel.h"
@@ -40,6 +44,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <memory>
 #include <string>
 
 int main(int argc, char **argv)
@@ -47,10 +52,11 @@ int main(int argc, char **argv)
     int exitAfterMs = 0;
     std::string screen, snapshot, dialog;
     int section = 0;
-    std::string socketPath, settingsFile, lang;   // empty = mock backend
-    bool quick = false;
+    std::string socketPath, settingsFile, lang, update;   // empty = mock backend
+    bool quick = false, lockAtStart = false;
     for (int i = 1; i < argc; ++i)
         if (!std::strcmp(argv[i], "--quick")) quick = true;
+        else if (!std::strcmp(argv[i], "--lock")) lockAtStart = true;
     for (int i = 1; i + 1 < argc; ++i)
         if (!std::strcmp(argv[i], "--exit-after"))
             exitAfterMs = std::atoi(argv[i + 1]);
@@ -66,6 +72,8 @@ int main(int argc, char **argv)
             settingsFile = argv[i + 1];
         else if (!std::strcmp(argv[i], "--lang"))
             lang = argv[i + 1];
+        else if (!std::strcmp(argv[i], "--update"))
+            update = argv[i + 1];
         else if (!std::strcmp(argv[i], "--section"))
             section = std::atoi(argv[i + 1]);
         else if (!std::strcmp(argv[i], "--snapshot"))
@@ -78,7 +86,7 @@ int main(int argc, char **argv)
     }
     auto ui = MainWindow::create();
     // @tr() texts come from the bundled .po (i18n/); the ViewModel texts from rb::tr(): both follow the locale
-    rb::onLocaleChanged([] { slint::select_bundled_translation(rb::locale() == "zh_TW" ? "zh_TW" : ""); });
+    rb::onLocaleChanged([] { slint::select_bundled_translation(rb::locale() == "en" ? "" : rb::locale()); });
     if (screen == "weather") ui->global<Nav>().set_screen(Screen::Weather);
     else if (screen == "calendar") ui->global<Nav>().set_screen(Screen::Calendar);
     else if (screen == "debuglog") ui->global<Nav>().set_screen(Screen::Debuglog);
@@ -113,6 +121,12 @@ int main(int argc, char **argv)
     PcViewModel pc(*ui, backend);
     SettingsViewModel settings(*ui, backend);
     LinkViewModel link(*ui, backend);
+    UpdateViewModel updateVm(*ui, backend);
+    // idle time from /dev/input: only with the real backend (the mock runs on a PC, where there are no such devices)
+    LockViewModel lockVm(*ui, backend, socketPath.empty() ? nullptr : std::make_unique<rb::IdleWatcher>());
+    if (lockAtStart) lockVm.lockNow();
+    if (socketPath.empty() && !update.empty())
+        mock.setUpdate({update == "done" ? UpdateStatus::State::Done : update == "failed" ? UpdateStatus::State::Failed : UpdateStatus::State::Updating, 42});
     NetworkViewModel network(*ui, backend);
     ModulesViewModel modules(*ui, backend);
     DebugLogViewModel debugLog(*ui);

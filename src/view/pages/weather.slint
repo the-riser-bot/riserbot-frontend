@@ -2,76 +2,223 @@ import { Theme } from "../theme.slint";
 import { Icons } from "../generated/icons.slint";
 import { WeatherVM } from "../../viewmodel/viewmodels.slint";
 import { Card } from "../components/card.slint";
+import { Icon } from "../components/icon.slint";
 import { WeatherGlyph } from "../components/weather-glyph.slint";
-import { RbButton } from "../components/rb-button.slint";
 
-// Today in detail on the left (2), the next five days on the right (3).
+// US AQI colours, good .. hazardous (the number, the band text and the marker use them)
+global AirColors {
+    out property <[color]> bands: [#2E9E5B, #D9A400, #E67E22, #D93025, #8E24AA, #7B1F3A];
+}
+
+// Top: today in detail, and the next 12 hours with the chance of rain.
+// Bottom: the next five days (left), air quality and sunrise / sunset (right).
 export component WeatherPage inherits Rectangle {
-    HorizontalLayout {
+    VerticalLayout {
         padding: Theme.gap;
         spacing: Theme.gap;
 
-        Card {
-            horizontal-stretch: 0;
-            width: (root.width - 3 * Theme.gap) * 2 / 5;
-            title: @tr("Today's weather");
-            subtitle: WeatherVM.stale ? WeatherVM.updated-text : WeatherVM.city;
-            subtitle-color: WeatherVM.stale ? Theme.orange : Theme.ink-surface-variant;
-            VerticalLayout {
-                alignment: center;
-                spacing: 4px;
+        // ---- today + next 12 hours ----
+        Rectangle {
+            height: 170px;
+            Card {
+                title: @tr("Today's weather");
                 HorizontalLayout {
-                    alignment: center;
-                    spacing: 10px;
-                    WeatherGlyph { condition: WeatherVM.condition; width: 44px; height: 44px; }
-                    Text { text: WeatherVM.temp-text; color: Theme.ink-surface; font-size: 40px; vertical-alignment: center; }
-                }
-                Text { text: WeatherVM.description; color: Theme.primary; font-size: 16px; horizontal-alignment: center; overflow: elide; }
-                Text { text: @tr("High {} · Low {}", WeatherVM.high-text, WeatherVM.low-text); color: Theme.ink-surface-variant; font-size: 13px; horizontal-alignment: center; overflow: elide; }
-                Text { text: @tr("Feels like {} · Humidity {}", WeatherVM.feels-text, WeatherVM.humidity-text); color: Theme.ink-surface-variant; font-size: 13px; horizontal-alignment: center; overflow: elide; }
-                HorizontalLayout {
-                    alignment: center;
-                    padding-top: 12px;
-                    RbButton { width: 190px; text: @tr("Refresh"); glyph: Icons.restart; primary: true; clicked => { WeatherVM.refresh(); } }
-                }
-            }
-        }
-
-        Card {
-            horizontal-stretch: 1;
-            title: @tr("Next 5 days");
-            subtitle: WeatherVM.updated-text;
-            subtitle-color: WeatherVM.stale ? Theme.orange : Theme.ink-surface-variant;
-            VerticalLayout {
-                for d[i] in WeatherVM.forecast: Rectangle {
-                    height: (root.height - 2 * Theme.gap - 51px) / 5;
-                    HorizontalLayout {
-                        spacing: 10px;
-                        VerticalLayout {
-                            width: 78px;
+                    spacing: 12px;
+                    VerticalLayout {   // today
+                        width: 220px;
+                        alignment: center;
+                        spacing: 3px;
+                        HorizontalLayout {
                             alignment: center;
-                            Text { text: d.weekday; color: Theme.ink-surface; font-size: 16px; }
-                            Text { text: d.date; color: Theme.ink-surface-variant; font-size: 13px; }
+                            spacing: 10px;
+                            WeatherGlyph { condition: WeatherVM.condition; width: 40px; height: 40px; }
+                            Text { text: WeatherVM.temp-text; color: Theme.ink-surface; font-size: 36px; vertical-alignment: center; }
                         }
-                        WeatherGlyph { condition: d.condition; width: 28px; height: 28px; y: (parent.height - 28px) / 2; }
-                        Text { text: d.condition-text; width: 96px; color: Theme.ink-surface; font-size: 14px; vertical-alignment: center; overflow: elide; }
-                        Text { text: d.lo-text; color: Theme.ink-surface-variant; width: 46px; vertical-alignment: center; horizontal-alignment: right; font-size: 14px; }
-                        Rectangle {
-                            Rectangle { y: (parent.height - 10px) / 2; height: 10px; background: Theme.surface-container-high; }
-                            Rectangle {
-                                y: (parent.height - 10px) / 2;
-                                height: 10px;
-                                x: parent.width * d.bar-start;
-                                width: parent.width * d.bar-width;
+                        Text { text: WeatherVM.description; color: Theme.primary; font-size: 15px; horizontal-alignment: center; overflow: elide; }
+                        Text { text: @tr("High {} · Low {}", WeatherVM.high-text, WeatherVM.low-text); color: Theme.ink-surface-variant; font-size: 12px; horizontal-alignment: center; overflow: elide; }
+                        Text { text: @tr("Feels like {} · Humidity {}", WeatherVM.feels-text, WeatherVM.humidity-text); color: Theme.ink-surface-variant; font-size: 12px; horizontal-alignment: center; overflow: elide; }
+                    }
+                    Rectangle { width: 1px; background: Theme.outline-variant; }
+                    hours := Rectangle {   // the next hours
+                        property <int> n: WeatherVM.hourly.length;
+                        property <length> col-w: self.width / max(1, self.n);
+                        property <length> chart-y: 70px;      // top of the chart band
+                        property <length> chart-h: 34px;
+                        property <float> col-px: self.col-w / 1px;
+                        property <float> chart-px: self.chart-h / 1px;
+                        for h[i] in WeatherVM.hourly: Rectangle {
+                            x: hours.col-w * i;
+                            width: hours.col-w;
+                            Text { y: 0px; width: parent.width; text: h.time-text; color: Theme.ink-surface-variant; font-size: 11px; horizontal-alignment: center; overflow: elide; }
+                            WeatherGlyph { y: 14px; x: (parent.width - 20px) / 2; condition: h.condition; width: 20px; height: 20px; }
+                            Text { y: 37px; width: parent.width; text: h.temp-text; color: Theme.ink-surface; font-size: 12px; horizontal-alignment: center; overflow: elide; }
+                            Text { y: 52px; width: parent.width; text: h.rain-text; color: h.rain >= 40 ? Theme.primary : Theme.ink-surface-variant; font-size: 11px; horizontal-alignment: center; overflow: elide; }
+                            // the line to the next hour: a path as wide as one column, so it is not stretched
+                            if i + 1 < WeatherVM.hourly.length: Path {
+                                x: parent.width / 2;
+                                y: hours.chart-y;
+                                width: parent.width;
+                                height: hours.chart-h;
+                                viewbox-width: self.width / 1px;
+                                viewbox-height: self.height / 1px;
+                                stroke: Theme.primary.with-alpha(0.55);
+                                stroke-width: 1.5px;
+                                MoveTo { x: 0; y: hours.chart-px * (1 - (0.12 + 0.76 * h.level)); }
+                                LineTo { x: hours.col-px; y: hours.chart-px * (1 - (0.12 + 0.76 * WeatherVM.hourly[i + 1].level)); }
+                            }
+                            Rectangle {   // the dot: higher = warmer
+                                x: (parent.width - 8px) / 2;
+                                y: hours.chart-y + hours.chart-h * (1 - (0.12 + 0.76 * h.level)) - 4px;
+                                width: 8px;
+                                height: 8px;
+                                border-radius: 4px;
                                 background: Theme.primary;
                             }
                         }
-                        Text { text: d.hi-text; color: Theme.ink-surface; width: 46px; vertical-alignment: center; font-size: 14px; }
+                        if WeatherVM.hourly.length == 0: Text { text: @tr("No hourly data"); color: Theme.ink-surface-variant; font-size: 14px; horizontal-alignment: center; vertical-alignment: center; }
                     }
-                    if i < 4: Rectangle { y: parent.height - 1px; height: 1px; background: Theme.outline-variant; }
                 }
             }
-            if WeatherVM.forecast.length == 0: Text { text: @tr("No forecast data"); color: Theme.ink-surface-variant; font-size: 16px; horizontal-alignment: center; vertical-alignment: center; }
+            // the place, or the time of the last update when the data is stale (the refresh button is in the title bar)
+            Text {
+                x: parent.width - 14px - self.width;
+                y: 9px;
+                width: 200px;
+                height: 22px;
+                text: WeatherVM.stale ? WeatherVM.updated-text : WeatherVM.city;
+                color: WeatherVM.stale ? Theme.orange : Theme.ink-surface-variant;
+                font-size: 12px;
+                horizontal-alignment: right;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+        }
+
+        HorizontalLayout {
+            spacing: Theme.gap;
+
+            // ---- next five days ----
+            Card {
+                horizontal-stretch: 1;
+                title: @tr("Next 5 days");
+                subtitle: WeatherVM.updated-text;
+                subtitle-color: WeatherVM.stale ? Theme.orange : Theme.ink-surface-variant;
+                Rectangle {
+                    vertical-stretch: 1;   // the rows share the whole card height
+                    Rectangle {
+                        for d[i] in WeatherVM.forecast: Rectangle {
+                            y: parent.height / 5 * i;
+                            height: parent.height / 5;
+                            HorizontalLayout {
+                                spacing: 8px;
+                                Text { text: d.weekday + " " + d.date; width: 92px; color: Theme.ink-surface; font-size: 14px; vertical-alignment: center; overflow: elide; }
+                                WeatherGlyph { condition: d.condition; width: 24px; height: 24px; y: (parent.height - 24px) / 2; }
+                                Text { text: d.condition-text; width: 100px; color: Theme.ink-surface; font-size: 13px; vertical-alignment: center; overflow: elide; }
+                                Text { text: d.lo-text; color: Theme.ink-surface-variant; width: 42px; vertical-alignment: center; horizontal-alignment: right; font-size: 13px; }
+                                Rectangle {
+                                    Rectangle { y: (parent.height - 8px) / 2; height: 8px; border-radius: 4px; background: Theme.surface-container-high; }
+                                    Rectangle {
+                                        y: (parent.height - 8px) / 2;
+                                        height: 8px;
+                                        border-radius: 4px;
+                                        x: parent.width * d.bar-start;
+                                        width: parent.width * d.bar-width;
+                                        background: Theme.primary;
+                                    }
+                                }
+                                Text { text: d.hi-text; color: Theme.ink-surface; width: 42px; vertical-alignment: center; font-size: 13px; }
+                            }
+                            if i < 4: Rectangle { y: parent.height - 1px; height: 1px; background: Theme.outline-variant; }
+                        }
+                    }
+                }
+                if WeatherVM.forecast.length == 0: Text { text: @tr("No forecast data"); color: Theme.ink-surface-variant; font-size: 16px; horizontal-alignment: center; vertical-alignment: center; }
+            }
+
+            VerticalLayout {
+                horizontal-stretch: 0;
+                width: 250px;
+                spacing: Theme.gap;
+
+                // ---- air quality ----
+                Card {
+                    vertical-stretch: 1;
+                    title: @tr("Air quality");
+                    subtitle: WeatherVM.has-air ? "US AQI" : "";
+                    HorizontalLayout {
+                        spacing: 10px;
+                        if WeatherVM.has-air: Text {
+                            width: 58px;
+                            text: WeatherVM.aqi-text;
+                            color: AirColors.bands[WeatherVM.aqi-level];
+                            font-size: 30px;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        if WeatherVM.has-air: VerticalLayout {
+                            alignment: center;
+                            spacing: 3px;
+                            Text { text: WeatherVM.aqi-band-text; color: AirColors.bands[WeatherVM.aqi-level]; font-size: 13px; overflow: elide; }
+                            Rectangle {   // scale 0..400 with a marker
+                                height: 12px;
+                                HorizontalLayout {
+                                    y: 3px;
+                                    height: 6px;
+                                    spacing: 1px;
+                                    Rectangle { horizontal-stretch: 50; background: AirColors.bands[0]; border-radius: 3px; }
+                                    Rectangle { horizontal-stretch: 50; background: AirColors.bands[1]; border-radius: 3px; }
+                                    Rectangle { horizontal-stretch: 50; background: AirColors.bands[2]; border-radius: 3px; }
+                                    Rectangle { horizontal-stretch: 50; background: AirColors.bands[3]; border-radius: 3px; }
+                                    Rectangle { horizontal-stretch: 100; background: AirColors.bands[4]; border-radius: 3px; }
+                                    Rectangle { horizontal-stretch: 100; background: AirColors.bands[5]; border-radius: 3px; }
+                                }
+                                Rectangle {
+                                    x: (parent.width - self.width) * WeatherVM.aqi-pos;
+                                    width: 6px;
+                                    height: 12px;
+                                    border-radius: 3px;
+                                    background: Theme.ink-surface;
+                                    border-width: 1.5px;
+                                    border-color: Theme.card-fill;
+                                }
+                            }
+                            Text { text: "PM2.5 " + WeatherVM.pm25-text + " · PM10 " + WeatherVM.pm10-text; color: Theme.ink-surface-variant; font-size: 11px; overflow: elide; }
+                        }
+                        if !WeatherVM.has-air: Text { text: @tr("No air quality data"); color: Theme.ink-surface-variant; font-size: 13px; horizontal-alignment: center; vertical-alignment: center; wrap: word-wrap; }
+                    }
+                }
+
+                // ---- sunrise / sunset ----
+                Card {
+                    vertical-stretch: 1;
+                    title: @tr("Sunrise / sunset");
+                    HorizontalLayout {
+                        alignment: space-around;
+                        VerticalLayout {
+                            alignment: center;
+                            spacing: 2px;
+                            HorizontalLayout {
+                                alignment: center;
+                                spacing: 6px;
+                                Icon { text: Icons.sun; size: 22px; color: Theme.orange; }
+                                Text { text: WeatherVM.sunrise-text; color: Theme.ink-surface; font-size: 20px; vertical-alignment: center; }
+                            }
+                            Text { text: @tr("Sunrise"); color: Theme.ink-surface-variant; font-size: 11px; horizontal-alignment: center; }
+                        }
+                        VerticalLayout {
+                            alignment: center;
+                            spacing: 2px;
+                            HorizontalLayout {
+                                alignment: center;
+                                spacing: 6px;
+                                Icon { text: Icons.moon; size: 22px; color: Theme.primary; }
+                                Text { text: WeatherVM.sunset-text; color: Theme.ink-surface; font-size: 20px; vertical-alignment: center; }
+                            }
+                            Text { text: @tr("Sunset"); color: Theme.ink-surface-variant; font-size: 11px; horizontal-alignment: center; }
+                        }
+                    }
+                }
+            }
         }
     }
 }

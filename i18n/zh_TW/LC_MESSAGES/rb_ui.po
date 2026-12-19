@@ -19,6 +19,9 @@ msgstr "主題色"
 msgid "Accounts"
 msgstr "帳號"
 
+msgid "Air quality"
+msgstr "空氣品質"
+
 msgid "Aldrich"
 msgstr "Aldrich"
 
@@ -46,6 +49,9 @@ msgstr "睡眠、重新啟動、關機前先詢問"
 msgid "Auto (night hours)"
 msgstr "自動（夜間時段）"
 
+msgid "Auto lock"
+msgstr "自動鎖定"
+
 msgid "Available networks"
 msgstr "可用網路"
 
@@ -54,6 +60,9 @@ msgstr "後端"
 
 msgid "Backend offline – cannot connect"
 msgstr "後端離線，無法連線"
+
+msgid "Backend version"
+msgstr "後端版本"
 
 msgid "Backlight"
 msgstr "背光亮度"
@@ -64,14 +73,17 @@ msgstr "黑"
 msgid "Blue"
 msgstr "藍"
 
-msgid "Build date"
-msgstr "建置日期"
+msgid "Board"
+msgstr "板子名稱"
+
+msgid "Build time"
+msgstr "建置時間"
 
 msgid "Bungee"
 msgstr "Bungee"
 
 msgid "CPU"
-msgstr "CPU"
+msgstr "處理器"
 
 msgid "Calendar"
 msgstr "日曆"
@@ -208,17 +220,29 @@ msgstr "要忘記 {} 嗎？"
 msgid "From"
 msgstr "開始時間"
 
+msgid "Frontend version"
+msgstr "前端版本"
+
 msgid "GPU"
 msgstr "GPU"
 
+msgid "Good"
+msgstr "良好"
+
 msgid "Green"
 msgstr "綠"
+
+msgid "Hazardous"
+msgstr "危害"
 
 msgid "Hide"
 msgstr "隱藏"
 
 msgid "High {} · Low {}"
 msgstr "最高 {} · 最低 {}"
+
+msgid "Hold the middle of the screen to unlock"
+msgstr "按住畫面中間解鎖"
 
 msgid "Home"
 msgstr "主畫面"
@@ -268,6 +292,9 @@ msgstr "位置"
 msgid "Lock"
 msgstr "鎖定"
 
+msgid "Lock screen"
+msgstr "鎖定畫面"
+
 msgid "Log out"
 msgstr "登出"
 
@@ -281,13 +308,16 @@ msgid "Lower the backlight during the hours below"
 msgstr "在下列時段調低背光"
 
 msgid "Memory"
-msgstr "RAM"
+msgstr "記憶體"
 
 msgid "Metric (°C)"
 msgstr "公制 (°C)"
 
 msgid "Mock"
 msgstr "模擬"
+
+msgid "Moderate"
+msgstr "普通"
 
 msgid "Mute"
 msgstr "靜音"
@@ -316,8 +346,14 @@ msgstr "下一個行程"
 msgid "Night dim"
 msgstr "夜間調暗"
 
+msgid "No air quality data"
+msgstr "沒有空氣品質資料"
+
 msgid "No forecast data"
 msgstr "沒有預報資料"
+
+msgid "No hourly data"
+msgstr "沒有逐時資料"
 
 msgid "No module connected"
 msgstr "沒有連接模組"
@@ -427,9 +463,6 @@ msgstr "就緒"
 msgid "Red"
 msgstr "紅"
 
-msgid "Refresh"
-msgstr "重新整理"
-
 msgid "Refresh now"
 msgstr "立即更新"
 
@@ -499,6 +532,9 @@ msgstr "短休息"
 msgid "Show"
 msgstr "顯示"
 
+msgid "Show the clock and dim the screen when idle; hold the screen to unlock"
+msgstr "閒置時顯示時鐘並調暗螢幕，按住畫面解鎖"
+
 msgid "Shut down"
 msgstr "關機"
 
@@ -526,11 +562,32 @@ msgstr "自動開始下一輪專注"
 msgid "Status"
 msgstr "狀態"
 
+msgid "Stored only: translations are not ported yet"
+msgstr "僅儲存"
+
+msgid "Sunrise"
+msgstr "日出"
+
+msgid "Sunrise / sunset"
+msgstr "日出 / 日落"
+
+msgid "Sunset"
+msgstr "日落"
+
 msgid "System"
 msgstr "系統"
 
 msgid "System font"
 msgstr "系統字體"
+
+msgid "System update failed"
+msgstr "系統更新失敗"
+
+msgid "System update in progress {}%"
+msgstr "系統更新中 {}%"
+
+msgid "System version"
+msgstr "系統版本"
 
 msgid "Temperature unit"
 msgstr "溫度單位"
@@ -553,6 +610,12 @@ msgstr "主題模式"
 msgid "Thunderstorm"
 msgstr "雷雨"
 
+msgid "Time"
+msgstr "時間"
+
+msgid "Time zone"
+msgstr "時區"
+
 msgid "Timed out"
 msgstr "連線逾時"
 
@@ -565,8 +628,11 @@ msgstr "今日天氣"
 msgid "Tomorrow"
 msgstr "明天"
 
-msgid "UI toolkit"
-msgstr "介面工具套件"
+msgid "Unhealthy"
+msgstr "不健康"
+
+msgid "Unhealthy for sensitive groups"
+msgstr "對敏感族群不健康"
 
 msgid "Unmute"
 msgstr "取消靜音"
@@ -580,6 +646,9 @@ msgstr "結束時間"
 msgid "Update firmware"
 msgstr "更新韌體"
 
+msgid "Update installed – restart to apply"
+msgstr "更新已安裝 – 重新啟動後生效"
+
 msgid "Update interval"
 msgstr "更新間隔"
 
@@ -589,8 +658,11 @@ msgstr "更新於 {}"
 msgid "Updating… {}%"
 msgstr "更新中… {}%"
 
-msgid "Version"
-msgstr "版本"
+msgid "Used by the clock, calendar and night hours"
+msgstr "時鐘、日曆與夜間時段使用"
+
+msgid "Very unhealthy"
+msgstr "非常不健康"
 
 msgid "Violet"
 msgstr "紫"
@@ -628,26 +700,5 @@ msgstr "{} 行"
 msgid "{} min"
 msgstr "{} 分鐘"
 
-msgid "System version"
-msgstr "系統版本"
-
-msgid "Frontend version"
-msgstr "前端版本"
-
-msgid "Backend version"
-msgstr "後端版本"
-
-msgid "Build time"
-msgstr "建置時間"
-
-msgid "Board"
-msgstr "板子名稱"
-
-msgid "Time"
-msgstr "時間"
-
-msgid "Time zone"
-msgstr "時區"
-
-msgid "Used by the clock, calendar and night hours"
-msgstr "時鐘、日曆與夜間時段使用"
+msgid "{} s"
+msgstr "{} 秒"

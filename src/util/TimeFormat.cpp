@@ -44,6 +44,10 @@ std::string weekdayText(std::int64_t ms)
         static const char *const kDays[] = {"\u9031\u65e5", "\u9031\u4e00", "\u9031\u4e8c", "\u9031\u4e09", "\u9031\u56db", "\u9031\u4e94", "\u9031\u516d"};
         return kDays[localTm(ms).tm_wday];
     }
+    if (rb::locale() == "zh_CN") {   // mainland usage: \u5468 (not \u9031)
+        static const char *const kDays[] = {"\u5468\u65e5", "\u5468\u4e00", "\u5468\u4e8c", "\u5468\u4e09", "\u5468\u56db", "\u5468\u4e94", "\u5468\u516d"};
+        return kDays[localTm(ms).tm_wday];
+    }
     return fmt(ms, "%a");
 }
 std::string monthDayText(std::int64_t ms)
@@ -56,7 +60,7 @@ std::string monthDayText(std::int64_t ms)
 std::string dateText(std::int64_t ms)
 {
     const std::tm tm = localTm(ms);
-    if (rb::locale() == "zh_TW")
+    if (rb::locale() != "en")
         return std::to_string(tm.tm_mon + 1) + "\u6708" + std::to_string(tm.tm_mday) + "\u65e5 " + weekdayText(ms);
     return weekdayText(ms) + ", " + fmt(ms, "%b") + " " + std::to_string(tm.tm_mday);
 }

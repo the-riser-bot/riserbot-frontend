@@ -1,5 +1,6 @@
 import { Theme } from "theme.slint";
-import { Nav, Screen } from "nav.slint";
+import { Nav, Screen, Lock } from "nav.slint";
+import { LockScreen } from "lock-screen.slint";
 import { HomePage } from "pages/home.slint";
 import { PcPage } from "pages/pc.slint";
 import { AppsPage } from "pages/apps.slint";
@@ -14,14 +15,14 @@ import { SettingsPage, PomodoroSettingsPage } from "pages/settings.slint";
 import { Picker, PickerDialog } from "picker.slint";
 import { Confirm, ConfirmDialog, PowerMenu, ReminderPopup, TextEntry, TextEntryDialog } from "dialogs.slint";
 import { QuickPanel } from "quick-panel.slint";
-import { LinkVM } from "../viewmodel/viewmodels.slint";
+import { LinkVM, UpdateVM, WeatherVM } from "../viewmodel/viewmodels.slint";
 import { Icons } from "generated/icons.slint";
 import { Icon } from "components/icon.slint";
 
 // C++ needs the globals and enums re-exported from the window file to see them.
 export { ClockVM, PomodoroVM, PomodoroPhase, WeatherVM, CalendarVM, LauncherVM, PcVM, SettingsVM,
-         LinkVM, NetworkVM, ModulesVM, ReminderVM, DebugLogVM, TextEntryVM, LicenseVM } from "../viewmodel/viewmodels.slint";
-export { Nav, Screen } from "nav.slint";
+         LinkVM, UpdateVM, NetworkVM, ModulesVM, ReminderVM, DebugLogVM, TextEntryVM, LicenseVM } from "../viewmodel/viewmodels.slint";
+export { Nav, Screen, Lock } from "nav.slint";
 export { Palette } from "generated/palette.slint";
 export { Confirm, TextEntry } from "dialogs.slint";
 
@@ -108,6 +109,8 @@ export component MainWindow inherits Window {
                      : Nav.screen == Screen.settings ? @tr("Settings - {}", Nav.settings-section == 0 ? @tr("Network") : Nav.settings-section == 1 ? @tr("Weather") : Nav.settings-section == 2 ? @tr("Calendar & notifications") : Nav.settings-section == 3 ? @tr("PC") : Nav.settings-section == 4 ? @tr("Appearance") : Nav.settings-section == 5 ? @tr("System") : Nav.settings-section == 6 ? @tr("About") : @tr("Licences"))
                      : Nav.screen == Screen.pomodoro ? @tr("Pomodoro")
                      : @tr("Debug log");
+                action-text: Nav.screen == Screen.weather ? @tr("Refresh now") : "";
+                action => { WeatherVM.refresh(); }
                 back => { Nav.screen = Screen.home; }
                 pull-enabled: !Nav.quick-open && !root.dialog-open && !Nav.locked;
                 pull-down => { Nav.quick-open = true; }
@@ -121,17 +124,26 @@ export component MainWindow inherits Window {
         }
     }
 
-    // backend offline banner (bottom, red); only the socket backend ever reports "offline"
+    // status banner (bottom, red): the backend is offline (only the socket backend reports that), or an OS update is
+    // running / has finished / has failed. Offline wins: while riserbotd is away the update state is unknown.
+    property <bool> offline: LinkVM.state == "offline";
+    property <bool> updating: !offline && UpdateVM.state != "idle";
     Rectangle {
-        y: LinkVM.state == "offline" ? parent.height - self.height : parent.height;
+        y: root.offline || root.updating ? parent.height - self.height : parent.height;
         height: 32px;
-        background: #B3261E;
+        background: root.updating && UpdateVM.state == "done" ? Theme.primary : #B3261E;
         animate y { duration: 200ms; easing: ease-out; }
+        animate background { duration: 200ms; }
         HorizontalLayout {
             alignment: center;
             spacing: 8px;
-            Icon { text: Icons.wifi-0; size: 16px; color: white; }
-            Text { text: @tr("Backend offline \u{2013} cannot connect"); color: white; font-size: 14px; vertical-alignment: center; }
+            Icon { text: root.updating ? (UpdateVM.state == "done" ? Icons.check : Icons.restart) : Icons.wifi-0; size: 16px; color: root.updating && UpdateVM.state == "done" ? Theme.ink-primary : white; }
+            Text {
+                text: root.updating ? UpdateVM.text : @tr("Backend offline \u{2013} cannot connect");
+                color: root.updating && UpdateVM.state == "done" ? Theme.ink-primary : white;
+                font-size: 14px;
+                vertical-alignment: center;
+            }
         }
     }
 
@@ -141,4 +153,9 @@ export component MainWindow inherits Window {
     if Picker.open: PickerDialog {}
     if TextEntry.open: TextEntryDialog {}
     if Confirm.open: ConfirmDialog {}
+    LockScreen {}   // above everything, the status banner included
+
+    // riserbotd drops the lock brightness when the UI disconnects: tell it again once the link is back
+    property <string> link-state: LinkVM.state;
+    changed link-state => { if (self.link-state == "online" && Lock.locked) { Lock.relock(); } }
 }

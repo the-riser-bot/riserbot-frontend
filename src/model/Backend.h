@@ -27,6 +27,25 @@ struct WeatherDay {
     int hi = 0, lo = 0;
 };
 
+struct WeatherHour {
+    std::int64_t tMs = 0;   // start of the hour
+    double tempC = 0;
+    std::string code;       // like WeatherDay::code
+    int rain = -1;          // probability of precipitation in %, -1 = unknown
+};
+
+// Air quality of the location (weather.air). aqi is the US AQI; pm values are ug/m3, negative = no value.
+struct AirQuality {
+    bool has = false;
+    int aqi = 0;
+    double pm25 = -1, pm10 = -1;
+};
+
+// Sunrise and sunset of today (weather.sun); ms since the epoch, 0 = unknown.
+struct SunTimes {
+    std::int64_t sunriseMs = 0, sunsetMs = 0;
+};
+
 struct WeatherSnapshot {
     double tempC = 0, feelsC = 0;
     int humidity = 0;
@@ -34,6 +53,9 @@ struct WeatherSnapshot {
     std::string description;       // already in the display language (from the backend)
     std::string city;              // TODO: moves to the settings ViewModel
     std::vector<WeatherDay> forecast;   // [0] is today
+    std::vector<WeatherHour> hourly;    // the next hours (up to 12); empty when the backend has none
+    AirQuality air;                     // air.has = false when the backend has no data
+    SunTimes sun;
     std::int64_t updatedAtMs = 0;
     bool stale = false;
 };
@@ -111,6 +133,13 @@ struct ModuleInfo {
     int progress = 0;              // 0-100 while updating
 };
 
+// OS update (SWUpdate) as riserbotd reports it: system.update. Done = installed, takes effect after a reboot.
+struct UpdateStatus {
+    enum class State { Idle, Updating, Done, Failed };
+    State state = State::Idle;
+    int percent = 0;               // 0-100, meaningful while Updating
+};
+
 // Link to riserbotd. Mock = in-process demo backend, no daemon.
 enum class LinkState { Mock, Online, Offline };
 
@@ -136,4 +165,5 @@ public:
     virtual void setNetworkResultListener(std::function<void(const NetworkResult &)> fn) = 0;
     virtual void setModuleListener(std::function<void(const std::vector<ModuleInfo> &)> fn) = 0;
     virtual void setLinkListener(std::function<void(LinkState)> fn) = 0;
+    virtual void setUpdateListener(std::function<void(const UpdateStatus &)> fn) = 0;
 };

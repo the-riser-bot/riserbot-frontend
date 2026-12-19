@@ -9,7 +9,7 @@
 
 namespace rb {
 
-void setLocale(const std::string &locale);   // "en" | "zh_TW"; runs the onLocaleChanged callbacks when it changed
+void setLocale(const std::string &locale);   // "en" | "zh_TW" | "zh_CN"; runs the onLocaleChanged callbacks when it changed
 const std::string &locale();
 void onLocaleChanged(std::function<void()> fn);
 

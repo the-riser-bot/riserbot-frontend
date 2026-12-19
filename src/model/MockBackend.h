@@ -29,6 +29,9 @@ public:
     void setNetworkResultListener(std::function<void(const NetworkResult &)> fn) override;
     void setModuleListener(std::function<void(const std::vector<ModuleInfo> &)> fn) override;
     void setLinkListener(std::function<void(LinkState)> fn) override;
+    void setUpdateListener(std::function<void(const UpdateStatus &)> fn) override;
+    // Demo / screenshots: pretend riserbotd reported this update state (main.cpp --update)
+    void setUpdate(const UpdateStatus &u);
     void tick();   // one second passed
     // Keep the settings in this JSON file: loaded now (known keys only), saved after every change. "" = off.
     void setStorePath(const std::string &path);
@@ -65,6 +68,8 @@ private:
     int m_scanTicks = 0;
     std::vector<ModuleInfo> m_modules;
     std::function<void(const std::vector<ModuleInfo> &)> m_moduleListener;
+    UpdateStatus m_update;
+    std::function<void(const UpdateStatus &)> m_updateListener;
     int m_bootTicks = 0;   // PC comes back this many ticks after a power command
     unsigned m_seed = 12345;
 };

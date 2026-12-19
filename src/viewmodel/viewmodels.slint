@@ -37,6 +37,15 @@ export struct ForecastDay {
     bar-width: float,
 }
 
+export struct HourlyItem {
+    time-text: string,    // "15:00"
+    temp-text: string,    // "26\u00b0C"
+    rain-text: string,    // "60%" (probability of precipitation) or "-"
+    rain: int,            // 0..100, -1 unknown (the number turns blue from 40 %)
+    condition: string,
+    level: float,         // 0..1 within the shown hours (0 = coldest): where the trend dot sits
+}
+
 export global WeatherVM {
     in property <string> temp-text;
     in property <string> feels-text;
@@ -50,6 +59,16 @@ export global WeatherVM {
     in property <string> low-text;
     in property <bool> stale;
     in property <[ForecastDay]> forecast;   // next five days
+    in property <[HourlyItem]> hourly;      // the next hours (up to 12); empty = the backend has none, the card is hidden
+    in property <string> sunrise-text;      // "05:52" or "-"
+    in property <string> sunset-text;
+    in property <bool> has-air;             // air quality known
+    in property <string> aqi-text;          // "62"
+    in property <int> aqi-level;            // 0 good .. 5 hazardous (colour of the number and the marker)
+    in property <string> aqi-band-text;     // "Moderate"
+    in property <float> aqi-pos;            // 0..1 position on the scale bar (0 .. 400)
+    in property <string> pm25-text;         // "18.4" (ug/m3) or "-"
+    in property <string> pm10-text;
     callback refresh();
 }
 
@@ -66,6 +85,7 @@ export struct CalendarEntry {
 export global CalendarVM {
     in property <[CalendarEntry]> upcoming;   // card: first three events not over yet
     in property <[CalendarEntry]> rows;       // page: day headers and events
+    in property <string> next-today-text;     // lock screen: next event that is still ahead today, "14:05  Standup"; "" when none
 }
 
 // ---- launcher / PC ----
@@ -135,8 +155,9 @@ export global SettingsVM {
     in property <string> appearance-mode;     // dark | light | auto
     in property <string> appearance-accent;
     in property <string> appearance-clock-font;   // system | lcd | pixel | aldrich | bungee
-    in property <string> locale;               // stored only: translations are not ported yet
+    in property <string> locale;               // en | zh_TW | zh_CN; the UI language
     in property <int> system-brightness;       // Pi backlight, percent
+    in property <int> system-lock-after;       // seconds of idle before the lock screen; 0 = off
     in property <bool> system-night-dim;
     in property <int> system-night-from;       // hour 0-23
     in property <int> system-night-to;
@@ -158,6 +179,13 @@ export global SettingsVM {
     callback set-choice(string, string);      // key, value as text; the ViewModel converts to the key's type
     callback set-int(string, int);
     callback reset-defaults();
+}
+
+// ---- OS update (riserbotd system.update) ----
+export global UpdateVM {
+    in property <string> state: "idle";   // idle | updating | done | failed
+    in property <int> percent;
+    in property <string> text;            // the banner text, already translated: "System update in progress 42%"
 }
 
 // ---- link to riserbotd ----

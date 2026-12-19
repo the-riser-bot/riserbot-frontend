@@ -61,7 +61,10 @@ int main()
     b.setLinkListener([&](LinkState s) { link = s; });
     b.setPomodoroListener([&](const PomodoroSnapshot &p) { pomPhase = int(p.phase); });
     b.setPcListener([&](const PcSnapshot &p) { pcVolume = p.volume; online = p.online; });
-    b.setWeatherListener([&](const WeatherSnapshot &w) { weatherSeen = w.forecast.size() == 1 && w.tempC > 26; });
+    WeatherSnapshot lastWeather;
+    UpdateStatus upd;
+    b.setWeatherListener([&](const WeatherSnapshot &w) { lastWeather = w; weatherSeen = w.forecast.size() == 1 && w.tempC > 26; });
+    b.setUpdateListener([&](const UpdateStatus &u) { upd = u; });
     b.addSettingsListener([&](const SettingsMap &m) { settings = m; });
     b.setNetworkResultListener([&](const NetworkResult &r) { netRes = r; });
     b.setModuleListener([&](const std::vector<ModuleInfo> &m) { mods = m; });
@@ -84,6 +87,10 @@ int main()
     sendLine(peer, R"({"type":"pomodoro.state","state":"short_break","remaining":10,"total":300,"round":2,"today":3})");
     sendLine(peer, R"({"type":"weather.current","temp":26.5,"feels":28,"humidity":65,"condition":"partly","description":"x"})");
     sendLine(peer, R"({"type":"weather.forecast","days":[{"dayMs":1,"code":"rain","hi":25,"lo":20}]})");
+    sendLine(peer, R"({"type":"weather.hourly","hours":[{"tMs":1000,"temp":24.5,"code":"rain","rain":70},{"tMs":2000,"temp":23,"code":"clear","rain":null}]})");
+    sendLine(peer, R"({"type":"weather.sun","sunriseMs":111,"sunsetMs":null})");
+    sendLine(peer, R"({"type":"weather.air","aqi":62,"pm25":18.4,"pm10":null})");
+    sendLine(peer, R"({"type":"system.update","state":"updating","percent":42})");
     sendLine(peer, R"({"type":"module.attached","id":"s1","moduleType":"Relay","fwVer":"1.0"})");
     sendLine(peer, R"({"type":"network.result","op":"connect","ssid":"Cafe","ok":false,"code":"auth_failed"})");
     sendLine(peer, R"({"type":"mystery.thing"})");
@@ -95,6 +102,10 @@ int main()
     CHECK(online && pcVolume == 40);
     CHECK(pomPhase == int(PomodoroSnapshot::Phase::ShortBreak));
     CHECK(weatherSeen);
+    CHECK(lastWeather.hourly.size() == 2 && lastWeather.hourly[0].rain == 70 && lastWeather.hourly[1].rain == -1);
+    CHECK(lastWeather.sun.sunriseMs == 111 && lastWeather.sun.sunsetMs <= 0);
+    CHECK(lastWeather.air.has && lastWeather.air.aqi == 62 && lastWeather.air.pm10 < 0);
+    CHECK(upd.state == UpdateStatus::State::Updating && upd.percent == 42);
     CHECK(mods.size() == 1 && mods[0].type == "Relay");
 
     // commands -> protocol JSON
@@ -111,6 +122,8 @@ int main()
     CHECK(Json::parse(readLine(peer), c) && c["type"].str() == "config.set" && c["values"]["agent.token"].str() == "tok3n-s3cret");
     b.command("pc.shutdown");
     CHECK(Json::parse(readLine(peer), c) && c["type"].str() == "pc.shutdown");
+    b.command("ui.lock", {{"locked", "true"}});
+    CHECK(Json::parse(readLine(peer), c) && c["type"].str() == "ui.lock" && c["locked"].isBool() && c["locked"].flag());
 
     // the password must not appear in the log
     bool leaked = false, redacted = false;

@@ -12,25 +12,31 @@ struct Entry { const char *en, *zh; };
 const Entry kZhTw[] = {
 #include "generated/zh_TW.inc"
 };
+const Entry kZhCn[] = {
+#include "generated/zh_CN.inc"
+};
 
 std::string g_locale = "en";
 std::vector<std::function<void()>> g_listeners;
 
-const std::unordered_map<std::string, std::string> &zhTable()
+using Table = std::unordered_map<std::string, std::string>;
+template <size_t N> Table makeTable(const Entry (&entries)[N])
 {
-    static const std::unordered_map<std::string, std::string> t = [] {
-        std::unordered_map<std::string, std::string> m;
-        for (const Entry &e : kZhTw) m.emplace(e.en, e.zh);
-        return m;
-    }();
-    return t;
+    Table m;
+    for (const Entry &e : entries) m.emplace(e.en, e.zh);
+    return m;
+}
+const Table &zhTable()
+{
+    static const Table tw = makeTable(kZhTw), cn = makeTable(kZhCn);
+    return g_locale == "zh_CN" ? cn : tw;
 }
 
 }   // namespace
 
 void setLocale(const std::string &l)
 {
-    const std::string next = l == "zh_TW" ? "zh_TW" : "en";
+    const std::string next = (l == "zh_TW" || l == "zh_CN") ? l : "en";
     if (next == g_locale) return;
     g_locale = next;
     for (auto &fn : g_listeners) fn();
@@ -42,7 +48,7 @@ void onLocaleChanged(std::function<void()> fn) { g_listeners.push_back(std::move
 
 std::string tr(const std::string &english)
 {
-    if (g_locale != "zh_TW") return english;
+    if (g_locale == "en") return english;
     const auto &t = zhTable();
     auto it = t.find(english);
     return it == t.end() ? english : it->second;

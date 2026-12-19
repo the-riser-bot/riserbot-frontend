@@ -1,5 +1,5 @@
 import { Theme } from "theme.slint";
-import { Nav, Screen } from "nav.slint";
+import { Nav, Screen, Lock } from "nav.slint";
 import { Icons } from "generated/icons.slint";
 import { PcVM, NetworkVM, SettingsVM, ReminderVM, TextEntryVM, LinkVM } from "../viewmodel/viewmodels.slint";
 import { Icon } from "components/icon.slint";
@@ -105,7 +105,7 @@ export component PowerMenu inherits DialogSurface {
 // "Dismiss" hides it for that event only (the View remembers the key).
 export component ReminderPopup inherits Rectangle {
     property <string> dismissed;
-    property <bool> due: ReminderVM.key != "" && ReminderVM.key != dismissed;
+    property <bool> due: ReminderVM.key != "" && ReminderVM.key != dismissed && !Lock.locked;   // locked: only shown on the lock screen
 
     if due: DialogSurface {
         surface-width: 470px;

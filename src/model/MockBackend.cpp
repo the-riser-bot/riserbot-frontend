@@ -40,6 +40,7 @@ SettingsMap defaultSettings()
         {"system.nightDim", V::ofBool(true)},
         {"system.nightFrom", V::ofInt(22)},
         {"system.nightTo", V::ofInt(7)},
+        {"system.lockAfter", V::ofInt(60)},
         {"system.timezone", V::ofString("Asia/Taipei")},
         {"locale", V::ofString("en")},
         {"system.backend", V::ofString("mock")},
@@ -255,6 +256,17 @@ void MockBackend::setWeatherListener(std::function<void(const WeatherSnapshot &)
         w.forecast.push_back({d, x.code, x.hi, x.lo});
         d += 24LL * 3600 * 1000;
     }
+    w.air = {true, 62, 18.4, 31.0};
+    w.sun = {(w.updatedAtMs / 86400000) * 86400000 + (5 * 60 + 52) * 60000LL - 8 * 3600000LL, (w.updatedAtMs / 86400000) * 86400000 + (17 * 60 + 31) * 60000LL - 8 * 3600000LL};
+    // the next 12 whole hours
+    static const struct { const char *code; double temp; int rain; } hours[] = {
+        {"partly", 28.0, 10}, {"cloudy", 26.6, 30}, {"rain", 25.2, 70}, {"rain", 24.1, 85}, {"cloudy", 24.6, 40}, {"partly", 25.8, 20},
+        {"partly", 27.2, 10}, {"clear", 28.9, 5}, {"clear", 29.4, 0}, {"partly", 28.1, 10}, {"cloudy", 26.7, 35}, {"rain", 25.5, 60}};
+    std::int64_t h = (w.updatedAtMs / 3600000 + 1) * 3600000;
+    for (const auto &x : hours) {
+        w.hourly.push_back({h, x.temp, x.code, x.rain});
+        h += 3600000;
+    }
     fn(w);
 }
 
@@ -346,6 +358,18 @@ void MockBackend::pcCommand(const std::string &type, const Args &args)
 void MockBackend::setLinkListener(std::function<void(LinkState)> fn)
 {
     fn(LinkState::Mock);
+}
+
+void MockBackend::setUpdateListener(std::function<void(const UpdateStatus &)> fn)
+{
+    m_updateListener = std::move(fn);
+    m_updateListener(m_update);
+}
+
+void MockBackend::setUpdate(const UpdateStatus &u)
+{
+    m_update = u;
+    if (m_updateListener) m_updateListener(m_update);
 }
 
 void MockBackend::setNetworkListener(std::function<void(const NetworkStatus &)> fn)

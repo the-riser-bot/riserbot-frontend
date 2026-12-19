@@ -8,6 +8,8 @@
 #include <cstdio>
 #include <memory>
 
+static constexpr size_t kShownHours = 6;   // the page shows the next 6 hours (the backend sends up to 12)
+
 static std::string conditionText(const std::string &c)
 {
     if (c == "clear") return rb::tr("Clear sky");
@@ -87,5 +89,48 @@ void WeatherViewModel::render()
             rows.push_back(r);
         }
         g.set_forecast(std::make_shared<slint::VectorModel<ForecastDay>>(std::move(rows)));
+
+        // the next hours: one column each, a dot per hour at its temperature (0 = coldest of the shown hours) and a line through them
+        std::vector<HourlyItem> hours;
+        if (!w.hourly.empty()) {
+            const size_t shown = std::min<size_t>(w.hourly.size(), kShownHours);
+            double lo = w.hourly[0].tempC, hi = lo;
+            for (size_t i = 0; i < shown; ++i) { lo = std::min(lo, w.hourly[i].tempC); hi = std::max(hi, w.hourly[i].tempC); }
+            for (size_t i = 0; i < shown; ++i) {
+                const WeatherHour &h = w.hourly[i];
+                HourlyItem r{};
+                r.time_text = slint::SharedString(rb::timeText(h.tMs));
+                r.temp_text = temp(h.tempC);
+                r.rain = h.rain;
+                r.rain_text = slint::SharedString(h.rain < 0 ? std::string("-") : std::to_string(h.rain) + "%");
+                r.condition = slint::SharedString(h.code);
+                r.level = hi - lo < 0.5 ? 0.5f : float((h.tempC - lo) / (hi - lo));
+                hours.push_back(r);
+            }
+        }
+        g.set_hourly(std::make_shared<slint::VectorModel<HourlyItem>>(std::move(hours)));
+
+        g.set_sunrise_text(slint::SharedString(w.sun.sunriseMs > 0 ? rb::timeText(w.sun.sunriseMs) : std::string("-")));
+        g.set_sunset_text(slint::SharedString(w.sun.sunsetMs > 0 ? rb::timeText(w.sun.sunsetMs) : std::string("-")));
+
+        // air quality: US AQI bands (0-50 good ... 301+ hazardous); the scale bar runs 0..400
+        g.set_has_air(w.air.has);
+        if (w.air.has) {
+            const int a = w.air.aqi;
+            const int level = a <= 50 ? 0 : a <= 100 ? 1 : a <= 150 ? 2 : a <= 200 ? 3 : a <= 300 ? 4 : 5;
+            static const char *const kBands[] = {"Good", "Moderate", "Unhealthy for sensitive groups", "Unhealthy", "Very unhealthy", "Hazardous"};
+            auto pm = [](double v) {
+                if (v < 0) return std::string("-");
+                char b[32];
+                std::snprintf(b, sizeof b, "%.1f", v);
+                return std::string(b);
+            };
+            g.set_aqi_text(slint::SharedString(std::to_string(a)));
+            g.set_aqi_level(level);
+            g.set_aqi_band_text(slint::SharedString(rb::tr(kBands[level])));
+            g.set_aqi_pos(std::min(1.0f, float(a) / 400.0f));
+            g.set_pm25_text(slint::SharedString(pm(w.air.pm25)));
+            g.set_pm10_text(slint::SharedString(pm(w.air.pm10)));
+        }
     }
 }
