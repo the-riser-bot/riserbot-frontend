@@ -18,10 +18,13 @@ export component TileButton inherits Rectangle {
         y: 5px;
         width: parent.width - 10px;
         height: parent.height - 10px;
-        border-radius: 16px;
-        background: root.highlighted ? Theme.primary : touch.pressed ? Theme.surface-container-highest : Theme.surface-container-high;
-        border-width: 1px;
-        border-color: Theme.hairline;
+        border-radius: Theme.shape-lg;
+        background: root.highlighted ? Theme.primary : Theme.surface-container-high;
+        Rectangle {   // press state layer
+            border-radius: parent.border-radius;
+            background: root.highlighted ? Theme.ink-primary : Theme.ink-surface;
+            opacity: touch.pressed ? Theme.state-pressed : 0;
+        }
     }
     VerticalLayout {
         alignment: center;
@@ -32,7 +35,7 @@ export component TileButton inherits Rectangle {
         Text {
             text: root.label;
             color: root.highlighted ? Theme.ink-primary : Theme.ink-surface;
-            font-size: 14px;
+            font-size: Theme.body-medium-size;
             horizontal-alignment: center;
             overflow: elide;
         }

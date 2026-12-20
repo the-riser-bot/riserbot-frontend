@@ -22,13 +22,13 @@ export component CalendarPage inherits Rectangle {
                     y: parent.height - 27px;
                     width: tag.preferred-width + 22px;
                     height: 24px;
-                    border-radius: 12px;
+                    border-radius: Theme.shape-md;
                     background: e.is-today ? Theme.primary : Theme.surface-container-high;
                     Rectangle { x: parent.width + 8px; y: 11px; width: root.width - 56px - parent.width; height: 1px; background: Theme.outline-variant; }
                     tag := Text {
                         text: e.title;
                         color: e.is-today ? Theme.ink-primary : Theme.ink-surface;
-                        font-size: 14px;
+                        font-size: Theme.body-medium-size;
                     }
                 }
                 if !e.is-header: HorizontalLayout {
@@ -39,8 +39,8 @@ export component CalendarPage inherits Rectangle {
                         width: 4px;
                         background: e.source == "google" ? Theme.primary : Theme.tertiary;
                     }
-                    Text { text: e.when-text; color: Theme.ink-surface-variant; width: 120px; vertical-alignment: center; font-size: 14px; }
-                    Text { text: e.title; color: Theme.ink-surface; horizontal-stretch: 1; vertical-alignment: center; font-size: 16px; overflow: elide; }
+                    Text { text: e.when-text; color: Theme.ink-surface-variant; width: 120px; vertical-alignment: center; font-size: Theme.body-medium-size; }
+                    Text { text: e.title; color: Theme.ink-surface; horizontal-stretch: 1; vertical-alignment: center; font-size: Theme.body-large-size; overflow: elide; }
                     Text {
                         text: e.source == "google" ? "Google" : "Outlook";
                         color: e.source == "google" ? Theme.primary : Theme.tertiary;

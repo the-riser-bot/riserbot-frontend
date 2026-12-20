@@ -1,5 +1,6 @@
 import { Theme } from "../theme.slint";
 import { Icons } from "../generated/icons.slint";
+import { Palette } from "../generated/palette.slint";
 import { LicenseVM, SettingsVM, WeatherVM, NetworkVM, WifiItem, LinkVM } from "../../viewmodel/viewmodels.slint";
 import { Nav } from "../nav.slint";
 import { ClockView } from "../components/clock-view.slint";
@@ -115,10 +116,9 @@ component AppearanceSettings inherits VerticalLayout {
              : n == "green" ? @tr("Green") : n == "blue" ? @tr("Blue") : n == "indigo" ? @tr("Indigo")
              : n == "violet" ? @tr("Violet") : n == "white" ? @tr("White") : @tr("Black");
     }
+    // the real primary of each accent in the current dark/light mode, so the dots match the UI
     function accent-swatch(n: string) -> color {
-        return n == "red" ? #FF4D4D : n == "orange" ? #FF8A1F : n == "yellow" ? #E4FF1A
-             : n == "green" ? #3DDC84 : n == "blue" ? #2F9BFF : n == "indigo" ? #7B6CFF
-             : n == "violet" ? #C264FF : n == "white" ? #F2F2F2 : #111111;
+        return Palette.swatch(n);
     }
 
     SettingHeader { text: @tr("Theme"); }
@@ -204,7 +204,7 @@ component NetworkRow inherits Rectangle {
     height: net.summary != "" ? 72px : 56px;
     opacity: locked-out ? 0.38 : 1.0;
 
-    Rectangle { background: Theme.ink-surface; opacity: t.pressed && !root.locked-out && root.net.usable ? 0.12 : 0; }
+    Rectangle { background: Theme.ink-surface; opacity: t.pressed && !root.locked-out && root.net.usable ? Theme.state-pressed : 0; }
     t := TouchArea {
         enabled: !root.locked-out && root.net.usable;
         clicked => {
@@ -221,8 +221,8 @@ component NetworkRow inherits Rectangle {
             horizontal-stretch: 1;
             alignment: center;
             spacing: 2px;
-            Text { text: root.net.ssid; color: Theme.ink-surface; font-size: 16px; overflow: elide; }
-            if root.net.summary != "": Text { text: root.net.summary; color: root.net.error ? Theme.error : Theme.ink-surface-variant; font-size: 14px; overflow: elide; }
+            Text { text: root.net.ssid; color: Theme.ink-surface; font-size: Theme.body-large-size; overflow: elide; }
+            if root.net.summary != "": Text { text: root.net.summary; color: root.net.error ? Theme.error : Theme.ink-surface-variant; font-size: Theme.body-medium-size; overflow: elide; }
         }
         if root.net.locked: Icon { text: Icons.lock; size: 20px; width: 24px; color: Theme.ink-surface-variant; }
         if root.net.saved: VerticalLayout {
@@ -259,7 +259,7 @@ component NetworkSettings inherits VerticalLayout {
         Text {
             text: NetworkVM.scanning ? @tr("Scanning\u{2026}") : NetworkVM.scan-error;
             color: NetworkVM.scanning ? Theme.ink-surface-variant : Theme.error;
-            font-size: 14px;
+            font-size: Theme.body-medium-size;
             vertical-alignment: center;
         }
         Rectangle {
@@ -401,7 +401,7 @@ component LicenseSettings inherits VerticalLayout {
         Rectangle { width: 48px; Icon { text: Icons.chevron-left; size: 24px; } TouchArea { clicked => { LicenseVM.close(); } } }
         Text { text: LicenseVM.title; color: Theme.ink-surface; font-size: 18px; vertical-alignment: center; }
     }
-    if LicenseVM.viewing: Text { text: LicenseVM.body; color: Theme.ink-surface; font-size: 12px; wrap: word-wrap; }
+    if LicenseVM.viewing: Text { text: LicenseVM.body; color: Theme.ink-surface; font-size: Theme.label-medium-size; wrap: word-wrap; }
 }
 
 // Master-detail: a narrow icon rail on the left, the selected category on the right.
@@ -411,20 +411,28 @@ export component SettingsPage inherits Rectangle {
         padding: Theme.gap;
         spacing: Theme.gap;
 
-        Rectangle {
+        // icon rail: no backdrop, five icons visible at a time, drag up/down for the rest
+        rail := Rectangle {
             width: 64px;
-            background: Theme.surface-container;
-            border-radius: 28px;
-            VerticalLayout {
-                padding: 6px;
-                alignment: stretch;
+            property <length> item-h: self.height / 5;
+            Flickable {
+                interactive: true;
+                content-height: 8 * rail.item-h;
                 for g[i] in [Icons.wifi, Icons.cloud, Icons.bell, Icons.monitor, Icons.palette, Icons.sliders, Icons.info, Icons.key]: Rectangle {
-                    vertical-stretch: 1;
-                    border-radius: 16px;
-                    background: i == Nav.settings-section ? Theme.secondary-container : transparent;
-                    Rectangle { border-radius: 16px; background: Theme.ink-surface; opacity: t.pressed ? 0.12 : 0; }
-                    Icon { text: g; size: 24px; color: i == Nav.settings-section ? Theme.ink-secondary-container : Theme.ink-surface-variant; }
-                    t := TouchArea { clicked => { Nav.settings-section = i; } }
+                    y: i * rail.item-h;
+                    width: 64px;
+                    height: rail.item-h;
+                    Rectangle {
+                        x: 4px;
+                        y: 3px;
+                        width: parent.width - 8px;
+                        height: parent.height - 6px;
+                        border-radius: Theme.shape-lg;
+                        background: i == Nav.settings-section ? Theme.secondary-container : transparent;
+                        Rectangle { border-radius: Theme.shape-lg; background: Theme.ink-surface; opacity: t.pressed ? Theme.state-pressed : 0; }
+                        Icon { text: g; size: 24px; color: i == Nav.settings-section ? Theme.ink-secondary-container : Theme.ink-surface-variant; }
+                        t := TouchArea { clicked => { Nav.settings-section = i; } }
+                    }
                 }
             }
         }

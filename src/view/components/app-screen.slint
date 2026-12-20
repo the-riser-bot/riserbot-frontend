@@ -28,9 +28,10 @@ export component AppScreen inherits Rectangle {
                     padding-left: 8px;
                     spacing: 12px;
                     Rectangle {
-                        width: 40px;
+                        width: 48px;   // touch target
+                        Rectangle { width: 40px; height: 40px; border-radius: 20px; background: Theme.ink-surface; opacity: back-touch.pressed ? Theme.state-pressed : 0; }
                         Icon { text: Icons.chevron-left; size: 24px; }
-                        TouchArea { clicked => { root.back(); } }
+                        back-touch := TouchArea { clicked => { root.back(); } }
                     }
                     HorizontalLayout {
                         horizontal-stretch: 1;
@@ -39,14 +40,14 @@ export component AppScreen inherits Rectangle {
                         Text {
                             text: root.title;
                             color: Theme.ink-surface;
-                            font-size: 22px;
+                            font-size: Theme.title-large-size;
                             vertical-alignment: center;
                         }
                     }
                     if root.action-text != "": Rectangle {
                         width: act.preferred-width + 32px;
-                        act := Text { text: root.action-text; color: Theme.primary; font-size: 16px; horizontal-alignment: center; vertical-alignment: center; }
-                        Rectangle { background: Theme.primary; opacity: act-touch.pressed ? 0.12 : 0; }
+                        act := Text { text: root.action-text; color: Theme.primary; font-size: Theme.body-large-size; horizontal-alignment: center; vertical-alignment: center; }
+                        Rectangle { background: Theme.primary; opacity: act-touch.pressed ? Theme.state-pressed : 0; }
                         act-touch := TouchArea { clicked => { root.action(); } }
                     }
                 }

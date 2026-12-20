@@ -1,6 +1,6 @@
 import { Theme } from "../theme.slint";
 
-// One 28 px cell per page; the current dot is wide (20 px) and in primary, the others 8 px. A tap on a cell jumps to it.
+// One 48 px cell per page; the current dot is wide (20 px) and in primary, the others 8 px. A tap on a cell jumps to it.
 export component PageDots inherits Rectangle {
     in property <int> count: 2;
     in property <int> current: 0;
@@ -9,13 +9,13 @@ export component PageDots inherits Rectangle {
     HorizontalLayout {
         alignment: center;
         for i in root.count: Rectangle {
-            width: 28px;
+            width: 48px;
             Rectangle {
                 width: i == root.current ? 20px : 8px;
                 height: 8px;
                 border-radius: 4px;
                 background: i == root.current ? Theme.primary : Theme.outline-variant;
-                animate width { duration: 100ms; }
+                animate width { duration: Theme.motion-fast; easing: Theme.easing-standard; }
             }
             TouchArea { clicked => { root.activated(i); } }
         }

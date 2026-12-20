@@ -58,7 +58,7 @@ component PomodoroCard inherits Card {
                     : PomodoroVM.phase == PomodoroPhase.long-break ? @tr("Long break")
                     : @tr("Ready");
                 color: root.main-color;
-                font-size: 22px;
+                font-size: Theme.title-large-size;
                 font-weight: 700;
                 horizontal-alignment: center;
                 overflow: elide;
@@ -66,7 +66,7 @@ component PomodoroCard inherits Card {
             Text {
                 text: @tr("Round {}/{} \u{b7} Today {}", PomodoroVM.round, PomodoroVM.rounds, PomodoroVM.today-count);
                 color: Theme.ink-surface-variant;
-                font-size: 14px;
+                font-size: Theme.body-medium-size;
                 horizontal-alignment: center;
                 overflow: elide;
             }
@@ -108,7 +108,7 @@ component ClockWeatherCard inherits Card {
                 width: parent.width;
                 text: ClockVM.date;
                 color: Theme.ink-surface-variant;
-                font-size: 14px;
+                font-size: Theme.body-medium-size;
                 horizontal-alignment: center;
                 overflow: elide;
             }
@@ -117,7 +117,7 @@ component ClockWeatherCard inherits Card {
             height: 26px;
             spacing: 8px;
             WeatherGlyph { condition: WeatherVM.condition; width: 24px; height: 24px; }
-            Text { text: WeatherVM.temp-text; color: Theme.ink-surface; font-size: 16px; vertical-alignment: center; }
+            Text { text: WeatherVM.temp-text; color: Theme.ink-surface; font-size: Theme.body-large-size; vertical-alignment: center; }
             Text { text: WeatherVM.description; color: Theme.primary; font-size: 13px; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
             Text { text: WeatherVM.high-low-text; color: Theme.ink-surface-variant; font-size: 13px; vertical-alignment: center; }
         }
@@ -129,7 +129,7 @@ component CalendarCard inherits Card {
     title: @tr("Next event");
     title-color: Theme.ink-inverse-variant;
     background: Theme.inverse-surface;
-    border-radius: 16px;
+    border-radius: Theme.shape-lg;
     clickable: true;
     clicked => { Nav.screen = Screen.calendar; }
 
@@ -142,17 +142,18 @@ component CalendarCard inherits Card {
                 width: parent.width - 14px;
                 alignment: center;
                 spacing: 1px;
-                Text { text: e.title; color: Theme.ink-inverse; font-size: 16px; overflow: elide; }
-                Text { text: e.day-text; color: Theme.ink-inverse-variant; font-size: 12px; overflow: elide; }
+                Text { text: e.title; color: Theme.ink-inverse; font-size: Theme.body-large-size; overflow: elide; }
+                Text { text: e.day-text; color: Theme.ink-inverse-variant; font-size: Theme.label-medium-size; overflow: elide; }
             }
         }
-        if CalendarVM.upcoming.length == 0: Text { text: @tr("No upcoming events"); color: Theme.ink-inverse-variant; font-size: 16px; horizontal-alignment: center; vertical-alignment: center; }
+        if CalendarVM.upcoming.length == 0: Text { text: @tr("No upcoming events"); color: Theme.ink-inverse-variant; font-size: Theme.body-large-size; horizontal-alignment: center; vertical-alignment: center; }
     }
 }
 
 // Shortcuts row: the first three launcher apps and the power tile. Tap elsewhere opens the Apps page.
 component LaunchCard inherits Card {
     title: @tr("Quick launch");
+    subtitle: LauncherVM.apps.length == 0 ? @tr("No shortcuts yet") : "";
     clickable: true;
     clicked => { Nav.page = 2; }
 
@@ -168,7 +169,6 @@ component LaunchCard inherits Card {
         // stays enabled while the PC is off: the menu is also how it is powered on
         TileButton { horizontal-stretch: 1; preferred-width: 1px; glyph: Icons.power; label: @tr("Power"); clicked => { Nav.power-menu-open = true; } }
     }
-    if LauncherVM.apps.length == 0: Text { text: @tr("No shortcuts yet"); color: Theme.ink-surface-variant; font-size: 16px; horizontal-alignment: center; }
 }
 
 // Home: clock/weather over the next events (1/3 of the width), Pomodoro over quick launch (2/3); the top row is half the height.

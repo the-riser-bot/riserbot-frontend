@@ -702,3 +702,12 @@ msgstr "{} 分鐘"
 
 msgid "{} s"
 msgstr "{} 秒"
+
+msgid "Apps"
+msgstr "應用程式"
+
+msgid "Modules"
+msgstr "模組"
+
+msgid "No network connection"
+msgstr "未連接網路"

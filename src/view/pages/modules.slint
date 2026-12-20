@@ -25,7 +25,7 @@ export component ModulesPage inherits Rectangle {
                     alignment: start;
                     for m[i] in ModulesVM.items: Rectangle {
                         height: 72px;
-                        border-radius: 16px;
+                        border-radius: Theme.shape-lg;
                         background: i == root.index ? Theme.secondary-container : transparent;
                         HorizontalLayout {
                             padding-left: 16px;
@@ -36,11 +36,11 @@ export component ModulesPage inherits Rectangle {
                                 horizontal-stretch: 1;
                                 alignment: center;
                                 spacing: 2px;
-                                Text { text: m.type; color: Theme.ink-surface; font-size: 16px; overflow: elide; }
+                                Text { text: m.type; color: Theme.ink-surface; font-size: Theme.body-large-size; overflow: elide; }
                                 Text {
                                     text: m.updating ? @tr("Updating\u{2026} {}%", round(m.progress * 100)) : m.fw-text;
                                     color: Theme.ink-surface-variant;
-                                    font-size: 14px;
+                                    font-size: Theme.body-medium-size;
                                     overflow: elide;
                                 }
                             }
@@ -63,7 +63,7 @@ export component ModulesPage inherits Rectangle {
                     Rectangle {
                         width: 56px;
                         height: 56px;
-                        border-radius: 16px;
+                        border-radius: Theme.shape-lg;
                         background: Theme.primary-container;
                         Icon { text: Icons.module; size: 30px; color: Theme.ink-primary-container; }
                     }
@@ -71,11 +71,11 @@ export component ModulesPage inherits Rectangle {
                         horizontal-stretch: 1;
                         alignment: center;
                         spacing: 4px;
-                        Text { text: ModulesVM.items[root.index].type; color: Theme.ink-surface; font-size: 22px; overflow: elide; }
-                        Text { text: ModulesVM.items[root.index].fw-text; color: Theme.ink-surface-variant; font-size: 14px; overflow: elide; }
+                        Text { text: ModulesVM.items[root.index].type; color: Theme.ink-surface; font-size: Theme.title-large-size; overflow: elide; }
+                        Text { text: ModulesVM.items[root.index].fw-text; color: Theme.ink-surface-variant; font-size: Theme.body-medium-size; overflow: elide; }
                     }
                 }
-                Text { text: @tr("ID: {}", ModulesVM.items[root.index].id); color: Theme.ink-surface-variant; font-size: 14px; overflow: elide; }
+                Text { text: @tr("ID: {}", ModulesVM.items[root.index].id); color: Theme.ink-surface-variant; font-size: Theme.body-medium-size; overflow: elide; }
                 if ModulesVM.items[root.index].updating: VerticalLayout {
                     spacing: 6px;
                     Rectangle {
@@ -84,7 +84,7 @@ export component ModulesPage inherits Rectangle {
                         background: Theme.secondary-container;
                         Rectangle { x: 0; y: 0; width: parent.width * ModulesVM.items[root.index].progress; height: parent.height; border-radius: 3px; background: Theme.primary; }
                     }
-                    Text { text: @tr("Updating\u{2026} {}%", round(ModulesVM.items[root.index].progress * 100)); color: Theme.primary; font-size: 12px; }
+                    Text { text: @tr("Updating\u{2026} {}%", round(ModulesVM.items[root.index].progress * 100)); color: Theme.primary; font-size: Theme.label-medium-size; }
                 }
                 Rectangle { vertical-stretch: 1; }
                 HorizontalLayout {
@@ -102,7 +102,7 @@ export component ModulesPage inherits Rectangle {
                 alignment: center;
                 spacing: 10px;
                 Icon { text: Icons.module; size: 40px; color: Theme.outline; }
-                Text { text: @tr("No module connected"); color: Theme.ink-surface-variant; font-size: 16px; horizontal-alignment: center; }
+                Text { text: @tr("No module connected"); color: Theme.ink-surface-variant; font-size: Theme.body-large-size; horizontal-alignment: center; }
             }
         }
     }

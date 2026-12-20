@@ -2,30 +2,38 @@ import { Theme } from "../theme.slint";
 import { Icon } from "icon.slint";
 
 // Pill button like the Qt RbButton (46 px high). Default = secondary container; `primary` = accent fill,
-// `danger` = error fill, `flat` = text button. `glyph` adds a leading icon. A disabled button is dimmed and ignores taps.
+// `danger` = error fill, `flat` = text button (`flat` + `danger` = error-coloured text button), `outlined` = 1 px outline, no fill. `glyph` adds a leading icon. A disabled button is dimmed and ignores taps.
 export component RbButton inherits Rectangle {
     in property <string> text;
     in property <string> glyph;
     in property <bool> primary: false;
     in property <bool> danger: false;
     in property <bool> flat: false;
+    in property <bool> outlined: false;
     in property <bool> enabled: true;
     callback clicked();
 
-    property <color> fg: danger ? Theme.surface : primary ? Theme.ink-primary : flat ? Theme.primary : Theme.ink-secondary-container;
+    property <bool> plain: flat || outlined;   // no fill
+    property <color> fg: !enabled ? Theme.ink-surface
+        : danger ? (plain ? Theme.error : Theme.on-error)
+        : primary ? Theme.ink-primary : plain ? Theme.primary : Theme.ink-secondary-container;
 
     min-width: max(72px, row.preferred-width + 40px);
     height: 46px;
     border-radius: min(self.height / 2, 28px);
-    background: danger ? Theme.error : primary ? Theme.primary : flat ? transparent : Theme.secondary-container;
-    opacity: root.enabled ? 1.0 : 0.38;
+    // disabled (M3): container 12 % of the ink, content 38 %
+    background: !enabled ? (plain ? transparent : Theme.ink-surface.with-alpha(0.12))
+        : plain ? transparent : danger ? Theme.error : primary ? Theme.primary : Theme.secondary-container;
+    border-width: outlined ? 1px : 0px;
+    border-color: enabled ? Theme.outline : Theme.ink-surface.with-alpha(0.12);
 
-    Rectangle { border-radius: parent.border-radius; background: root.fg; opacity: touch.pressed ? 0.10 : 0; }
+    Rectangle { border-radius: parent.border-radius; background: root.fg; opacity: touch.pressed && root.enabled ? Theme.state-pressed : 0; }
     row := HorizontalLayout {
+        opacity: root.enabled ? 1.0 : Theme.state-disabled;
         alignment: center;
         spacing: 8px;
         if root.glyph != "": Icon { size: 18px; width: 18px; text: root.glyph; color: root.fg; }
-        if root.text != "": Text { text: root.text; color: root.fg; font-size: 15px; vertical-alignment: center; overflow: elide; }
+        if root.text != "": Text { text: root.text; color: root.fg; font-size: Theme.label-large-size; font-weight: Theme.weight-medium; vertical-alignment: center; overflow: elide; }
     }
     touch := TouchArea {
         enabled: root.enabled;

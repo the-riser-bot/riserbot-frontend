@@ -1,13 +1,13 @@
 # riserbot-frontend: the Pi touch UI of RiserBot, C++ + Slint (MVVM). Needs the Slint C++ SDK 1.18.x: -DCMAKE_PREFIX_PATH=<sdk dir>, or it is built from source (needs Rust).
 cmake_minimum_required(VERSION 3.21)
-project(riserbot-frontend VERSION 0.7.0 LANGUAGES CXX)
+project(riserbot-frontend VERSION 0.8.0 LANGUAGES CXX)
 
-# Version string vX.Y.Z-<6-character commit> (-dirty when the working tree has changes); change X.Y.Z in project(VERSION).
+# Version string vX.Y.Z-<7-character commit> (-dirty when the working tree has changes); change X.Y.Z in project(VERSION).
 # Read when CMake configures; a build outside a git checkout can pass -DRB_COMMIT=<id>.
 set(RB_COMMIT "" CACHE STRING "Commit id to embed; empty = ask git")
 set(RB_GIT_COMMIT "${RB_COMMIT}")
 if(RB_GIT_COMMIT STREQUAL "" AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/.git")
-    execute_process(COMMAND git -C "${CMAKE_CURRENT_SOURCE_DIR}" describe --always --dirty --abbrev=6 "--exclude=*"
+    execute_process(COMMAND git -C "${CMAKE_CURRENT_SOURCE_DIR}" describe --always --dirty --abbrev=7 "--exclude=*"
                     OUTPUT_VARIABLE RB_GIT_COMMIT OUTPUT_STRIP_TRAILING_WHITESPACE RESULT_VARIABLE rb_git_rc ERROR_QUIET)
     if(NOT rb_git_rc EQUAL 0)
         set(RB_GIT_COMMIT "")

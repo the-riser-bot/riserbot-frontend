@@ -17,15 +17,15 @@ component Quarter inherits Rectangle {
     preferred-width: 1px;
     preferred-height: 1px;
     min-width: 0px;
-    border-radius: 8px;
+    border-radius: Theme.shape-sm;
     background: hot ? Theme.orange.with-alpha(0.3) : tint;
     VerticalLayout {
         alignment: center;
         padding-left: 8px;
         padding-right: 8px;
-        Text { text: root.label; color: root.hot ? Theme.orange : Theme.ink-surface-variant; font-size: 12px; horizontal-alignment: center; }
+        Text { text: root.label; color: root.hot ? Theme.orange : Theme.ink-surface-variant; font-size: Theme.label-medium-size; horizontal-alignment: center; }
         Text { text: Math.round(root.value) + "%"; color: root.hot ? Theme.orange : Theme.ink-surface; font-size: 30px; horizontal-alignment: center; }
-        Text { text: root.sub == "" ? " " : root.sub; color: Theme.ink-surface-variant; font-size: 12px; horizontal-alignment: center; overflow: elide; }
+        Text { text: root.sub == "" ? " " : root.sub; color: Theme.ink-surface-variant; font-size: Theme.label-medium-size; horizontal-alignment: center; overflow: elide; }
     }
 }
 
@@ -38,7 +38,7 @@ component SpeedRow inherits HorizontalLayout {
     alignment: center;
     spacing: 4px;
     Icon { text: root.glyph; size: 18px; color: root.tint; width: 20px; }
-    Text { text: root.speed; color: Theme.ink-surface; font-size: 16px; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
+    Text { text: root.speed; color: Theme.ink-surface; font-size: Theme.body-large-size; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
 }
 
 // PC status as a four-part dial: CPU, RAM, GPU and the network speeds.
@@ -57,12 +57,12 @@ export component PcDial inherits Rectangle {
                 preferred-width: 1px;
                 preferred-height: 1px;
                 min-width: 0px;
-                border-radius: 8px;
+                border-radius: Theme.shape-sm;
                 background: Theme.surface-container-high;
                 VerticalLayout {
                     alignment: center;
                     spacing: 8px;
-                    Text { text: @tr("LAN"); color: Theme.ink-surface-variant; font-size: 12px; horizontal-alignment: center; }
+                    Text { text: @tr("LAN"); color: Theme.ink-surface-variant; font-size: Theme.label-medium-size; horizontal-alignment: center; }
                     SpeedRow { glyph: Icons.arrow-down; tint: Theme.primary; speed: PcVM.net-down; }
                     SpeedRow { glyph: Icons.arrow-up; tint: Theme.tertiary; speed: PcVM.net-up; }
                 }

@@ -8,14 +8,21 @@ export component DialogSurface inherits Rectangle {
     in property <bool> dismissable: true;
     callback dismissed();
 
+    property <bool> shown: false;
+    init => { root.shown = true; }   // dialogs are created when opened, so this plays the enter animation
+
     background: Theme.scrim;
+    opacity: root.shown ? 1 : 0;
+    animate opacity { duration: Theme.motion-medium; easing: Theme.easing-standard; }
     TouchArea { clicked => { if (root.dismissable) { root.dismissed(); } } }
 
     Rectangle {
         width: root.surface-width;
         height: min(lay.preferred-height + 48px, root.height - 24px);
         background: Theme.surface-container-high;
-        border-radius: 28px;
+        border-radius: Theme.shape-xl;
+        transform-scale: root.shown ? 1.0 : 0.92;
+        animate transform-scale { duration: Theme.motion-medium; easing: Theme.easing-standard; }
         TouchArea {}   // taps on the surface must not reach the scrim
 
         lay := VerticalLayout {
@@ -27,7 +34,7 @@ export component DialogSurface inherits Rectangle {
             if root.title != "": Text {
                 text: root.title;
                 color: Theme.ink-surface;
-                font-size: 24px;
+                font-size: Theme.headline-small-size;
                 wrap: word-wrap;
                 overflow: elide;
             }

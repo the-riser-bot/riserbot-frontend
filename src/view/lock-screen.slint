@@ -10,11 +10,11 @@ import { Picker } from "picker.slint";
 import { Confirm, TextEntry } from "dialogs.slint";
 
 // Lock screen (F10): black, grey text, clock / date / weather / notifications. Every touch stops here; holding the
-// middle of the screen for 1.5 s (a ring fills while holding) unlocks and goes back to Home.
+// middle of the screen for 1 s (a ring fills while holding) unlocks and goes back to Home.
 export component LockScreen inherits Rectangle {
     property <color> ink: #A8ADB4;
     property <color> ink-dim: #6F747B;
-    property <duration> hold-time: 1500ms;
+    property <duration> hold-time: 1000ms;
     property <float> hold;   // 0..1 while the middle is held
     // the middle of the screen: where holding counts
     property <bool> in-middle: abs(touch.pressed-x - root.width / 2) < 170px && abs(touch.pressed-y - root.height / 2) < 130px;
@@ -86,7 +86,7 @@ export component LockScreen inherits Rectangle {
         VerticalLayout {
             alignment: center;
             Text { text: WeatherVM.temp-text; color: root.ink; font-size: 30px; }
-            Text { text: WeatherVM.description; color: root.ink-dim; font-size: 14px; overflow: elide; }
+            Text { text: WeatherVM.description; color: root.ink-dim; font-size: Theme.body-medium-size; overflow: elide; }
         }
     }
     VerticalLayout {
@@ -100,19 +100,19 @@ export component LockScreen inherits Rectangle {
             spacing: 8px;
             alignment: center;
             Icon { text: Icons.bell; size: 18px; color: Theme.orange; width: 22px; }
-            Text { text: ReminderVM.title + "  " + ReminderVM.countdown-text; color: Theme.orange; font-size: 16px; overflow: elide; vertical-alignment: center; }
+            Text { text: ReminderVM.title + "  " + ReminderVM.countdown-text; color: Theme.orange; font-size: Theme.body-large-size; overflow: elide; vertical-alignment: center; }
         }
         if CalendarVM.next-today-text != "": HorizontalLayout {
             spacing: 8px;
             alignment: center;
             Icon { text: Icons.calendar; size: 18px; color: root.ink; width: 22px; }
-            Text { text: CalendarVM.next-today-text; color: root.ink; font-size: 16px; overflow: elide; vertical-alignment: center; }
+            Text { text: CalendarVM.next-today-text; color: root.ink; font-size: Theme.body-large-size; overflow: elide; vertical-alignment: center; }
         }
         if PomodoroVM.phase != PomodoroPhase.idle: HorizontalLayout {
             spacing: 8px;
             alignment: center;
             Icon { text: Icons.timer; size: 18px; color: root.ink; width: 22px; }
-            Text { text: PomodoroVM.remaining-text; color: root.ink; font-size: 16px; vertical-alignment: center; }
+            Text { text: PomodoroVM.remaining-text; color: root.ink; font-size: Theme.body-large-size; vertical-alignment: center; }
         }
     }
     Text {
@@ -120,7 +120,7 @@ export component LockScreen inherits Rectangle {
         width: parent.width;
         text: @tr("Hold the middle of the screen to unlock");
         color: #4A4E54;
-        font-size: 12px;
+        font-size: Theme.label-medium-size;
         horizontal-alignment: center;
     }
 }

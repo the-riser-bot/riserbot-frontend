@@ -15,7 +15,7 @@ import { SettingsPage, PomodoroSettingsPage } from "pages/settings.slint";
 import { Picker, PickerDialog } from "picker.slint";
 import { Confirm, ConfirmDialog, PowerMenu, ReminderPopup, TextEntry, TextEntryDialog } from "dialogs.slint";
 import { QuickPanel } from "quick-panel.slint";
-import { LinkVM, UpdateVM, WeatherVM } from "../viewmodel/viewmodels.slint";
+import { LinkVM, UpdateVM, WeatherVM, NetworkVM } from "../viewmodel/viewmodels.slint";
 import { Icons } from "generated/icons.slint";
 import { Icon } from "components/icon.slint";
 
@@ -41,7 +41,7 @@ export component MainWindow inherits Window {
     changed nav-screen => { Nav.locked = false; }
     property <int> nav-page: Nav.page;
     property <float> pos: Nav.page;
-    animate pos { duration: 250ms; easing: ease-out; }
+    animate pos { duration: Theme.motion-medium; easing: Theme.easing-standard; }
     changed nav-page => {
         // shortest signed distance to the new page, in -2..2
         root.pos = root.pos + (mod(mod(self.nav-page - root.pos + 2.5, page-count) + page-count, page-count) - 2.5);
@@ -54,17 +54,23 @@ export component MainWindow inherits Window {
         width: parent.width;
         height: parent.height;
         // home only: on a scrolling screen (Settings, ...) this handler would compete with the Flickable for vertical drags
-        enabled: Nav.screen == Screen.home && !Nav.quick-open && !root.dialog-open && !Nav.locked;
+        enabled: Nav.screen == Screen.home && !Nav.quick-open && !Nav.dock-open && !root.dialog-open && !Nav.locked;
         handle-swipe-down: true;
+        handle-swipe-up: true;
         swiped => {
-            if (self.pressed-position.y < 48px) { Nav.quick-open = true; }
+            if (self.current-position.y > self.pressed-position.y) {
+                if (self.pressed-position.y < 48px) { Nav.quick-open = true; }
+            } else if (self.pressed-position.y > root.height - 64px) {
+                Nav.dock-open = true;   // swipe up from the bottom edge
+            }
         }
 
         Rectangle {
             x: 0;
-            y: 0;
+            y: root.banner-h;
             width: parent.width;
-            height: parent.height;
+            height: parent.height - root.banner-h;
+            animate y { duration: Theme.motion-medium; easing: Theme.easing-standard; }
             // swipe pages (a swipe left shows the next one, wrapping around)
             Rectangle {
                 x: 0;
@@ -124,25 +130,87 @@ export component MainWindow inherits Window {
         }
     }
 
-    // status banner (bottom, red): the backend is offline (only the socket backend reports that), or an OS update is
-    // running / has finished / has failed. Offline wins: while riserbotd is away the update state is unknown.
+    // status banner (top, red): the backend is offline (only the socket backend reports that), the Pi has no network,
+    // or an OS update is running / has finished / has failed. Offline wins: while riserbotd is away the update state
+    // and the network state are unknown. The page content is pushed down while it shows.
     property <bool> offline: LinkVM.state == "offline";
     property <bool> updating: !offline && UpdateVM.state != "idle";
+    property <bool> no-network: LinkVM.state == "online" && !NetworkVM.connected && !updating;
+    property <bool> banner-shown: offline || updating || no-network;
+    property <length> banner-h: banner-shown ? 32px : 0px;
+    animate banner-h { duration: Theme.motion-medium; easing: Theme.easing-standard; }
+    property <bool> banner-ok: updating && UpdateVM.state == "done";
     Rectangle {
-        y: root.offline || root.updating ? parent.height - self.height : parent.height;
+        y: root.banner-shown ? 0px : -self.height;
         height: 32px;
-        background: root.updating && UpdateVM.state == "done" ? Theme.primary : #B3261E;
-        animate y { duration: 200ms; easing: ease-out; }
-        animate background { duration: 200ms; }
+        background: root.banner-ok ? Theme.primary : #B3261E;
+        animate y { duration: Theme.motion-medium; easing: Theme.easing-standard; }
+        animate background { duration: Theme.motion-medium; }
         HorizontalLayout {
             alignment: center;
             spacing: 8px;
-            Icon { text: root.updating ? (UpdateVM.state == "done" ? Icons.check : Icons.restart) : Icons.wifi-0; size: 16px; color: root.updating && UpdateVM.state == "done" ? Theme.ink-primary : white; }
+            Icon { text: root.updating ? (root.banner-ok ? Icons.check : Icons.restart) : Icons.wifi-0; size: 16px; color: root.banner-ok ? Theme.ink-primary : white; }
             Text {
-                text: root.updating ? UpdateVM.text : @tr("Backend offline \u{2013} cannot connect");
-                color: root.updating && UpdateVM.state == "done" ? Theme.ink-primary : white;
-                font-size: 14px;
+                text: root.updating ? UpdateVM.text : root.offline ? @tr("Backend offline \u{2013} cannot connect") : @tr("No network connection");
+                color: root.banner-ok ? Theme.ink-primary : white;
+                font-size: Theme.body-medium-size;
                 vertical-alignment: center;
+            }
+        }
+    }
+
+    // page dock: swiped up from the bottom edge of Home, jumps to any of the five pages. A tap outside closes it.
+    Rectangle {
+        visible: Nav.dock-open || dock.y < root.height;
+        Rectangle {
+            background: Theme.scrim;
+            opacity: Nav.dock-open ? 1 : 0;
+            animate opacity { duration: Theme.motion-medium; }
+            TouchArea { enabled: Nav.dock-open; clicked => { Nav.dock-open = false; } }
+        }
+        dock := Rectangle {
+            width: 5 * 76px + 24px;
+            height: 84px;
+            x: (root.width - self.width) / 2;
+            y: Nav.dock-open ? root.height - self.height - 12px : root.height;
+            animate y { duration: Theme.motion-medium; easing: Theme.easing-standard; }
+            border-radius: Theme.shape-xl;
+            background: Theme.surface-container-high;
+            border-width: 1px;
+            border-color: Theme.hairline;
+            TouchArea {   // swallows taps on the dock's own padding; a swipe down closes it
+                moved => { if (self.mouse-y - self.pressed-y > 30px) { Nav.dock-open = false; } }
+            }
+            HorizontalLayout {
+                padding: 12px;
+                for ic[i] in [Icons.home, Icons.monitor, Icons.apps, Icons.module, Icons.menu]: Rectangle {
+                    width: 76px;
+                    Rectangle {
+                        width: 60px;
+                        height: 60px;
+                        border-radius: 18px;
+                        background: i == Nav.page ? Theme.primary : tt.pressed ? Theme.surface-container-highest : transparent;
+                        // the "mac dock" lift: the pressed icon grows
+                        transform-scale: tt.pressed ? 1.15 : 1.0;
+                        animate transform-scale { duration: Theme.motion-fast; }
+                        VerticalLayout {
+                            alignment: center;
+                            spacing: 2px;
+                            HorizontalLayout {
+                                alignment: center;
+                                Icon { text: ic; size: 28px; color: i == Nav.page ? Theme.ink-primary : Theme.ink-surface; }
+                            }
+                            Text {
+                                text: i == 0 ? @tr("Home") : i == 1 ? @tr("PC") : i == 2 ? @tr("Apps") : i == 3 ? @tr("Modules") : @tr("Others");
+                                color: i == Nav.page ? Theme.ink-primary : Theme.ink-surface-variant;
+                                font-size: 11px;
+                                horizontal-alignment: center;
+                                overflow: elide;
+                            }
+                        }
+                    }
+                    tt := TouchArea { clicked => { Nav.page = i; Nav.dock-open = false; } }
+                }
             }
         }
     }

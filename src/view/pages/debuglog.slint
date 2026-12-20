@@ -14,7 +14,7 @@ export component DebugLogPage inherits Rectangle {
         HorizontalLayout {
             height: 36px;
             spacing: 4px;
-            Text { text: @tr("{} lines", DebugLogVM.lines.length); color: Theme.ink-surface-variant; font-size: 14px; vertical-alignment: center; horizontal-stretch: 1; }
+            Text { text: @tr("{} lines", DebugLogVM.lines.length); color: Theme.ink-surface-variant; font-size: Theme.body-medium-size; vertical-alignment: center; horizontal-stretch: 1; }
             RbButton { height: 32px; min-width: 64px; text: @tr("All"); primary: DebugLogVM.filter == "all"; flat: DebugLogVM.filter != "all"; clicked => { DebugLogVM.set-filter("all"); } }
             RbButton { height: 32px; min-width: 64px; text: "IPC"; primary: DebugLogVM.filter == "ipc"; flat: DebugLogVM.filter != "ipc"; clicked => { DebugLogVM.set-filter("ipc"); } }
             RbButton { height: 32px; min-width: 64px; text: @tr("Other"); primary: DebugLogVM.filter == "other"; flat: DebugLogVM.filter != "other"; clicked => { DebugLogVM.set-filter("other"); } }

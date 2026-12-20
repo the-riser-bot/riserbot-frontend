@@ -18,6 +18,8 @@ export component PillSlider inherits Rectangle {
     property <bool> dragging: false;
     property <float> pos: 0;     // 0..1 while dragging
     property <float> shown: dragging ? pos : level / 100.0;
+    // M3 handle: a 4 px bar at the fill end with a 6 px gap on its left (the track colour shows through)
+    property <length> handle-cx: 4px + root.shown * (root.width - 8px);
 
     preferred-height: root.fill ? 1px : 40px;
     min-height: root.fill ? 24px : 40px;
@@ -33,10 +35,20 @@ export component PillSlider inherits Rectangle {
         x: 0px;
         y: 0px;
         height: parent.height;
-        width: parent.width * root.shown;
+        width: max(0px, root.handle-cx - 8px);
+        border-radius: root.height / 2;
         clip: true;
         Rectangle { x: 0px; y: 0px; height: root.height; width: root.width; border-radius: root.height / 2; background: Theme.primary; }
         Icon { x: 14px; y: (root.height - 24px) / 2; width: 24px; height: 24px; text: root.icon; color: Theme.ink-primary; }
+    }
+
+    Rectangle {   // handle
+        x: root.handle-cx - 2px;
+        y: 4px;
+        width: 4px;
+        height: parent.height - 8px;
+        border-radius: 2px;
+        background: Theme.primary;
     }
 
     touch := TouchArea {

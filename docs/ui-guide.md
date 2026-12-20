@@ -40,6 +40,23 @@ RiserBot 的觸控 UI，用 C++17 與 Slint 1.18 寫（原本的 Qt/QML 版已�
 `node scripts/gen-theme.js` 產生 `src/view/generated/palette.slint`、`icons.slint`（`keyboard.slint` 改為手動維護）與 `src/viewmodel/generated/icons.h`。
 ui-common 更新後重跑一次並提交產生的檔案。
 
+## Theme tokens（Material 3）
+
+`src/view/theme.slint` 的 `Theme` 除了顏色角色，還有 M3 的形狀、字型、狀態層與動態 token。元件請引用 token，不要寫死數值。
+
+| 類別 | Token | 用法 |
+|---|---|---|
+| 形狀 | `shape-xs/sm/md/lg/xl/full`（4/8/12/16/28px/全圓） | `border-radius`。Card 用 `md`，Tile 與 Quick panel 磚用 `lg`，Chip 用 `sm`，對話框用 `xl` |
+| 字型 | `label-small/medium/large-size`、`body-medium/large-size`、`title-medium/large-size`、`headline-small-size`；`weight-medium`（500） | 按鈕與小標題用 `label-large-size` + `weight-medium` |
+| 狀態層 | `state-pressed`（0.10）、`state-disabled`（0.38） | 按下一律用 `state-pressed`，不要自己寫 0.12 |
+| 動態 | `motion-fast/medium/slow`（150/300/500ms）、`easing-standard` | `animate x { duration: Theme.motion-medium; easing: Theme.easing-standard; }` |
+| 錯誤色 | `error`、`on-error`、`error-container`、`ink-error-container` | 實心 danger 按鈕文字用 `on-error` |
+
+改動重點：Card 與 TileButton 不再有 hairline 邊框；`RbButton` 新增 `outlined`，`flat` + `danger` 是 error 色文字按鈕（確認對話框用它）；`PillSlider` 有端點 handle 與間隙；`RbSwitch` 按下時 thumb 放大；對話框有淡入加縮放的進場動畫；scrim 改為 32%；返回鈕與頁面圓點的觸控格是 48px 寬。
+
+沒有改（待決）：標題列高度（52px）與標題旁圖示、`ProgressRing` 的漸層。返回圖示仍是 chevron-left（`arrow_back` 不在 ui-common 的圖示清單裡，需要先到 ui-common 新增）。
+驗證環境：PC mock 與截圖，**沒有在實機驗證**。
+
 ## 建置與測試（Windows, MSVC）
 
 需要 Slint C++ 預編譯包（本機放在 `C:/Tools/slint-sdk`）、CMake、Ninja。

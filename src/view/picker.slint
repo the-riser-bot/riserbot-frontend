@@ -49,7 +49,7 @@ export component PickerDialog inherits Rectangle {
          : root.below ? Picker.anchor-y + Picker.anchor-h
          : max(8px, Picker.anchor-y - self.height);
         background: Theme.surface-container-high;
-        border-radius: 12px;
+        border-radius: Theme.shape-md;
         border-width: 1px;
         border-color: Theme.outline-variant;
         clip: true;
@@ -63,7 +63,7 @@ export component PickerDialog inherits Rectangle {
                 alignment: start;
                 for o in Picker.options: Rectangle {
                     height: root.item-h;
-                    border-radius: 8px;
+                    border-radius: Theme.shape-sm;
                     background: t.pressed ? Theme.ink-surface.with-alpha(0.12) : o.value == Picker.current ? Theme.primary.with-alpha(0.12) : transparent;
                     HorizontalLayout {
                         padding-left: 12px;
@@ -73,12 +73,12 @@ export component PickerDialog inherits Rectangle {
                             width: 24px;
                             height: 24px;
                             y: 12px;
-                            border-radius: 12px;
+                            border-radius: Theme.shape-md;
                             background: o.swatch;
                             border-width: 1px;
                             border-color: Theme.outline-variant;
                         }
-                        Text { text: o.label; color: Theme.ink-surface; font-size: 16px; vertical-alignment: center; horizontal-stretch: 1; }
+                        Text { text: o.label; color: Theme.ink-surface; font-size: Theme.body-large-size; vertical-alignment: center; horizontal-stretch: 1; }
                         if o.value == Picker.current: Icon { text: Icons.check; size: 22px; color: Theme.primary; width: 24px; }
                     }
                     t := TouchArea {

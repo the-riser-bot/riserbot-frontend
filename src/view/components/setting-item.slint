@@ -14,27 +14,31 @@ export component SettingHeader inherits Rectangle {
         y: (parent.height - self.height) / 2 + 4px;
         text: root.text;
         color: Theme.primary;
-        font-size: 14px;
+        font-size: Theme.label-large-size;
+        font-weight: Theme.weight-medium;
     }
 }
 
 // Switch drawn only: the row around it handles the tap.
 component RbSwitch inherits Rectangle {
     in property <bool> checked;
+    in property <bool> pressed;   // the thumb grows to 28 px while pressed
     width: 52px;
     height: 32px;
-    border-radius: 16px;
-    background: checked ? Theme.primary : Theme.surface-container-high;
+    border-radius: Theme.shape-lg;
+    background: checked ? Theme.primary : Theme.surface-container-highest;
     border-width: checked ? 0px : 2px;
     border-color: Theme.outline;
+    animate background { duration: Theme.motion-fast; easing: Theme.easing-standard; }
     Rectangle {
-        x: checked ? parent.width - self.width - 4px : 8px;
+        property <length> thumb: pressed ? 28px : checked ? 24px : 16px;
+        x: (checked ? parent.width - 16px : 16px) - self.thumb / 2;   // thumb centre: 16 px from the near end
         y: (parent.height - self.height) / 2;
-        width: checked ? 24px : 16px;
-        height: self.width;
-        border-radius: self.width / 2;
+        width: self.thumb;
+        height: self.thumb;
+        border-radius: self.thumb / 2;
         background: checked ? Theme.ink-primary : Theme.outline;
-        animate x { duration: 120ms; }
+        animate x, width, height, background { duration: Theme.motion-fast; easing: Theme.easing-standard; }
     }
 }
 
@@ -57,7 +61,7 @@ export component SettingItem inherits Rectangle {
     height: summary != "" ? 72px : 56px;
     opacity: enabled ? 1.0 : 0.38;
 
-    Rectangle { background: Theme.ink-surface; opacity: touch.pressed ? 0.12 : 0; }
+    Rectangle { background: Theme.ink-surface; opacity: touch.pressed ? Theme.state-pressed : 0; }
     touch := TouchArea {
         enabled: root.enabled && !root.info && (root.is-switch || root.chevron || root.value-text != "");
         clicked => {
@@ -82,17 +86,17 @@ export component SettingItem inherits Rectangle {
             horizontal-stretch: 1;
             alignment: center;
             spacing: 2px;
-            Text { text: root.title; color: Theme.ink-surface; font-size: 16px; overflow: elide; }
-            if root.summary != "": Text { text: root.summary; color: Theme.ink-surface-variant; font-size: 14px; overflow: elide; }
+            Text { text: root.title; color: Theme.ink-surface; font-size: Theme.body-large-size; overflow: elide; }
+            if root.summary != "": Text { text: root.summary; color: Theme.ink-surface-variant; font-size: Theme.body-medium-size; overflow: elide; }
         }
         if root.swatch.alpha > 0: VerticalLayout { alignment: center; Rectangle { width: 20px; height: 20px; border-radius: 10px; background: root.swatch; } }
         if root.value-text != "": Text {
             text: root.value-text;
             color: root.info ? Theme.ink-surface-variant : Theme.primary;
-            font-size: 14px;
+            font-size: Theme.body-medium-size;
             vertical-alignment: center;
         }
-        if root.is-switch: VerticalLayout { alignment: center; RbSwitch { checked: root.checked; } }
+        if root.is-switch: VerticalLayout { alignment: center; RbSwitch { checked: root.checked; pressed: touch.pressed; } }
         if root.chevron: Icon { text: Icons.chevron-right; size: 24px; width: 24px; color: Theme.ink-surface-variant; }
     }
 }
@@ -106,8 +110,8 @@ export component SliderItem inherits Rectangle {
     callback committed(int);
 
     height: 100px;
-    Text { x: 16px; y: 10px; text: root.title; color: Theme.ink-surface; font-size: 16px; }
-    Text { x: parent.width - self.width - 16px; y: 10px; text: root.level + "%"; color: Theme.primary; font-size: 16px; }
+    Text { x: 16px; y: 10px; text: root.title; color: Theme.ink-surface; font-size: Theme.body-large-size; }
+    Text { x: parent.width - self.width - 16px; y: 10px; text: root.level + "%"; color: Theme.primary; font-size: Theme.body-large-size; }
     PillSlider {
         x: 12px;
         y: 46px;

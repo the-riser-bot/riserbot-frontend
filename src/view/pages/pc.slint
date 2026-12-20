@@ -12,8 +12,8 @@ component InfoRow inherits HorizontalLayout {
     in property <string> value;
     vertical-stretch: 1;
     spacing: 10px;
-    Text { text: root.label; width: 56px; color: Theme.ink-surface-variant; font-size: 12px; vertical-alignment: center; }
-    Text { text: root.value != "" ? root.value : "-"; min-width: 0px; horizontal-stretch: 1; color: Theme.ink-surface; font-size: 14px; vertical-alignment: center; overflow: elide; }
+    Text { text: root.label; width: 56px; color: Theme.ink-surface-variant; font-size: Theme.label-medium-size; vertical-alignment: center; }
+    Text { text: root.value != "" ? root.value : "-"; min-width: 0px; horizontal-stretch: 1; color: Theme.ink-surface; font-size: Theme.body-medium-size; vertical-alignment: center; overflow: elide; }
 }
 
 // Status dial and PC info on the left, levels and macros on the right.
@@ -37,7 +37,7 @@ export component PcPage inherits Rectangle {
                 subtitle: PcVM.online ? @tr("Online") : @tr("Offline");
                 subtitle-color: PcVM.online ? Theme.primary : Theme.ink-surface-variant;
                 if PcVM.online: PcDial {}
-                if !PcVM.online: Text { text: @tr("PC is off"); color: Theme.ink-surface-variant; font-size: 16px; horizontal-alignment: center; vertical-alignment: center; }
+                if !PcVM.online: Text { text: @tr("PC is off"); color: Theme.ink-surface-variant; font-size: Theme.body-large-size; horizontal-alignment: center; vertical-alignment: center; }
             }
             Card {
                 vertical-stretch: 2;
@@ -100,10 +100,11 @@ export component PcPage inherits Rectangle {
                         clicked => { PcVM.run-macro(m.id); }
                     }
                     TileButton {
-                        x: mod(PcVM.macros.length, 2) * (parent.width / 2);
-                        y: floor(PcVM.macros.length / 2) * parent.row-h;
-                        width: parent.width / 2;
-                        height: parent.row-h;
+                        property <bool> full: !PcVM.online;
+                        x: full ? 0px : mod(PcVM.macros.length, 2) * (parent.width / 2);
+                        y: full ? 0px : floor(PcVM.macros.length / 2) * parent.row-h;
+                        width: full ? parent.width : parent.width / 2;
+                        height: full ? parent.height : parent.row-h;
                         glyph: Icons.power;
                         label: @tr("Power");
                         clicked => { Nav.power-menu-open = true; }

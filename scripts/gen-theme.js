@@ -27,7 +27,11 @@ const lit = c => "{ " + roles.map(r => `${kebab(r)}: ${c[r]}`).join(", ") + " }"
 p += "\nexport global Palette {\n    in-out property <bool> dark: true;\n    in-out property <string> accent: \"blue\";\n";
 p += "    out property <Colors> c: " + accents.map(a =>
     `accent == "${a}" ? (dark ? ${lit(palettes[a].dark)} : ${lit(palettes[a].light)}) : `).join("\n        ")
-    + lit(palettes[accents[0]].dark) + ";\n}\n";
+    + lit(palettes[accents[0]].dark) + ";\n";
+// accent picker dots: the real primary of each accent in the current dark/light mode
+p += "    public pure function swatch(name: string) -> color {\n        return " + accents.map(a =>
+    `name == "${a}" ? (dark ? ${palettes[a].dark.primary} : ${palettes[a].light.primary}) : `).join("\n            ")
+    + palettes[accents[0]].dark.primary + ";\n    }\n}\n";
 fs.writeFileSync(path.join(out, "palette.slint"), p);
 
 const glyphs = load("glyphs.json");

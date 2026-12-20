@@ -102,6 +102,21 @@ int main()
     f.click(528, 262);
     CHECK(pc.get_muted());
 
+    // slider ends (the M3 handle must not change what a tap commits): scanning the brightness slider
+    // from end to end reaches both 0 and 100, and every tap lands in 0..100
+    {
+        int lo = 100, hi = 0;
+        for (int x = 300; x <= 790; ++x) {
+            f.click(float(x), 181);
+            int v = pc.get_brightness();
+            CHECK(v >= 0 && v <= 100);
+            if (v < lo) lo = v;
+            if (v > hi) hi = v;
+        }
+        CHECK(lo <= 1 && hi >= 99);
+        f.click(465, 181);   // back to about 30 % for the rest of the test
+    }
+
     // quick panel: opens from Nav, its backlight and tiles reach the settings
     f.ui().global<Nav>().set_page(0);
     f.ui().global<Nav>().set_quick_open(true);

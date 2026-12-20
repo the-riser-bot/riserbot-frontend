@@ -10,10 +10,10 @@ component Chip inherits Rectangle {
     in property <string> text;
     height: 32px;
     width: label.preferred-width + 24px;
-    border-radius: 16px;
+    border-radius: Theme.shape-sm;
     border-width: 1px;
-    border-color: Theme.outline-variant;
-    label := Text { text: root.text; color: Theme.ink-surface-variant; font-size: 14px; horizontal-alignment: center; vertical-alignment: center; }
+    border-color: Theme.outline;
+    label := Text { text: root.text; color: Theme.ink-surface-variant; font-size: Theme.body-medium-size; horizontal-alignment: center; vertical-alignment: center; }
 }
 
 // Quick panel: pulled down from the top edge (a swipe in app.slint), laid out like Android quick settings.
@@ -35,7 +35,7 @@ export component QuickPanel inherits Rectangle {
     Rectangle {
         background: Theme.scrim;
         opacity: root.open ? 1 : 0;
-        animate opacity { duration: 250ms; }
+        animate opacity { duration: Theme.motion-medium; }
         TouchArea { enabled: root.open; clicked => { Nav.quick-open = false; } }
     }
 
@@ -44,10 +44,10 @@ export component QuickPanel inherits Rectangle {
         width: root.width;
         height: root.panel-h;
         y: root.open ? 0 : -self.height;
-        animate y { duration: 250ms; easing: ease-out; }
+        animate y { duration: Theme.motion-medium; easing: Theme.easing-standard; }
 
         // shape: the bottom corners are rounded, the top is clipped by the window
-        Rectangle { y: -28px; height: parent.height + 28px; border-radius: 28px; background: Theme.surface-container-high; }
+        Rectangle { y: -28px; height: parent.height + 28px; border-radius: Theme.shape-xl; background: Theme.surface-container-high; }
         // drag up on the panel closes it
         TouchArea {
             moved => {
@@ -69,9 +69,9 @@ export component QuickPanel inherits Rectangle {
                     width: st.preferred-width + 24px;
                     height: 32px;
                     y: 4px;
-                    border-radius: 16px;
+                    border-radius: Theme.shape-sm;
                     border-width: 1px;
-                    border-color: Theme.outline-variant;
+                    border-color: Theme.outline;
                     st := HorizontalLayout {
                         x: 12px;
                         spacing: 10px;
@@ -85,7 +85,7 @@ export component QuickPanel inherits Rectangle {
                         Text {
                             text: (LinkVM.state == "online" ? @tr("Connected") : LinkVM.state == "offline" ? @tr("Offline") : @tr("Mock")) + (NetworkVM.ip != "" ? "  IP " + NetworkVM.ip : "");
                             color: Theme.ink-surface;
-                            font-size: 14px;
+                            font-size: Theme.body-medium-size;
                             vertical-alignment: center;
                         }
                     }
@@ -96,7 +96,7 @@ export component QuickPanel inherits Rectangle {
                     width: gear.preferred-width + 24px;
                     height: 32px;
                     y: 4px;
-                    border-radius: 16px;
+                    border-radius: Theme.shape-lg;
                     border-width: 1px;
                     border-color: Theme.outline-variant;
                     gear := HorizontalLayout {
@@ -104,7 +104,7 @@ export component QuickPanel inherits Rectangle {
                         width: self.preferred-width;
                         spacing: 6px;
                         Icon { text: Icons.gear; size: 20px; width: 20px; color: Theme.ink-surface-variant; }
-                        Text { text: @tr("Settings"); color: Theme.ink-surface-variant; font-size: 14px; vertical-alignment: center; }
+                        Text { text: @tr("Settings"); color: Theme.ink-surface-variant; font-size: Theme.body-medium-size; vertical-alignment: center; }
                     }
                     TouchArea { clicked => { Nav.quick-open = false; Nav.open-settings(0); } }
                 }
@@ -115,7 +115,7 @@ export component QuickPanel inherits Rectangle {
                 height: 51px;
                 padding-bottom: 11px;
                 spacing: 12px;
-                Text { text: @tr("Backlight"); color: Theme.ink-surface; font-size: 16px; vertical-alignment: center; }
+                Text { text: @tr("Backlight"); color: Theme.ink-surface; font-size: Theme.body-large-size; vertical-alignment: center; }
                 PillSlider {
                     horizontal-stretch: 1;
                     icon: Icons.sun;
@@ -132,7 +132,7 @@ export component QuickPanel inherits Rectangle {
                 Rectangle {
                     horizontal-stretch: 0;
                     width: (root.width - 60px) / 2;
-                    border-radius: 16px;
+                    border-radius: Theme.shape-lg;
                     background: Theme.surface;
                     VerticalLayout {
                         padding: 7px;
@@ -192,7 +192,7 @@ export component QuickPanel inherits Rectangle {
                 Rectangle {
                     horizontal-stretch: 0;
                     width: (root.width - 60px) / 2;
-                    border-radius: 16px;
+                    border-radius: Theme.shape-lg;
                     background: Theme.surface;
                     VerticalLayout {
                         padding: 12px;

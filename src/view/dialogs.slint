@@ -33,13 +33,15 @@ export component ConfirmDialog inherits DialogSurface {
     title: Confirm.title;
     dismissed => { Confirm.open = false; }
 
-    Text { text: Confirm.message; color: Theme.ink-surface-variant; font-size: 16px; wrap: word-wrap; }
+    Text { text: Confirm.message; color: Theme.ink-surface-variant; font-size: Theme.body-large-size; wrap: word-wrap; }
     HorizontalLayout {
+        padding-top: 8px;   // 16 px spacing + 8 = 24 px from the message to the actions (M3)
         alignment: end;
         spacing: 8px;
         RbButton { text: @tr("Cancel"); flat: true; clicked => { Confirm.open = false; } }
         RbButton {
             text: Confirm.confirm-text;
+            flat: true;
             danger: true;
             clicked => {
                 Confirm.open = false;
@@ -62,13 +64,13 @@ component PowerRow inherits Rectangle {
 
     height: 64px;
     opacity: PcVM.online ? 1.0 : 0.38;
-    Rectangle { border-radius: 12px; background: Theme.ink-surface; opacity: t.pressed && PcVM.online ? 0.12 : 0; }
+    Rectangle { border-radius: Theme.shape-md; background: Theme.ink-surface; opacity: t.pressed && PcVM.online ? Theme.state-pressed : 0; }
     HorizontalLayout {
         padding-left: 12px;
         padding-right: 12px;
         spacing: 16px;
         Icon { text: root.glyph; size: 24px; width: 24px; color: root.danger ? Theme.error : Theme.ink-surface-variant; }
-        Text { text: root.label; color: root.danger ? Theme.error : Theme.ink-surface; font-size: 16px; vertical-alignment: center; horizontal-stretch: 1; }
+        Text { text: root.label; color: root.danger ? Theme.error : Theme.ink-surface; font-size: Theme.body-large-size; vertical-alignment: center; horizontal-stretch: 1; }
     }
     t := TouchArea { enabled: PcVM.online; clicked => { root.clicked(); } }
 }
@@ -117,16 +119,16 @@ export component ReminderPopup inherits Rectangle {
             Rectangle {
                 width: 64px;
                 height: 64px;
-                border-radius: 16px;
+                border-radius: Theme.shape-lg;
                 background: Theme.primary-container;
                 Icon { text: Icons.bell; size: 34px; color: Theme.ink-primary-container; }
             }
             VerticalLayout {
                 horizontal-stretch: 1;
                 spacing: 4px;
-                Text { text: ReminderVM.title; color: Theme.ink-surface; font-size: 22px; overflow: elide; }
-                Text { text: ReminderVM.time-text; color: Theme.ink-surface-variant; font-size: 14px; }
-                Text { text: ReminderVM.countdown-text; color: Theme.primary; font-size: 16px; }
+                Text { text: ReminderVM.title; color: Theme.ink-surface; font-size: Theme.title-large-size; overflow: elide; }
+                Text { text: ReminderVM.time-text; color: Theme.ink-surface-variant; font-size: Theme.body-medium-size; }
+                Text { text: ReminderVM.countdown-text; color: Theme.primary; font-size: Theme.body-large-size; }
             }
         }
         HorizontalLayout {
@@ -202,14 +204,14 @@ export component TextEntryDialog inherits Rectangle {
     VerticalLayout {
         padding: 16px;
         spacing: 12px;
-        Text { text: TextEntry.kind == "token" ? @tr("New connection token") : @tr("Password for {}", TextEntry.ssid); color: Theme.ink-surface; font-size: 24px; overflow: elide; vertical-stretch: 0; }
+        Text { text: TextEntry.kind == "token" ? @tr("New connection token") : @tr("Password for {}", TextEntry.ssid); color: Theme.ink-surface; font-size: Theme.headline-small-size; overflow: elide; vertical-stretch: 0; }
         HorizontalLayout {
             vertical-stretch: 0;
             spacing: 8px;
             Rectangle {
                 horizontal-stretch: 1;
                 height: 48px;
-                border-radius: 8px;
+                border-radius: Theme.shape-sm;
                 background: Theme.surface-container-highest;
                 border-width: 1px;
                 border-color: Theme.outline;
@@ -218,7 +220,7 @@ export component TextEntryDialog inherits Rectangle {
                     width: parent.width - 24px;
                     text: TextEntry.reveal ? TextEntryVM.text : TextEntryVM.masked;
                     color: Theme.ink-surface;
-                    font-size: 22px;
+                    font-size: Theme.title-large-size;
                     vertical-alignment: center;
                     overflow: elide;
                 }
@@ -228,7 +230,7 @@ export component TextEntryDialog inherits Rectangle {
         HorizontalLayout {
             vertical-stretch: 0;
             spacing: 8px;
-            Text { text: TextEntry.kind == "token" ? @tr("8 to 63 characters, no spaces. The PC app disconnects until it uses the new token.") : @tr("8 to 63 characters"); wrap: word-wrap; color: Theme.ink-surface-variant; font-size: 14px; vertical-alignment: center; horizontal-stretch: 1; }
+            Text { text: TextEntry.kind == "token" ? @tr("8 to 63 characters, no spaces. The PC app disconnects until it uses the new token.") : @tr("8 to 63 characters"); wrap: word-wrap; color: Theme.ink-surface-variant; font-size: Theme.body-medium-size; vertical-alignment: center; horizontal-stretch: 1; }
             RbButton { text: @tr("Cancel"); flat: true; clicked => { TextEntry.cancel(); } }
             RbButton { text: TextEntry.kind == "token" ? @tr("Save") : @tr("Connect"); primary: true; enabled: TextEntry.can-submit; clicked => { TextEntry.submit(); } }
         }
