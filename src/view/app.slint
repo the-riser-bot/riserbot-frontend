@@ -8,6 +8,7 @@ import { ModulesPage } from "pages/modules.slint";
 import { OthersPage } from "pages/others.slint";
 import { WeatherPage } from "pages/weather.slint";
 import { CalendarPage } from "pages/calendar.slint";
+import { TodoPage } from "pages/todo.slint";
 import { DebugLogPage } from "pages/debuglog.slint";
 import { AppScreen } from "components/app-screen.slint";
 import { PageDots } from "components/page-dots.slint";
@@ -107,11 +108,13 @@ export component MainWindow inherits Window {
             if Nav.screen != Screen.home: AppScreen {
                 glyph: Nav.screen == Screen.weather ? Icons.partly
                      : Nav.screen == Screen.calendar ? Icons.calendar
+                     : Nav.screen == Screen.todo ? Icons.check
                      : Nav.screen == Screen.settings ? Icons.gear
                      : Nav.screen == Screen.pomodoro ? Icons.timer
                      : Icons.note;
                 title: Nav.screen == Screen.weather ? @tr("Weather")
                      : Nav.screen == Screen.calendar ? @tr("Calendar")
+                     : Nav.screen == Screen.todo ? @tr("Todo")
                      : Nav.screen == Screen.settings ? @tr("Settings - {}", Nav.settings-section == 0 ? @tr("Network") : Nav.settings-section == 1 ? @tr("Weather") : Nav.settings-section == 2 ? @tr("Calendar & notifications") : Nav.settings-section == 3 ? @tr("PC") : Nav.settings-section == 4 ? @tr("Appearance") : Nav.settings-section == 5 ? @tr("System") : Nav.settings-section == 6 ? @tr("About") : @tr("Licences"))
                      : Nav.screen == Screen.pomodoro ? @tr("Pomodoro")
                      : @tr("Debug log");
@@ -123,6 +126,7 @@ export component MainWindow inherits Window {
 
                 if Nav.screen == Screen.weather: WeatherPage {}
                 if Nav.screen == Screen.calendar: CalendarPage {}
+                if Nav.screen == Screen.todo: TodoPage {}
                 if Nav.screen == Screen.settings: SettingsPage {}
                 if Nav.screen == Screen.pomodoro: PomodoroSettingsPage {}
                 if Nav.screen == Screen.debuglog: DebugLogPage {}

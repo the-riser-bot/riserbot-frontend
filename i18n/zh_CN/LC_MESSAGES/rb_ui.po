@@ -238,6 +238,9 @@ msgstr "危害"
 msgid "Hide"
 msgstr "隐藏"
 
+msgid "High"
+msgstr "高"
+
 msgid "High {} · Low {}"
 msgstr "最高 {} · 最低 {}"
 
@@ -264,6 +267,9 @@ msgstr "图标"
 
 msgid "Imperial (°F)"
 msgstr "英制 (°F)"
+
+msgid "In progress"
+msgstr "进行中"
 
 msgid "Indigo"
 msgstr "靛"
@@ -303,6 +309,9 @@ msgstr "注销电脑？"
 
 msgid "Long break"
 msgstr "长休息"
+
+msgid "Low"
+msgstr "低"
 
 msgid "Lower the backlight during the hours below"
 msgstr "在下列时段调低背光"
@@ -349,6 +358,9 @@ msgstr "夜间调暗"
 msgid "No air quality data"
 msgstr "没有空气品质数据"
 
+msgid "No data from the desktop app yet"
+msgstr "尚未收到桌面程序的数据"
+
 msgid "No forecast data"
 msgstr "没有预报数据"
 
@@ -361,8 +373,14 @@ msgstr "没有连接模块"
 msgid "No shortcuts yet"
 msgstr "尚未添加快捷方式"
 
+msgid "No unfinished todos. Enjoy the free time!"
+msgstr "没有未完成的待办，好好休息吧！"
+
 msgid "No upcoming events"
 msgstr "没有即将到来的行程"
+
+msgid "Normal"
+msgstr "普通"
 
 msgid "Not connected"
 msgstr "未连接"
@@ -411,6 +429,9 @@ msgstr "其他"
 
 msgid "Others"
 msgstr "其他"
+
+msgid "Overdue"
+msgstr "已过期"
 
 msgid "PC"
 msgstr "电脑"
@@ -625,6 +646,9 @@ msgstr "今天"
 msgid "Today's weather"
 msgstr "今日天气"
 
+msgid "Todo"
+msgstr "待办"
+
 msgid "Tomorrow"
 msgstr "明天"
 
@@ -657,6 +681,9 @@ msgstr "更新于 {}"
 
 msgid "Updating… {}%"
 msgstr "更新中… {}%"
+
+msgid "Urgent"
+msgstr "紧急"
 
 msgid "Used by the clock, calendar and night hours"
 msgstr "时钟、日历与夜间时段使用"

@@ -8,7 +8,7 @@
 // Options: --exit-after <ms>  quit by itself (smoke test)
 //          --lang en|zh_TW|zh_CN    mock: set the UI language
 //          --snapshot <png>   save a screenshot after 700 ms and quit (window is placed off screen)
-//          --screen <name>    open weather | calendar | settings | pomodoro | debuglog, or page apps | pc | modules | others, at start
+//          --screen <name>    open weather | calendar | todo | settings | pomodoro | debuglog, or page apps | pc | modules | others, at start
 //          --section <n>      Settings category to show (0 network ... 7 licences)
 //          --quick            open the quick panel at start
 //          --backend socket[=path]   talk to riserbotd (default path /run/riserbot/frontend.sock); default is the mock
@@ -90,6 +90,7 @@ int main(int argc, char **argv)
     rb::onLocaleChanged([] { slint::select_bundled_translation(rb::locale() == "en" ? "" : rb::locale()); });
     if (screen == "weather") ui->global<Nav>().set_screen(Screen::Weather);
     else if (screen == "calendar") ui->global<Nav>().set_screen(Screen::Calendar);
+    else if (screen == "todo") ui->global<Nav>().set_screen(Screen::Todo);
     else if (screen == "debuglog") ui->global<Nav>().set_screen(Screen::Debuglog);
     else if (screen == "apps") ui->global<Nav>().set_page(2);
     else if (screen == "modules") ui->global<Nav>().set_page(3);

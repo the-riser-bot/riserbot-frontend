@@ -60,6 +60,16 @@ const EXTRA = {
   "System update in progress {}%": "系統更新中 {}%",
   "Update installed \u2013 restart to apply": "更新已安裝 \u2013 重新啟動後生效",
   "System update failed": "系統更新失敗",
+  // todo page
+  "Todo": "代辦",
+  "In progress": "進行中",
+  "Overdue": "已過期",
+  "Urgent": "緊急",
+  "High": "高",
+  "Normal": "普通",
+  "Low": "低",
+  "No data from the desktop app yet": "尚未收到桌面程式的資料",
+  "No unfinished todos. Enjoy the free time!": "沒有未完成的代辦，好好休息吧！",
 };
 
 function unescapeXml(s) {

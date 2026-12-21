@@ -1,0 +1,70 @@
+import { Theme } from "../theme.slint";
+import { TodoVM } from "../../viewmodel/viewmodels.slint";
+import { Card } from "../components/card.slint";
+
+// Todo: the desktop app's unfinished todos, read-only, in the order the desktop sent them (no sorting, no editing).
+// Colours (theme.slint names):
+//   urgent -> Theme.error (red), high -> Theme.orange (warning orange), normal -> Theme.primary, low -> Theme.ink-surface-variant (grey).
+//   Unknown priorities come through as "normal" (see TodoViewModel). Overdue due text uses Theme.error.
+export component TodoPage inherits Rectangle {
+    pure function priority-color(p: string) -> color {
+        return p == "urgent" ? Theme.error : p == "high" ? Theme.orange : p == "low" ? Theme.ink-surface-variant : Theme.primary;
+    }
+    Card {
+        x: Theme.gap;
+        y: Theme.gap;
+        width: parent.width - 2 * Theme.gap;
+        height: parent.height - 2 * Theme.gap;
+        title: @tr("Todo");
+
+        Flickable {
+            interactive: true;
+            VerticalLayout {
+                alignment: start;
+                for e in TodoVM.rows: Rectangle {
+                    height: 40px;
+                    HorizontalLayout {
+                        spacing: 10px;
+                        padding-top: 6px;
+                        padding-bottom: 6px;
+                        Rectangle {
+                            width: 4px;
+                            background: root.priority-color(e.priority);
+                        }
+                        Text { text: e.title; color: Theme.ink-surface; horizontal-stretch: 1; vertical-alignment: center; font-size: Theme.body-large-size; overflow: elide; }
+                        Text {
+                            text: e.priority == "urgent" ? @tr("Urgent") : e.priority == "high" ? @tr("High") : e.priority == "low" ? @tr("Low") : @tr("Normal");
+                            color: root.priority-color(e.priority);
+                            vertical-alignment: center;
+                            font-size: Theme.label-medium-size;
+                        }
+                        if e.in-progress: Rectangle {
+                            width: tag.preferred-width + 16px;
+                            border-radius: Theme.shape-sm;
+                            background: Theme.secondary-container;
+                            tag := Text {
+                                x: 8px;
+                                text: @tr("In progress");
+                                color: Theme.ink-secondary-container;
+                                font-size: Theme.label-medium-size;
+                                vertical-alignment: center;
+                            }
+                        }
+                        if e.due-text != "": Text {
+                            text: e.overdue ? @tr("Overdue") + " " + e.due-text : e.due-text;
+                            color: e.overdue ? Theme.error : Theme.ink-surface-variant;
+                            vertical-alignment: center;
+                            font-size: Theme.body-medium-size;
+                            overflow: elide;
+                        }
+                    }
+                }
+            }
+        }
+        if TodoVM.rows.length == 0: Text {
+            text: TodoVM.received ? @tr("No unfinished todos. Enjoy the free time!") : @tr("No data from the desktop app yet");
+            color: Theme.ink-surface-variant;
+            horizontal-alignment: center;
+        }
+    }
+}

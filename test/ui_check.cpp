@@ -120,6 +120,22 @@ int main()
     slint::cbindgen_private::slint_testing_init_backend();   // windows stay off screen
     Fixture f;
 
+    // others: six tiles; the Todo tile (third, after Weather and Calendar) opens the todo page,
+    // the last tile (Debug log) still sits inside the card
+    f.ui().global<Nav>().set_page(4);
+    slint::private_api::testing::mock_elapsed_time(500);
+    f.click(337, 101);
+    CHECK(f.ui().global<Nav>().get_screen() == Screen::Todo);
+    f.ui().global<Nav>().set_screen(Screen::Home);
+    f.ui().global<Nav>().set_page(4);
+    slint::private_api::testing::mock_elapsed_time(500);
+    f.click(713, 101);
+    CHECK(f.ui().global<Nav>().get_screen() == Screen::Debuglog);
+    f.ui().global<Nav>().set_screen(Screen::Home);
+    f.ui().global<Nav>().set_page(0);
+    slint::private_api::testing::mock_elapsed_time(500);
+    slint::private_api::testing::mock_elapsed_time(1000);   // the wrap-around page animation (4 -> 0) needs longer
+
     auto &pom = f.ui().global<PomodoroVM>();
     CHECK(pom.get_phase() == PomodoroPhase::Idle);
     f.click(657, 144);                                   // Start button on the Pomodoro card
@@ -136,6 +152,7 @@ int main()
     // PC page: brightness slider at 30 %, the mute tile toggles mute
     f.ui().global<Nav>().set_page(1);
     slint::private_api::testing::mock_elapsed_time(500);   // page animation
+    slint::private_api::testing::mock_elapsed_time(1000);
     auto &pc = f.ui().global<PcVM>();
     f.click(465, 181);
     CHECK(pc.get_brightness() >= 28 && pc.get_brightness() <= 32);
