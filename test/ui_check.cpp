@@ -18,6 +18,8 @@
 #include "ModulesViewModel.h"
 #include "DebugLogViewModel.h"
 #include "TextEntryViewModel.h"
+#include "TodoViewModel.h"
+#include "TimeFormat.h"
 #include "app.h"
 
 // Testing helpers of the SDK. The stable slint::testing API needs a Slint build with the testing and
@@ -26,11 +28,48 @@
 
 #include <cstdio>
 #include <cstring>
+#include <functional>
 #include <string>
+#include <vector>
 
 #define CHECK(c) do { if (!(c)) { std::printf("FAIL line %d: %s\n", __LINE__, #c); return 1; } } while (0)
 
 namespace {
+
+// Stub backend for the todo checks: keeps the todo listener so the test can push its own snapshots.
+// Every other pure virtual is a no-op.
+class TodoStub : public IBackend {
+public:
+    void command(const std::string &, const Args & = {}) override {}
+    void setPomodoroListener(std::function<void(const PomodoroSnapshot &)>) override {}
+    void setWeatherListener(std::function<void(const WeatherSnapshot &)>) override {}
+    void setCalendarListener(std::function<void(const std::vector<CalendarEvent> &)>) override {}
+    void setTodoListener(std::function<void(const TodoSnapshot &)> fn) override { m_fn = std::move(fn); }
+    void setLauncherListener(std::function<void(const std::vector<LauncherApp> &)>) override {}
+    void setPcListener(std::function<void(const PcSnapshot &)>) override {}
+    void addSettingsListener(std::function<void(const SettingsMap &)>) override {}
+    void setNetworkListener(std::function<void(const NetworkStatus &)>) override {}
+    void setNetworkResultListener(std::function<void(const NetworkResult &)>) override {}
+    void setModuleListener(std::function<void(const std::vector<ModuleInfo> &)>) override {}
+    void setLinkListener(std::function<void(LinkState)>) override {}
+    void setUpdateListener(std::function<void(const UpdateStatus &)>) override {}
+
+    void push(const TodoSnapshot &s) { m_fn(s); }
+
+private:
+    std::function<void(const TodoSnapshot &)> m_fn;
+};
+
+TodoItem todo(const char *title, const char *priority, const char *status, bool hasDue, std::int64_t dueMs)
+{
+    TodoItem t;
+    t.title = title;
+    t.priority = priority;
+    t.status = status;
+    t.hasDue = hasDue;
+    t.dueMs = dueMs;
+    return t;
+}
 
 struct Fixture {
     std::unique_ptr<slint::ComponentHandle<MainWindow>> handle;
@@ -39,6 +78,7 @@ struct Fixture {
     std::unique_ptr<PomodoroViewModel> pomodoro;
     std::unique_ptr<WeatherViewModel> weather;
     std::unique_ptr<CalendarViewModel> calendar;
+    std::unique_ptr<TodoViewModel> todo;
     std::unique_ptr<LauncherViewModel> launcher;
     std::unique_ptr<PcViewModel> pc;
     std::unique_ptr<SettingsViewModel> settings;
@@ -57,6 +97,7 @@ struct Fixture {
         pomodoro = std::make_unique<PomodoroViewModel>(ui(), backend);
         weather = std::make_unique<WeatherViewModel>(ui(), backend);
         calendar = std::make_unique<CalendarViewModel>(ui(), backend);
+        todo = std::make_unique<TodoViewModel>(ui(), backend);
         launcher = std::make_unique<LauncherViewModel>(ui(), backend);
         pc = std::make_unique<PcViewModel>(ui(), backend);
         settings = std::make_unique<SettingsViewModel>(ui(), backend);
@@ -210,6 +251,87 @@ int main()
     CHECK(f.ui().global<SettingsVM>().get_system_brightness() == 20);
     f.ui().global<SettingsVM>().invoke_reset_defaults();
     CHECK(f.ui().global<SettingsVM>().get_system_brightness() == 80);
+
+    // todo: the mock's demo list (5 rows, in the order the backend sends them)
+    {
+        auto &tv = f.ui().global<TodoVM>();
+        const std::int64_t now = rb::nowMs(), day = 24 * 3600 * 1000LL;
+        auto rows = tv.get_rows();
+        CHECK(tv.get_received());
+        CHECK(rows->row_count() == 5);
+        CHECK(rows->row_data(0)->title == "Send invoice to client");
+        CHECK(rows->row_data(0)->priority == "urgent");
+        CHECK(rows->row_data(0)->in_progress);
+        CHECK(rows->row_data(0)->overdue);                  // due 2 h ago
+        CHECK(rows->row_data(0)->due_text != "");
+        CHECK(rows->row_data(1)->title == "Review pull request");
+        CHECK(rows->row_data(1)->priority == "high");
+        CHECK(!rows->row_data(1)->in_progress);
+        CHECK(!rows->row_data(1)->overdue);                 // due in 3 h
+        CHECK(std::string(rows->row_data(1)->due_text.data()).find(':') != std::string::npos);   // time only
+        CHECK(rows->row_data(2)->priority == "normal");
+        CHECK(!rows->row_data(2)->overdue);
+        CHECK(std::string(rows->row_data(2)->due_text.data()) == rb::dateText(now + 2 * day));   // month/day
+        CHECK(rows->row_data(3)->title == "Water the plants");
+        CHECK(rows->row_data(3)->priority == "low");
+        CHECK(rows->row_data(3)->due_text == "");           // no dueMs
+        CHECK(!rows->row_data(3)->overdue);
+        CHECK(std::string(rows->row_data(4)->title.data()).size() > 80);   // long title, display only
+    }
+
+    // todo: stub backend pushes the edge cases (the TodoVM global is shared, so this runs last)
+    {
+        TodoStub stub;
+        TodoViewModel stubVm(f.ui(), stub);
+        auto &tv = f.ui().global<TodoVM>();
+        const std::int64_t now = rb::nowMs(), day = 24 * 3600 * 1000LL;
+
+        // never received -> not received, no rows
+        stub.push(TodoSnapshot{});
+        CHECK(!tv.get_received());
+        CHECK(tv.get_rows()->row_count() == 0);
+
+        // received but empty -> received, no rows (the page says "no unfinished todos")
+        TodoSnapshot empty;
+        empty.received = true;
+        stub.push(empty);
+        CHECK(tv.get_received());
+        CHECK(tv.get_rows()->row_count() == 0);
+
+        // order kept, unknown priority normalised to "normal", status mapped, no dueMs -> no due text
+        TodoSnapshot s;
+        s.received = true;
+        s.items = {
+            todo("B first", "weird", "todo", false, 0),
+            todo("A second", "urgent", "inProgress", false, 0),
+            todo("C third", "low", "todo", false, 0),
+        };
+        stub.push(s);
+        auto rows = tv.get_rows();
+        CHECK(rows->row_count() == 3);
+        CHECK(rows->row_data(0)->title == "B first" && rows->row_data(0)->priority == "normal");
+        CHECK(rows->row_data(0)->due_text == "" && !rows->row_data(0)->in_progress);
+        CHECK(rows->row_data(1)->title == "A second" && rows->row_data(1)->priority == "urgent");
+        CHECK(rows->row_data(1)->in_progress);
+        CHECK(rows->row_data(2)->title == "C third" && rows->row_data(2)->priority == "low");
+
+        // dueMs boundaries: 1 ms ago and exactly now are overdue, 1 min ahead is not
+        s.items = {
+            todo("ago", "normal", "todo", true, now - 1),
+            todo("exact", "normal", "todo", true, now),
+            todo("ahead", "normal", "todo", true, now + 60000),
+            todo("yesterday", "normal", "todo", true, now - day),
+        };
+        stub.push(s);
+        rows = tv.get_rows();
+        CHECK(rows->row_count() == 4);
+        CHECK(rows->row_data(0)->overdue);
+        CHECK(rows->row_data(1)->overdue);
+        CHECK(!rows->row_data(2)->overdue);
+        CHECK(rows->row_data(3)->overdue);
+        CHECK(std::string(rows->row_data(3)->due_text.data()) == rb::dateText(now - day));   // not today: month/day
+        CHECK(rows->row_data(2)->due_text != "");
+    }
 
     std::printf("ok\n");
     return 0;

@@ -20,6 +20,7 @@
 #include "MockBackend.h"
 #include "SocketBackend.h"
 #include "CalendarViewModel.h"
+#include "TodoViewModel.h"
 #include "LauncherViewModel.h"
 #include "PcViewModel.h"
 #include "SettingsViewModel.h"
@@ -117,6 +118,7 @@ int main(int argc, char **argv)
     PomodoroViewModel pomodoro(*ui, backend);
     WeatherViewModel weather(*ui, backend);
     CalendarViewModel calendar(*ui, backend);
+    TodoViewModel todo(*ui, backend);
     LauncherViewModel launcher(*ui, backend);
     PcViewModel pc(*ui, backend);
     SettingsViewModel settings(*ui, backend);

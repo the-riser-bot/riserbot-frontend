@@ -60,6 +60,7 @@ add_library(rb_ui STATIC
     src/viewmodel/PomodoroViewModel.cpp
     src/viewmodel/WeatherViewModel.cpp
     src/viewmodel/CalendarViewModel.cpp
+    src/viewmodel/TodoViewModel.cpp
     src/viewmodel/LauncherViewModel.cpp
     src/viewmodel/PcViewModel.cpp
     src/viewmodel/SettingsViewModel.cpp

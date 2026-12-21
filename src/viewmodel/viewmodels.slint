@@ -88,6 +88,20 @@ export global CalendarVM {
     in property <string> next-today-text;     // lock screen: next event that is still ahead today, "14:05  Standup"; "" when none
 }
 
+// ---- todo (desktop todos, read-only) ----
+export struct TodoEntry {
+    title: string,
+    priority: string,       // "low" | "normal" | "high" | "urgent"; unknown values are normalised to "normal"
+    in-progress: bool,
+    due-text: string,       // "" when no due date; "14:30" if due today, otherwise month/day
+    overdue: bool,
+}
+
+export global TodoVM {
+    in property <[TodoEntry]> rows;   // in the order the desktop sent them
+    in property <bool> received;      // false -> "no data from the desktop app yet"
+}
+
 // ---- launcher / PC ----
 export struct AppItem { id: string, name: string, icon: string, glyph: string }   // glyph: icon font character for `icon`
 
