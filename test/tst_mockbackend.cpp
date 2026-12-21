@@ -66,6 +66,23 @@ int main()
     CHECK(last.count("agent.token") == 0);
     CHECK(last["weather.lat"].type == SettingValue::Type::Double && last["weather.lat"].d > 25.0 && last["weather.lat"].d < 25.1);
 
+    // todo: demo list, published once when the listener is set; all four priorities, one in progress, one without due
+    MockBackend td;
+    TodoSnapshot todo;
+    int todoCalls = 0;
+    td.setTodoListener([&](const TodoSnapshot &x) { todo = x; ++todoCalls; });
+    CHECK(todoCalls == 1 && todo.received && todo.items.size() >= 4 && todo.items.size() <= 6);
+    bool hasPri[4] = {false, false, false, false}, inProgress = false, noDue = false;
+    for (const TodoItem &it : todo.items) {
+        if (it.priority == "low") hasPri[0] = true;
+        if (it.priority == "normal") hasPri[1] = true;
+        if (it.priority == "high") hasPri[2] = true;
+        if (it.priority == "urgent") hasPri[3] = true;
+        if (it.status == "inProgress") inProgress = true;
+        if (!it.hasDue) noDue = true;
+    }
+    CHECK(hasPri[0] && hasPri[1] && hasPri[2] && hasPri[3] && inProgress && noDue);
+
     std::puts("ok");
     return 0;
 }

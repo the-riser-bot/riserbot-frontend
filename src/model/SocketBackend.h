@@ -36,6 +36,7 @@ public:
     void setPomodoroListener(std::function<void(const PomodoroSnapshot &)> fn) override;
     void setWeatherListener(std::function<void(const WeatherSnapshot &)> fn) override;
     void setCalendarListener(std::function<void(const std::vector<CalendarEvent> &)> fn) override;
+    void setTodoListener(std::function<void(const TodoSnapshot &)> fn) override;
     void setLauncherListener(std::function<void(const std::vector<LauncherApp> &)> fn) override;
     void setPcListener(std::function<void(const PcSnapshot &)> fn) override;
     void addSettingsListener(std::function<void(const SettingsMap &)> fn) override;
@@ -69,6 +70,7 @@ private:
     WeatherSnapshot m_weather;
     bool m_hasWeather = false;
     std::vector<CalendarEvent> m_events;
+    TodoSnapshot m_todo;
     std::vector<LauncherApp> m_apps;
     PcSnapshot m_pc;
     SettingsMap m_settings;
@@ -79,6 +81,7 @@ private:
     std::function<void(const PomodoroSnapshot &)> m_pomL;
     std::function<void(const WeatherSnapshot &)> m_weatherL;
     std::function<void(const std::vector<CalendarEvent> &)> m_calL;
+    std::function<void(const TodoSnapshot &)> m_todoL;
     std::function<void(const std::vector<LauncherApp> &)> m_appsL;
     std::function<void(const PcSnapshot &)> m_pcL;
     std::vector<std::function<void(const SettingsMap &)>> m_settingsL;

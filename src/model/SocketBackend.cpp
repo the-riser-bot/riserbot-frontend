@@ -291,6 +291,19 @@ void SocketBackend::dispatch(const std::string &type, const Json &m, std::int64_
         for (const Json &e : m["events"].items())
             m_events.push_back({e["title"].str(), e["startMs"].int64(), e["endMs"].int64(), e["source"].str(), e["allDay"].flag()});
         if (m_calL) m_calL(m_events);
+    } else if (type == "todo.list") {
+        // whole list, replaces the previous one; an empty list is valid and clears it
+        m_todo.received = true;
+        m_todo.items.clear();
+        for (const Json &t : m["todos"].items()) {
+            TodoItem item{t["title"].str(), t["priority"].str(), t["status"].str()};
+            if (t["dueMs"].isNumber()) {   // dueMs is optional (contract: integer when present): absent = no due date
+                item.hasDue = true;
+                item.dueMs = t["dueMs"].int64();
+            }
+            m_todo.items.push_back(std::move(item));
+        }
+        if (m_todoL) m_todoL(m_todo);
     } else if (type == "launcher.catalog") {
         m_apps.clear();
         for (const Json &a : m["apps"].items()) m_apps.push_back({a["id"].str(), a["name"].str(), a["icon"].str()});
@@ -331,6 +344,7 @@ void SocketBackend::publishSettings() { for (auto &l : m_settingsL) l(m_settings
 void SocketBackend::setPomodoroListener(std::function<void(const PomodoroSnapshot &)> fn) { m_pomL = std::move(fn); m_pomL(m_pom); }
 void SocketBackend::setWeatherListener(std::function<void(const WeatherSnapshot &)> fn) { m_weatherL = std::move(fn); if (m_hasWeather) m_weatherL(m_weather); }
 void SocketBackend::setCalendarListener(std::function<void(const std::vector<CalendarEvent> &)> fn) { m_calL = std::move(fn); m_calL(m_events); }
+void SocketBackend::setTodoListener(std::function<void(const TodoSnapshot &)> fn) { m_todoL = std::move(fn); m_todoL(m_todo); }
 void SocketBackend::setLauncherListener(std::function<void(const std::vector<LauncherApp> &)> fn) { m_appsL = std::move(fn); m_appsL(m_apps); }
 void SocketBackend::setPcListener(std::function<void(const PcSnapshot &)> fn) { m_pcL = std::move(fn); m_pcL(m_pc); }
 void SocketBackend::addSettingsListener(std::function<void(const SettingsMap &)> fn) { m_settingsL.push_back(std::move(fn)); m_settingsL.back()(m_settings); }

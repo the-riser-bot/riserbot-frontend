@@ -2,7 +2,7 @@
 //
 //   Pomodoro: start -> Focus --tick x total--> ShortBreak (LongBreak every 4th) --tick--> Idle, round++
 //             pause/resume toggle Focus <-> Paused; stop returns to Idle from anywhere
-//   Weather, calendar, launcher apps, PC status: fixed demo data, published when a listener is set
+//   Weather, calendar, todo, launcher apps, PC status: fixed demo data, published when a listener is set
 //   Network: a scan takes 2 ticks; connect works with any password except "wrongpass"; saved networks reconnect
 //   Modules: one demo module; module.update runs 5 ticks. PC power commands switch the PC off for 6 ticks
 //
@@ -22,6 +22,7 @@ public:
     void setPomodoroListener(std::function<void(const PomodoroSnapshot &)> fn) override;
     void setWeatherListener(std::function<void(const WeatherSnapshot &)> fn) override;
     void setCalendarListener(std::function<void(const std::vector<CalendarEvent> &)> fn) override;
+    void setTodoListener(std::function<void(const TodoSnapshot &)> fn) override;
     void setLauncherListener(std::function<void(const std::vector<LauncherApp> &)> fn) override;
     void setPcListener(std::function<void(const PcSnapshot &)> fn) override;
     void addSettingsListener(std::function<void(const SettingsMap &)> fn) override;

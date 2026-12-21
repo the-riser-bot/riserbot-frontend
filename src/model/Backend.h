@@ -67,6 +67,20 @@ struct CalendarEvent {
     bool allDay = false;
 };
 
+// One desktop todo (todo.list). Read-only on the Pi: order is the order received, never sorted.
+struct TodoItem {
+    std::string title;
+    std::string priority;   // "low" | "normal" | "high" | "urgent" (unknown values are kept as-is)
+    std::string status;     // "todo" | "inProgress"
+    bool hasDue = false;
+    std::int64_t dueMs = 0;
+};
+
+struct TodoSnapshot {
+    bool received = false;   // false until the first todo.list arrives
+    std::vector<TodoItem> items;
+};
+
 struct LauncherApp {
     std::string id, name, icon;   // the desktop agent owns the real command; the UI only sends the id
 };
@@ -156,6 +170,7 @@ public:
     virtual void setPomodoroListener(std::function<void(const PomodoroSnapshot &)> fn) = 0;
     virtual void setWeatherListener(std::function<void(const WeatherSnapshot &)> fn) = 0;
     virtual void setCalendarListener(std::function<void(const std::vector<CalendarEvent> &)> fn) = 0;
+    virtual void setTodoListener(std::function<void(const TodoSnapshot &)> fn) = 0;
     virtual void setLauncherListener(std::function<void(const std::vector<LauncherApp> &)> fn) = 0;
     virtual void setPcListener(std::function<void(const PcSnapshot &)> fn) = 0;
     // Several ViewModels depend on settings (units, theme, durations), so this one adds a listener.

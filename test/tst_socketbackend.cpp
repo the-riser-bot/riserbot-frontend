@@ -68,6 +68,14 @@ int main()
     b.addSettingsListener([&](const SettingsMap &m) { settings = m; });
     b.setNetworkResultListener([&](const NetworkResult &r) { netRes = r; });
     b.setModuleListener([&](const std::vector<ModuleInfo> &m) { mods = m; });
+    // todo: the first call (no connection yet) must say "not received", not an empty list
+    TodoSnapshot firstTodo, lastTodo;
+    bool firstTodoSeen = false;
+    b.setTodoListener([&](const TodoSnapshot &t) {
+        if (!firstTodoSeen) { firstTodo = t; firstTodoSeen = true; }
+        lastTodo = t;
+    });
+    CHECK(firstTodoSeen && !firstTodo.received && firstTodo.items.empty());
 
     // commands are dropped while not connected
     b.command("pomodoro.start");
@@ -93,6 +101,7 @@ int main()
     sendLine(peer, R"({"type":"system.update","state":"updating","percent":42})");
     sendLine(peer, R"({"type":"module.attached","id":"s1","moduleType":"Relay","fwVer":"1.0"})");
     sendLine(peer, R"({"type":"network.result","op":"connect","ssid":"Cafe","ok":false,"code":"auth_failed"})");
+    sendLine(peer, R"({"type":"todo.list","todos":[{"title":"Write report","priority":"urgent","status":"inProgress","dueMs":1800000000000},{"title":"Buy milk","priority":"low","status":"todo"},{"title":"Odd","priority":"weird","status":"todo"}]})");
     sendLine(peer, R"({"type":"mystery.thing"})");
     sendLine(peer, "not json");
     sendLine(peer, R"({"type":"sync.done"})");
@@ -107,6 +116,13 @@ int main()
     CHECK(lastWeather.air.has && lastWeather.air.aqi == 62 && lastWeather.air.pm10 < 0);
     CHECK(upd.state == UpdateStatus::State::Updating && upd.percent == 42);
     CHECK(mods.size() == 1 && mods[0].type == "Relay");
+    CHECK(lastTodo.received && lastTodo.items.size() == 3);
+    CHECK(lastTodo.items[0].title == "Write report" && lastTodo.items[0].priority == "urgent" &&
+          lastTodo.items[0].status == "inProgress" && lastTodo.items[0].hasDue && lastTodo.items[0].dueMs == 1800000000000LL);
+    CHECK(lastTodo.items[1].title == "Buy milk" && lastTodo.items[1].priority == "low" && !lastTodo.items[1].hasDue);
+    CHECK(lastTodo.items[2].priority == "weird");   // unknown priority is passed through, not dropped
+    sendLine(peer, R"({"type":"todo.list","todos":[]})");
+    CHECK(until(b, [&] { return lastTodo.received && lastTodo.items.empty(); }));
 
     // commands -> protocol JSON
     b.command("pc.volume", {{"value", "55"}});

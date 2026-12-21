@@ -283,6 +283,21 @@ void MockBackend::setCalendarListener(std::function<void(const std::vector<Calen
     });
 }
 
+void MockBackend::setTodoListener(std::function<void(const TodoSnapshot &)> fn)
+{
+    const std::int64_t now = rb::nowMs(), min = 60 * 1000, hour = 60 * min, day = 24 * hour;
+    TodoSnapshot t;
+    t.received = true;
+    t.items = {
+        {"Send invoice to client", "urgent", "inProgress", true, now - 2 * hour},   // overdue
+        {"Review pull request", "high", "todo", true, now + 3 * hour},              // due today
+        {"Order replacement filament for the printer", "normal", "todo", true, now + 2 * day},
+        {"Water the plants", "low", "todo", false, 0},                             // no due date
+        {"Prepare the quarterly planning document with the budget table, the risk list and the hiring plan", "normal", "todo", false, 0},
+    };
+    fn(t);
+}
+
 void MockBackend::setLauncherListener(std::function<void(const std::vector<LauncherApp> &)> fn)
 {
     fn({{"calc", "Calculator", "calc"}, {"steam", "Steam", "gamepad"}, {"discord", "Discord", "chat"},
