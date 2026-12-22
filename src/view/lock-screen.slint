@@ -10,8 +10,8 @@ import { ClockVM, MediaVM, WeatherVM, CalendarVM, PomodoroVM, PomodoroPhase, Rem
 import { Picker } from "picker.slint";
 import { Confirm, TextEntry } from "dialogs.slint";
 
-// Lock screen (F10): black, grey text, clock / date / weather / notifications. While the desktop plays something the
-// clock moves to the left, the cover sits in the middle and title and artist are on the right. Every touch stops here; holding the
+// Lock screen (F10): black, grey text, clock / date / weather / notifications. While the desktop plays something a
+// small cover with title and artist shows in the bottom right corner. Every touch stops here; holding the
 // middle of the screen for 1 s (a ring fills while holding) unlocks and goes back to Home.
 export component LockScreen inherits Rectangle {
     property <color> ink: #A8ADB4;
@@ -50,57 +50,49 @@ export component LockScreen inherits Rectangle {
         }
     }
 
-    // now playing: three columns (clock | cover | text) while something is playing, the centred clock otherwise
     property <bool> media-on: MediaVM.active;
-    property <length> side-w: 268px;       // width of the clock column and the text column
-    property <length> cover-size: 160px;
-    property <length> media-y: 100px;      // top of the cover and the text column
+    property <length> media-w: 240px;      // width of the now-playing block, bottom right
 
     clk := ClockView {
-        x: root.media-on ? 20px : 0px;
-        y: root.media-on ? root.media-y + (root.cover-size - self.height) / 2 - 14px : 80px;
-        width: root.media-on ? root.side-w : parent.width;
+        x: 0;
+        y: 30px;
+        width: parent.width;
         height: 130px;
         family-key: SettingsVM.appearance-clock-font;
         ink: root.ink;
-        animate x, y, width { duration: 300ms; easing: ease-in-out; }
     }
-    Text {
-        x: clk.x;
+    // one line under the clock: date | reminder | next event | pomodoro
+    HorizontalLayout {
+        x: 24px;
         y: clk.y + (clk.height + clk.visual-height) / 2 + 6px;
-        width: clk.width;
-        text: ClockVM.date;
-        color: root.ink-dim;
-        font-size: root.media-on ? 16px : 20px;
-        horizontal-alignment: center;
-        overflow: elide;
-    }
-    MediaCover {
-        x: (parent.width - self.width) / 2;
-        y: root.media-y;
-        width: root.cover-size;
-        height: root.cover-size;
-        tile: #1A1C1F;
-        glyph-color: root.ink-dim;
-        opacity: root.media-on ? (MediaVM.playing ? 1 : 0.5) : 0;
-        visible: root.media-on;
-        animate opacity { duration: 300ms; }
-    }
-    VerticalLayout {
-        x: parent.width - root.side-w - 20px;
-        y: root.media-y;
-        width: root.side-w;
-        height: root.cover-size;
+        width: parent.width - 48px;
+        height: 28px;
+        spacing: 12px;
         alignment: center;
-        spacing: 6px;
-        visible: root.media-on;
-        Text { text: MediaVM.title; color: root.ink; font-size: 22px; wrap: word-wrap; overflow: elide; max-height: 58px; }
-        Text { text: MediaVM.artist; color: root.ink; font-size: Theme.title-medium-size; overflow: elide; visible: MediaVM.artist != ""; }
+        Text { text: ClockVM.date; color: root.ink-dim; font-size: 20px; vertical-alignment: center; }
+        if ReminderVM.key != "": HorizontalLayout {
+            spacing: 8px;
+            Text { text: "|"; color: #4A4E54; font-size: 20px; vertical-alignment: center; }
+            Icon { text: Icons.bell; size: 18px; color: Theme.orange; width: 22px; }
+            Text { text: ReminderVM.title + "  " + ReminderVM.countdown-text; color: Theme.orange; font-size: Theme.body-large-size; overflow: elide; vertical-alignment: center; }
+        }
+        if CalendarVM.next-today-text != "": HorizontalLayout {
+            spacing: 8px;
+            Text { text: "|"; color: #4A4E54; font-size: 20px; vertical-alignment: center; }
+            Icon { text: Icons.calendar; size: 18px; color: root.ink; width: 22px; }
+            Text { text: CalendarVM.next-today-text; color: root.ink; font-size: Theme.body-large-size; overflow: elide; vertical-alignment: center; }
+        }
+        if PomodoroVM.phase != PomodoroPhase.idle: HorizontalLayout {
+            spacing: 8px;
+            Text { text: "|"; color: #4A4E54; font-size: 20px; vertical-alignment: center; }
+            Icon { text: Icons.timer; size: 18px; color: root.ink; width: 22px; }
+            Text { text: PomodoroVM.remaining-text; color: root.ink; font-size: Theme.body-large-size; vertical-alignment: center; }
+        }
     }
     // the unlock ring: appears while the middle is held
     Rectangle {
         x: (parent.width - self.width) / 2;
-        y: root.media-on ? root.media-y + (root.cover-size - self.height) / 2 : 280px;
+        y: 280px;
         width: 96px;
         height: 96px;
         visible: root.hold > 0;
@@ -108,7 +100,7 @@ export component LockScreen inherits Rectangle {
         Icon { x: 0; y: 0; width: parent.width; height: parent.height; text: Icons.lock; size: 40px; color: root.ink; }
     }
 
-    // bottom: weather (left), notifications (right)
+    // bottom: weather (left), now playing (right)
     if WeatherVM.temp-text != "": HorizontalLayout {
         x: 28px;
         y: parent.height - 108px;
@@ -122,30 +114,28 @@ export component LockScreen inherits Rectangle {
             Text { text: WeatherVM.description; color: root.ink-dim; font-size: Theme.body-medium-size; overflow: elide; }
         }
     }
-    VerticalLayout {
-        x: 230px;   // symmetric around the screen centre (the weather block on the left ends before 230 px)
+    if root.media-on: HorizontalLayout {
+        x: parent.width - root.media-w - 28px;
         y: parent.height - 108px;
-        width: parent.width - 460px;
+        width: root.media-w;
         height: 64px;
-        alignment: center;
-        spacing: 8px;
-        if ReminderVM.key != "": HorizontalLayout {
-            spacing: 8px;
+        spacing: 12px;
+        VerticalLayout {
+            horizontal-stretch: 1;
             alignment: center;
-            Icon { text: Icons.bell; size: 18px; color: Theme.orange; width: 22px; }
-            Text { text: ReminderVM.title + "  " + ReminderVM.countdown-text; color: Theme.orange; font-size: Theme.body-large-size; overflow: elide; vertical-alignment: center; }
+            spacing: 4px;
+            Text { text: MediaVM.title; color: root.ink; font-size: Theme.body-large-size; horizontal-alignment: right; overflow: elide; }
+            Text { text: MediaVM.artist; color: root.ink-dim; font-size: Theme.body-medium-size; horizontal-alignment: right; overflow: elide; visible: MediaVM.artist != ""; }
         }
-        if CalendarVM.next-today-text != "": HorizontalLayout {
-            spacing: 8px;
+        VerticalLayout {
             alignment: center;
-            Icon { text: Icons.calendar; size: 18px; color: root.ink; width: 22px; }
-            Text { text: CalendarVM.next-today-text; color: root.ink; font-size: Theme.body-large-size; overflow: elide; vertical-alignment: center; }
-        }
-        if PomodoroVM.phase != PomodoroPhase.idle: HorizontalLayout {
-            spacing: 8px;
-            alignment: center;
-            Icon { text: Icons.timer; size: 18px; color: root.ink; width: 22px; }
-            Text { text: PomodoroVM.remaining-text; color: root.ink; font-size: Theme.body-large-size; vertical-alignment: center; }
+            MediaCover {
+                width: 56px;
+                height: 56px;
+                tile: #1A1C1F;
+                glyph-color: root.ink-dim;
+                opacity: MediaVM.playing ? 1 : 0.5;
+            }
         }
     }
     Text {
