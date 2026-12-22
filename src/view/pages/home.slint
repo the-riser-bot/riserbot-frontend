@@ -1,5 +1,5 @@
 import { Theme } from "../theme.slint";
-import { ClockVM, PomodoroVM, PomodoroPhase, WeatherVM, CalendarVM, LauncherVM, PcVM, SettingsVM } from "../../viewmodel/viewmodels.slint";
+import { TodoVM, ClockVM, PomodoroVM, PomodoroPhase, WeatherVM, CalendarVM, LauncherVM, PcVM, SettingsVM } from "../../viewmodel/viewmodels.slint";
 import { Nav, Screen } from "../nav.slint";
 import { Icons } from "../generated/icons.slint";
 import { WeatherGlyph } from "../components/weather-glyph.slint";
@@ -150,6 +150,32 @@ component CalendarCard inherits Card {
     }
 }
 
+// The first unfinished todos (desktop order), same inverse card as the calendar. Tap opens the Todo screen.
+component TodoCard inherits Card {
+    title: @tr("Todo");
+    title-color: Theme.ink-inverse-variant;
+    background: Theme.inverse-surface;
+    border-radius: Theme.shape-lg;
+    clickable: true;
+    clicked => { Nav.screen = Screen.todo; }
+
+    VerticalLayout {
+        for i in min(3, TodoVM.rows.length): Rectangle {
+            vertical-stretch: 1;
+            Rectangle { x: 0; y: (parent.height - 32px) / 2; width: 4px; height: 32px; background: Theme.ink-inverse; }
+            VerticalLayout {
+                x: 14px;
+                width: parent.width - 14px;
+                alignment: center;
+                spacing: 1px;
+                Text { text: TodoVM.rows[i].title; color: Theme.ink-inverse; font-size: Theme.body-large-size; overflow: elide; }
+                Text { text: TodoVM.rows[i].due-text; visible: TodoVM.rows[i].due-text != ""; color: Theme.ink-inverse-variant; font-size: Theme.label-medium-size; overflow: elide; }
+            }
+        }
+        if TodoVM.rows.length == 0: Text { text: TodoVM.received ? @tr("No unfinished todos. Enjoy the free time!") : @tr("No data from the desktop app yet"); color: Theme.ink-inverse-variant; font-size: Theme.body-large-size; horizontal-alignment: center; vertical-alignment: center; wrap: word-wrap; }
+    }
+}
+
 // Shortcuts row: the first three launcher apps and the power tile. Tap elsewhere opens the Apps page.
 component LaunchCard inherits Card {
     title: @tr("Quick launch");
@@ -182,7 +208,8 @@ export component HomePage inherits Rectangle {
             preferred-width: (root.width - 4 * Theme.gap) / 3;
             spacing: Theme.gap;
             ClockWeatherCard { min-height: root.top-h; max-height: root.top-h; preferred-height: root.top-h; }
-            CalendarCard { vertical-stretch: 1; }
+            if SettingsVM.home-panel != "todo": CalendarCard { vertical-stretch: 1; }
+            if SettingsVM.home-panel == "todo": TodoCard { vertical-stretch: 1; }
         }
         VerticalLayout {
             horizontal-stretch: 1;

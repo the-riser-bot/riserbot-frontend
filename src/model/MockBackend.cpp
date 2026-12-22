@@ -113,6 +113,7 @@ SettingsMap defaultSettings()
         {"appearance.mode", V::ofString("dark")},
         {"appearance.accent", V::ofString("blue")},
         {"appearance.clockFont", V::ofString("system")},
+        {"home.panel", V::ofString("calendar")},
         {"system.brightness", V::ofInt(80)},
         {"system.nightDim", V::ofBool(true)},
         {"system.nightFrom", V::ofInt(22)},

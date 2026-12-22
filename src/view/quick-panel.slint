@@ -1,10 +1,11 @@
 import { Theme } from "theme.slint";
 import { Nav, Screen } from "nav.slint";
 import { Icons } from "generated/icons.slint";
-import { ClockVM, PcVM, NetworkVM, SettingsVM, LinkVM } from "../viewmodel/viewmodels.slint";
+import { ClockVM, MediaVM, PcVM, NetworkVM, SettingsVM, LinkVM } from "../viewmodel/viewmodels.slint";
 import { Icon } from "components/icon.slint";
 import { TileButton } from "components/tile-button.slint";
 import { PillSlider } from "components/pill-slider.slint";
+import { MediaButton } from "components/media-button.slint";
 
 component Chip inherits Rectangle {
     in property <string> text;
@@ -26,7 +27,8 @@ component Chip inherits Rectangle {
 //                      grip
 // The panel is 80 % of the screen tall. Tiles that change a setting stay open; the others close the panel first.
 export component QuickPanel inherits Rectangle {
-    property <length> panel-h: root.height * 0.8;
+    // 80 % of the screen, but never less than the 40 px sliders with 12 px padding need
+    property <length> panel-h: min(root.height, max(root.height * 0.8, 412px));
     property <bool> open: Nav.quick-open;
 
     visible: open || panel.y > -panel.height;
@@ -189,25 +191,65 @@ export component QuickPanel inherits Rectangle {
                         }
                     }
                 }
-                Rectangle {
+                VerticalLayout {
                     horizontal-stretch: 0;
                     width: (root.width - 60px) / 2;
+                    spacing: 12px;
+                  // now playing card: title / artist on the left, previous / play-pause / next on the right
+                  Rectangle {
+                    height: 72px;
+                    border-radius: Theme.shape-lg;
+                    background: Theme.surface;
+                    VerticalLayout {
+                        padding: 12px;
+                        HorizontalLayout {
+                            vertical-stretch: 1;
+                            spacing: 8px;
+                            padding-left: 4px;
+                            VerticalLayout {
+                                horizontal-stretch: 1;
+                                alignment: center;
+                                Text {
+                                    text: MediaVM.active ? MediaVM.title : @tr("Nothing playing");
+                                    color: MediaVM.active ? Theme.ink-surface : Theme.ink-surface-variant;
+                                    font-size: Theme.body-large-size;
+                                    overflow: elide;
+                                }
+                                if MediaVM.active && MediaVM.artist != "": Text {
+                                    text: MediaVM.artist;
+                                    color: Theme.ink-surface-variant;
+                                    font-size: Theme.body-medium-size;
+                                    overflow: elide;
+                                }
+                            }
+                            Rectangle { width: 40px; MediaButton { y: (parent.height - self.height) / 2; glyph: Icons.chevron-left; ink: Theme.ink-surface; size: 40px; clicked => { MediaVM.control("previous"); } } }
+                            MediaButton {
+                                glyph: MediaVM.playing ? Icons.pause : Icons.play;
+                                ink: Theme.ink-surface;
+                                fill: Theme.primary;
+                                size: 48px;
+                                clicked => { MediaVM.control("playPause"); }
+                            }
+                            Rectangle { width: 40px; MediaButton { y: (parent.height - self.height) / 2; glyph: Icons.chevron-right; ink: Theme.ink-surface; size: 40px; clicked => { MediaVM.control("next"); } } }
+                        }
+                    }
+                  }
+                  // volume / microphone / brightness card
+                  Rectangle {
+                    vertical-stretch: 1;
                     border-radius: Theme.shape-lg;
                     background: Theme.surface;
                     VerticalLayout {
                         padding: 12px;
                         spacing: 12px;
+                        alignment: center;
                         PillSlider {
-                            vertical-stretch: 1;
-                            fill: true;
                             icon: PcVM.muted ? Icons.mute : Icons.volume;
                             enabled: PcVM.online;
                             level: PcVM.volume;
                             committed(v) => { PcVM.set-volume(v); }
                         }
                         PillSlider {
-                            vertical-stretch: 1;
-                            fill: true;
                             icon: PcVM.mic-muted ? Icons.mic-off : Icons.mic;
                             icon-clickable: true;
                             enabled: PcVM.online;
@@ -216,14 +258,13 @@ export component QuickPanel inherits Rectangle {
                             icon-clicked => { PcVM.toggle-mic-mute(); }
                         }
                         PillSlider {
-                            vertical-stretch: 1;
-                            fill: true;
                             icon: Icons.sun;
                             enabled: PcVM.online;
                             level: PcVM.brightness;
                             committed(v) => { PcVM.set-brightness(v); }
                         }
                     }
+                  }
                 }
             }
 

@@ -13,6 +13,8 @@ const tsFile = path.join(root, "i18n", "riserbot_zh_TW.ts");
 
 // Slint-only strings (the Qt UI has no such text) -> zh_TW
 const EXTRA = {
+  "Nothing playing": "沒有播放中的內容",
+  "Home card": "主畫面卡片",
   "Settings - {}": "設定 - {}",
   "Used by the clock, calendar and night hours": "時鐘、日曆與夜間時段使用",
   "Time zone": "時區",

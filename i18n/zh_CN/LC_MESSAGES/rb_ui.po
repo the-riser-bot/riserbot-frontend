@@ -244,6 +244,9 @@ msgstr "按住屏幕中间解锁"
 msgid "Home"
 msgstr "主屏幕"
 
+msgid "Home card"
+msgstr "主屏幕卡片"
+
 msgid "Host name"
 msgstr "主机名称"
 
@@ -387,6 +390,9 @@ msgstr "不支持"
 
 msgid "Nothing is playing"
 msgstr "目前没有播放"
+
+msgid "Nothing playing"
+msgstr "没有播放中的内容"
 
 msgid "Notifications"
 msgstr "通知"

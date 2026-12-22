@@ -7,23 +7,7 @@ import { PcDial } from "../components/pc-dial.slint";
 import { PillSlider } from "../components/pill-slider.slint";
 import { TileButton } from "../components/tile-button.slint";
 import { Icon } from "../components/icon.slint";
-
-// A round transport button (previous / play-pause / next): `size` px circle, glyph centred.
-component MediaButton inherits Rectangle {
-    in property <string> glyph;
-    in property <length> size: 44px;
-    in property <color> ink;
-    in property <color> fill: transparent;
-    in property <color> fill-ink: Theme.ink-primary;   // glyph colour on a filled button
-    callback clicked();
-    width: root.size;
-    height: root.size;
-    border-radius: root.size / 2;
-    background: root.fill;
-    Rectangle { border-radius: root.size / 2; background: root.ink; opacity: touch.pressed ? Theme.state-pressed : 0; }
-    Icon { width: parent.width; height: parent.height; text: root.glyph; size: root.size * 0.6; color: root.fill == transparent ? root.ink : root.fill-ink; }
-    touch := TouchArea { clicked => { root.clicked(); } }
-}
+import { MediaButton } from "../components/media-button.slint";
 
 // What the desktop is playing: the cover fills the card (darkened so the text reads), title and artist on top,
 // previous / play-pause / next below. Without a cover the card keeps its normal colours.
@@ -58,7 +42,12 @@ component NowPlayingCard inherits Rectangle {
         HorizontalLayout {
             alignment: center;
             spacing: 20px;
-            MediaButton { glyph: Icons.chevron-left; ink: root.ink; size: 48px; clicked => { MediaVM.control("previous"); } }
+            height: 56px;
+            // the side buttons are smaller than play-pause: centre them in the 56px row
+            Rectangle {
+                width: 48px;
+                MediaButton { y: (parent.height - self.height) / 2; glyph: Icons.chevron-left; ink: root.ink; size: 48px; clicked => { MediaVM.control("previous"); } }
+            }
             MediaButton {
                 glyph: MediaVM.playing ? Icons.pause : Icons.play;
                 ink: root.ink;
@@ -67,7 +56,10 @@ component NowPlayingCard inherits Rectangle {
                 size: 56px;
                 clicked => { MediaVM.control("playPause"); }
             }
-            MediaButton { glyph: Icons.chevron-right; ink: root.ink; size: 48px; clicked => { MediaVM.control("next"); } }
+            Rectangle {
+                width: 48px;
+                MediaButton { y: (parent.height - self.height) / 2; glyph: Icons.chevron-right; ink: root.ink; size: 48px; clicked => { MediaVM.control("next"); } }
+            }
         }
     }
 }

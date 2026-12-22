@@ -1,0 +1,19 @@
+import { Theme } from "../theme.slint";
+import { Icon } from "icon.slint";
+
+// A round transport button (previous / play-pause / next): `size` px circle, glyph centred.
+export component MediaButton inherits Rectangle {
+    in property <string> glyph;
+    in property <length> size: 44px;
+    in property <color> ink;
+    in property <color> fill: transparent;
+    in property <color> fill-ink: Theme.ink-primary;   // glyph colour on a filled button
+    callback clicked();
+    width: root.size;
+    height: root.size;
+    border-radius: root.size / 2;
+    background: root.fill;
+    Rectangle { border-radius: root.size / 2; background: root.ink; opacity: touch.pressed ? Theme.state-pressed : 0; }
+    Icon { width: parent.width; height: parent.height; text: root.glyph; size: root.size * 0.6; color: root.fill == transparent ? root.ink : root.fill-ink; }
+    touch := TouchArea { clicked => { root.clicked(); } }
+}

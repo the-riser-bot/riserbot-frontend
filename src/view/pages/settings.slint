@@ -165,6 +165,13 @@ component AppearanceSettings inherits VerticalLayout {
                  { label: @tr("{} min", 3), value: "180" }, { label: @tr("{} min", 5), value: "300" }]);
         }
     }
+    SettingHeader { text: @tr("Home"); }
+    SettingItem {
+        glyph: Icons.note;
+        title: @tr("Home card");
+        value-text: SettingsVM.home-panel == "todo" ? @tr("Todo") : @tr("Calendar");
+        clicked => { Picker.ask(@tr("Home card"), "home.panel", SettingsVM.home-panel, [{ label: @tr("Calendar"), value: "calendar" }, { label: @tr("Todo"), value: "todo" }]); }
+    }
     SettingHeader { text: @tr("Clock"); }
     SettingItem {
         glyph: Icons.note;
@@ -285,7 +292,7 @@ component SystemSettings inherits VerticalLayout {
         value-text: SettingsVM.locale == "zh_TW" ? "\u{7e41}\u{9ad4}\u{4e2d}\u{6587}" : SettingsVM.locale == "zh_CN" ? "\u{7b80}\u{4f53}\u{4e2d}\u{6587}" : "English";
         clicked => {
             Picker.ask(@tr("Language"), "locale", SettingsVM.locale,
-                [{ label: "\u{7e41}\u{9ad4}\u{4e2d}\u{6587}", value: "zh_TW" }, { label: "\u{7b80}\u{4f53}\u{4e2d}\u{6587}", value: "zh_CN" }, { label: "English", value: "en" }]);
+                [{ label: "English", value: "en" }, { label: "\u{7b80}\u{4f53}\u{4e2d}\u{6587}", value: "zh_CN" }, { label: "\u{7e41}\u{9ad4}\u{4e2d}\u{6587}", value: "zh_TW" }]);
         }
     }
     SettingHeader { text: @tr("Time"); }
