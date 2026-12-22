@@ -72,7 +72,7 @@ Not yet verified on real hardware.
 | `fonts/`, `licenses/`, `images/` | Clock fonts, licence texts, logo (UI and icon fonts are in `external/ui-common`) |
 | `scripts/` | Build, run, screenshot, check, deploy, code generators |
 
-Developer guide (adding a page, a setting, a backend call): [docs/ui-guide.md](docs/ui-guide.md).
+Developer guide (adding a page, a setting, a backend call): [frontend guide](https://the-riser-bot.github.io/riserbot-doc/dev/frontend/).
 
 To change colours or add an icon, edit [riserbot-ui-common](https://github.com/the-riser-bot/riserbot-ui-common), update the submodule, then run `node scripts/gen-theme.js`.
 
@@ -82,4 +82,4 @@ Slint is used under GPL-3.0; the product is therefore open source under the same
 
 ## Documentation
 
-The plan, UI design, coding style and history are in the [riserbot](https://github.com/the-riser-bot/riserbot) repo, folder `docs/` (`plan.md`, `frontend-plan.md`, `coding-style.md`, `history.md`). Contributor rules: [AGENTS.md](AGENTS.md).
+The plan, UI design, coding style and changelog are on the [documentation site](https://the-riser-bot.github.io/riserbot-doc/). Contributor rules: [AGENTS.md](AGENTS.md).

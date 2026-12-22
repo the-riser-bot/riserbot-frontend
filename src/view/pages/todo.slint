@@ -4,11 +4,13 @@ import { Card } from "../components/card.slint";
 
 // Todo: the desktop app's unfinished todos, read-only, in the order the desktop sent them (no sorting, no editing).
 // Colours (theme.slint names):
-//   urgent -> Theme.error (red), high -> Theme.orange (warning orange), normal -> Theme.primary, low -> Theme.ink-surface-variant (grey).
+//   urgent -> a fixed red (same in light and dark), high -> Theme.orange (warning orange), normal -> Theme.primary, low -> Theme.ink-surface-variant (grey).
 //   Unknown priorities come through as "normal" (see TodoViewModel). Overdue due text uses Theme.error.
 export component TodoPage inherits Rectangle {
+    // Fixed red: Theme.error turns pinkish in dark mode, and urgent must read as red in both.
+    property <color> urgent-red: #E5231B;
     pure function priority-color(p: string) -> color {
-        return p == "urgent" ? Theme.error : p == "high" ? Theme.orange : p == "low" ? Theme.ink-surface-variant : Theme.primary;
+        return p == "urgent" ? urgent-red : p == "high" ? Theme.orange : p == "low" ? Theme.ink-surface-variant : Theme.primary;
     }
     Card {
         x: Theme.gap;
@@ -22,13 +24,13 @@ export component TodoPage inherits Rectangle {
             VerticalLayout {
                 alignment: start;
                 for e in TodoVM.rows: Rectangle {
-                    height: 40px;
+                    height: 54px;
                     HorizontalLayout {
-                        spacing: 10px;
-                        padding-top: 6px;
-                        padding-bottom: 6px;
+                        spacing: 12px;
+                        padding-top: 7px;
+                        padding-bottom: 7px;
                         Rectangle {
-                            width: 4px;
+                            width: 5px;
                             background: root.priority-color(e.priority);
                         }
                         Text { text: e.title; color: Theme.ink-surface; horizontal-stretch: 1; vertical-alignment: center; font-size: Theme.body-large-size; overflow: elide; }
@@ -36,7 +38,7 @@ export component TodoPage inherits Rectangle {
                             text: e.priority == "urgent" ? @tr("Urgent") : e.priority == "high" ? @tr("High") : e.priority == "low" ? @tr("Low") : @tr("Normal");
                             color: root.priority-color(e.priority);
                             vertical-alignment: center;
-                            font-size: Theme.label-medium-size;
+                            font-size: 13px;
                         }
                         if e.in-progress: Rectangle {
                             width: tag.preferred-width + 16px;
@@ -46,7 +48,7 @@ export component TodoPage inherits Rectangle {
                                 x: 8px;
                                 text: @tr("In progress");
                                 color: Theme.ink-secondary-container;
-                                font-size: Theme.label-medium-size;
+                                font-size: 13px;
                                 vertical-alignment: center;
                             }
                         }

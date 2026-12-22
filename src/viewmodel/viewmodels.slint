@@ -77,7 +77,7 @@ export struct CalendarEntry {
     title: string,       // event title, or the day text on a header row
     when-text: string,   // "14:05–15:05" / "All day"
     day-text: string,    // "Today · 14:05–15:05" (card)
-    source: string,      // "google" | "outlook"
+    source: string,      // "google" | "outlook" | "caldav"
     is-header: bool,
     is-today: bool,
 }
@@ -100,6 +100,25 @@ export struct TodoEntry {
 export global TodoVM {
     in property <[TodoEntry]> rows;   // in the order the desktop sent them
     in property <bool> received;      // false -> "no data from the desktop app yet"
+}
+
+// ---- media (what the desktop is playing; the Pi can only press previous / play-pause / next) ----
+export global MediaVM {
+    in property <bool> received;       // false -> "no data from the desktop app yet"
+    in property <bool> active;         // false (with received) -> nothing is playing
+    in property <bool> playing;        // false = paused (also while the desktop app is disconnected)
+    in property <string> title;        // shown as-is
+    in property <string> artist;       // "" when unknown
+    in property <string> album;
+    in property <string> app;          // source app, "Spotify"
+    in property <image> art;
+    in property <bool> has-art;        // false -> the view draws a default cover
+    in property <bool> has-duration;   // false for live streams: no bar, no times
+    in property <float> progress;      // 0..1, counts on by itself while playing
+    in property <string> position-text;   // "1:05"
+    in property <string> duration-text;   // "3:20"
+
+    callback control(string);   // previous | playPause | next
 }
 
 // ---- launcher / PC ----
@@ -155,14 +174,13 @@ export global SettingsVM {
     in property <string> weather-coords;   // "25.033, 121.565" or empty
     in property <bool> calendar-google;
     in property <bool> calendar-outlook;
+    in property <bool> calendar-caldav;
     in property <int> calendar-remind;        // minutes before; 0 = off
-    in property <bool> calendar-sound;
     in property <int> pomodoro-focus;         // minutes
     in property <int> pomodoro-short;
     in property <int> pomodoro-long;
     in property <int> pomodoro-rounds;
     in property <bool> pomodoro-auto-next;
-    in property <bool> pomodoro-sound;
     in property <bool> pc-confirm-power;
     in property <bool> pc-token-set;       // the desktop connection token is set (the token itself is write-only)
     callback set-agent-token(string);

@@ -3,13 +3,15 @@ import { Nav, Screen, Lock } from "nav.slint";
 import { Icons } from "generated/icons.slint";
 import { Icon } from "components/icon.slint";
 import { ClockView } from "components/clock-view.slint";
+import { MediaCover } from "components/media-cover.slint";
 import { ProgressRing } from "components/progress-ring.slint";
 import { WeatherGlyph } from "components/weather-glyph.slint";
-import { ClockVM, WeatherVM, CalendarVM, PomodoroVM, PomodoroPhase, ReminderVM, SettingsVM } from "../viewmodel/viewmodels.slint";
+import { ClockVM, MediaVM, WeatherVM, CalendarVM, PomodoroVM, PomodoroPhase, ReminderVM, SettingsVM } from "../viewmodel/viewmodels.slint";
 import { Picker } from "picker.slint";
 import { Confirm, TextEntry } from "dialogs.slint";
 
-// Lock screen (F10): black, grey text, clock / date / weather / notifications. Every touch stops here; holding the
+// Lock screen (F10): black, grey text, clock / date / weather / notifications. While the desktop plays something the
+// clock moves to the left, the cover sits in the middle and title and artist are on the right. Every touch stops here; holding the
 // middle of the screen for 1 s (a ring fills while holding) unlocks and goes back to Home.
 export component LockScreen inherits Rectangle {
     property <color> ink: #A8ADB4;
@@ -48,26 +50,57 @@ export component LockScreen inherits Rectangle {
         }
     }
 
+    // now playing: three columns (clock | cover | text) while something is playing, the centred clock otherwise
+    property <bool> media-on: MediaVM.active;
+    property <length> side-w: 268px;       // width of the clock column and the text column
+    property <length> cover-size: 160px;
+    property <length> media-y: 100px;      // top of the cover and the text column
+
     clk := ClockView {
-        x: 0;
-        y: 80px;
-        width: parent.width;
+        x: root.media-on ? 20px : 0px;
+        y: root.media-on ? root.media-y + (root.cover-size - self.height) / 2 - 14px : 80px;
+        width: root.media-on ? root.side-w : parent.width;
         height: 130px;
         family-key: SettingsVM.appearance-clock-font;
         ink: root.ink;
+        animate x, y, width { duration: 300ms; easing: ease-in-out; }
     }
     Text {
+        x: clk.x;
         y: clk.y + (clk.height + clk.visual-height) / 2 + 6px;
-        width: parent.width;
+        width: clk.width;
         text: ClockVM.date;
         color: root.ink-dim;
-        font-size: 20px;
+        font-size: root.media-on ? 16px : 20px;
         horizontal-alignment: center;
+        overflow: elide;
+    }
+    MediaCover {
+        x: (parent.width - self.width) / 2;
+        y: root.media-y;
+        width: root.cover-size;
+        height: root.cover-size;
+        tile: #1A1C1F;
+        glyph-color: root.ink-dim;
+        opacity: root.media-on ? (MediaVM.playing ? 1 : 0.5) : 0;
+        visible: root.media-on;
+        animate opacity { duration: 300ms; }
+    }
+    VerticalLayout {
+        x: parent.width - root.side-w - 20px;
+        y: root.media-y;
+        width: root.side-w;
+        height: root.cover-size;
+        alignment: center;
+        spacing: 6px;
+        visible: root.media-on;
+        Text { text: MediaVM.title; color: root.ink; font-size: 22px; wrap: word-wrap; overflow: elide; max-height: 58px; }
+        Text { text: MediaVM.artist; color: root.ink; font-size: Theme.title-medium-size; overflow: elide; visible: MediaVM.artist != ""; }
     }
     // the unlock ring: appears while the middle is held
     Rectangle {
         x: (parent.width - self.width) / 2;
-        y: 280px;
+        y: root.media-on ? root.media-y + (root.cover-size - self.height) / 2 : 280px;
         width: 96px;
         height: 96px;
         visible: root.hold > 0;

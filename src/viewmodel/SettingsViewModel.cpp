@@ -99,14 +99,13 @@ void SettingsViewModel::apply()
     g.set_pc_token_set(get(m_s, "agent.tokenSet").b);
     g.set_calendar_google(get(m_s, "calendar.google").b);
     g.set_calendar_outlook(get(m_s, "calendar.outlook").b);
+    g.set_calendar_caldav(get(m_s, "calendar.caldav").b);
     g.set_calendar_remind(get(m_s, "calendar.remind").i);
-    g.set_calendar_sound(get(m_s, "calendar.sound").b);
     g.set_pomodoro_focus(get(m_s, "pomodoro.focus").i);
     g.set_pomodoro_short(get(m_s, "pomodoro.short").i);
     g.set_pomodoro_long(get(m_s, "pomodoro.long").i);
     g.set_pomodoro_rounds(get(m_s, "pomodoro.rounds").i);
     g.set_pomodoro_auto_next(get(m_s, "pomodoro.autoNext").b);
-    g.set_pomodoro_sound(get(m_s, "pomodoro.sound").b);
     g.set_pc_confirm_power(get(m_s, "pc.confirmPower").b);
     g.set_appearance_mode(str(m_s, "appearance.mode"));
     g.set_appearance_accent(str(m_s, "appearance.accent"));

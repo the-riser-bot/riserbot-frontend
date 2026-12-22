@@ -4,7 +4,7 @@ import { Icons } from "../generated/icons.slint";
 import { Card } from "../components/card.slint";
 import { TileButton } from "../components/tile-button.slint";
 
-// "Others": launcher-style grid of the secondary features. Each tile opens a full screen.
+// "Others": launcher-style grid of the secondary features, always 5 tiles per row (the 6th and later wrap to the next row). Each tile opens a full screen.
 export component OthersPage inherits Rectangle {
     Card {
         x: Theme.gap;
@@ -15,12 +15,12 @@ export component OthersPage inherits Rectangle {
 
         Flickable {
             interactive: true;
-            TileButton { y: 0; x: 0 * (parent.width / 6); width: parent.width / 6; height: 104px; glyph: Icons.partly; label: @tr("Weather"); clicked => { Nav.screen = Screen.weather; } }
-            TileButton { y: 0; x: 1 * (parent.width / 6); width: parent.width / 6; height: 104px; glyph: Icons.calendar; label: @tr("Calendar"); clicked => { Nav.screen = Screen.calendar; } }
-            TileButton { y: 0; x: 2 * (parent.width / 6); width: parent.width / 6; height: 104px; glyph: Icons.check; label: @tr("Todo"); clicked => { Nav.screen = Screen.todo; } }
-            TileButton { y: 0; x: 3 * (parent.width / 6); width: parent.width / 6; height: 104px; glyph: Icons.timer; label: @tr("Pomodoro"); clicked => { Nav.screen = Screen.pomodoro; } }
-            TileButton { y: 0; x: 4 * (parent.width / 6); width: parent.width / 6; height: 104px; glyph: Icons.gear; label: @tr("Settings"); clicked => { Nav.open-settings(0); } }
-            TileButton { y: 0; x: 5 * (parent.width / 6); width: parent.width / 6; height: 104px; glyph: Icons.note; label: @tr("Debug log"); clicked => { Nav.screen = Screen.debuglog; } }
+            TileButton { y: 0 * 104px; x: 0 * (parent.width / 5); width: parent.width / 5; height: 104px; glyph: Icons.partly; label: @tr("Weather"); clicked => { Nav.screen = Screen.weather; } }
+            TileButton { y: 0 * 104px; x: 1 * (parent.width / 5); width: parent.width / 5; height: 104px; glyph: Icons.calendar; label: @tr("Calendar"); clicked => { Nav.screen = Screen.calendar; } }
+            TileButton { y: 0 * 104px; x: 2 * (parent.width / 5); width: parent.width / 5; height: 104px; glyph: Icons.check; label: @tr("Todo"); clicked => { Nav.screen = Screen.todo; } }
+            TileButton { y: 0 * 104px; x: 3 * (parent.width / 5); width: parent.width / 5; height: 104px; glyph: Icons.timer; label: @tr("Pomodoro"); clicked => { Nav.screen = Screen.pomodoro; } }
+            TileButton { y: 0 * 104px; x: 4 * (parent.width / 5); width: parent.width / 5; height: 104px; glyph: Icons.gear; label: @tr("Settings"); clicked => { Nav.open-settings(0); } }
+            TileButton { y: 1 * 104px; x: 0 * (parent.width / 5); width: parent.width / 5; height: 104px; glyph: Icons.note; label: @tr("Debug log"); clicked => { Nav.screen = Screen.debuglog; } }
         }
     }
 }

@@ -1,7 +1,7 @@
 import { Theme } from "../theme.slint";
 import { Icons } from "../generated/icons.slint";
 import { Palette } from "../generated/palette.slint";
-import { LicenseVM, SettingsVM, WeatherVM, NetworkVM, WifiItem, LinkVM } from "../../viewmodel/viewmodels.slint";
+import { LicenseVM, PcVM, SettingsVM, WeatherVM, NetworkVM, WifiItem, LinkVM } from "../../viewmodel/viewmodels.slint";
 import { Nav } from "../nav.slint";
 import { ClockView } from "../components/clock-view.slint";
 import { Confirm, TextEntry } from "../dialogs.slint";
@@ -65,6 +65,12 @@ component CalendarSettings inherits VerticalLayout {
         value-text: SettingsVM.calendar-outlook ? @tr("Connected") : @tr("Not connected");
         info: true;
     }
+    SettingItem {
+        glyph: Icons.calendar;
+        title: "CalDAV";
+        value-text: SettingsVM.calendar-caldav ? @tr("Connected") : @tr("Not connected");
+        info: true;
+    }
     SettingHeader { text: @tr("Notifications"); }
     SettingItem {
         glyph: Icons.clock;
@@ -75,15 +81,6 @@ component CalendarSettings inherits VerticalLayout {
                 [{ label: @tr("Off"), value: "0" }, { label: @tr("{} min", 5), value: "5" }, { label: @tr("{} min", 10), value: "10" },
                  { label: @tr("{} min", 15), value: "15" }, { label: @tr("{} min", 30), value: "30" }, { label: @tr("{} min", 60), value: "60" }]);
         }
-    }
-    SettingItem {
-        glyph: Icons.volume;
-        title: @tr("Alert sound");
-        summary: @tr("Play a sound with the reminder");
-        is-switch: true;
-        checked: SettingsVM.calendar-sound;
-        enabled: SettingsVM.calendar-remind > 0;
-        toggled(on) => { SettingsVM.set-bool("calendar.sound", on); }
     }
 }
 
@@ -107,6 +104,12 @@ component PcSettings inherits VerticalLayout {
         enabled: LinkVM.state != "offline";
         clicked => { TextEntry.ask-token(); }
     }
+    SettingHeader { text: @tr("PC info"); }
+    SettingItem { glyph: Icons.monitor; title: @tr("Name"); value-text: PcVM.info-name != "" ? PcVM.info-name : "-"; }
+    SettingItem { glyph: Icons.chip; title: @tr("CPU"); value-text: PcVM.info-cpu != "" ? PcVM.info-cpu : "-"; }
+    SettingItem { glyph: Icons.chip; title: @tr("GPU"); value-text: PcVM.info-gpu != "" ? PcVM.info-gpu : "-"; }
+    SettingItem { glyph: Icons.chip; title: @tr("Memory"); value-text: PcVM.info-memory != "" ? PcVM.info-memory : "-"; }
+    SettingItem { glyph: Icons.info; title: @tr("System"); value-text: PcVM.info-os != "" ? PcVM.info-os : "-"; }
 }
 
 component AppearanceSettings inherits VerticalLayout {
@@ -518,14 +521,6 @@ export component PomodoroSettingsPage inherits Rectangle {
                         is-switch: true;
                         checked: SettingsVM.pomodoro-auto-next;
                         toggled(on) => { SettingsVM.set-bool("pomodoro.autoNext", on); }
-                    }
-                    SettingHeader { text: @tr("Alerts"); }
-                    SettingItem {
-                        glyph: Icons.bell;
-                        title: @tr("Sound when a phase ends");
-                        is-switch: true;
-                        checked: SettingsVM.pomodoro-sound;
-                        toggled(on) => { SettingsVM.set-bool("pomodoro.sound", on); }
                     }
                 }
             }

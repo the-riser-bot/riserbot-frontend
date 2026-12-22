@@ -27,6 +27,31 @@ Json typedArg(const std::string &key, const std::string &v)
     return Json(v);
 }
 
+// Standard base64 (RFC 4648), padding optional. False on any other character.
+bool decodeBase64(const std::string &in, std::string &out)
+{
+    out.clear();
+    unsigned acc = 0;
+    int bits = 0;
+    for (const char c : in) {
+        int v;
+        if (c >= 'A' && c <= 'Z') v = c - 'A';
+        else if (c >= 'a' && c <= 'z') v = c - 'a' + 26;
+        else if (c >= '0' && c <= '9') v = c - '0' + 52;
+        else if (c == '+') v = 62;
+        else if (c == '/') v = 63;
+        else if (c == '=') break;
+        else return false;
+        acc = (acc << 6) | unsigned(v);
+        bits += 6;
+        if (bits >= 8) {
+            bits -= 8;
+            out.push_back(char((acc >> bits) & 0xFF));
+        }
+    }
+    return true;
+}
+
 }   // namespace
 
 SocketBackend::SocketBackend(std::string path, std::string clientVersion)
@@ -304,6 +329,23 @@ void SocketBackend::dispatch(const std::string &type, const Json &m, std::int64_
             m_todo.items.push_back(std::move(item));
         }
         if (m_todoL) m_todoL(m_todo);
+    } else if (type == "media.state") {
+        // whole state, replaces the previous one; active:false clears it (the cover goes with it)
+        m_media = MediaSnapshot{};
+        m_media.received = true;
+        m_media.active = m["active"].flag();
+        if (m_media.active) {
+            m_media.stale = m["stale"].flag();
+            m_media.app = m["app"].str();
+            m_media.title = m["title"].str();
+            m_media.artist = m["artist"].str();
+            m_media.album = m["album"].str();
+            m_media.playing = m["playing"].flag();
+            m_media.durationMs = std::max<std::int64_t>(0, m["durationMs"].int64());
+            m_media.positionMs = std::clamp<std::int64_t>(m["positionMs"].int64(), 0, m_media.durationMs > 0 ? m_media.durationMs : INT64_MAX);
+            if (m["art"].isString() && !decodeBase64(m["art"].str(), m_media.artJpeg)) m_media.artJpeg.clear();   // bad cover: show the default
+        }
+        if (m_mediaL) m_mediaL(m_media);
     } else if (type == "launcher.catalog") {
         m_apps.clear();
         for (const Json &a : m["apps"].items()) m_apps.push_back({a["id"].str(), a["name"].str(), a["icon"].str()});
@@ -345,6 +387,7 @@ void SocketBackend::setPomodoroListener(std::function<void(const PomodoroSnapsho
 void SocketBackend::setWeatherListener(std::function<void(const WeatherSnapshot &)> fn) { m_weatherL = std::move(fn); if (m_hasWeather) m_weatherL(m_weather); }
 void SocketBackend::setCalendarListener(std::function<void(const std::vector<CalendarEvent> &)> fn) { m_calL = std::move(fn); m_calL(m_events); }
 void SocketBackend::setTodoListener(std::function<void(const TodoSnapshot &)> fn) { m_todoL = std::move(fn); m_todoL(m_todo); }
+void SocketBackend::setMediaListener(std::function<void(const MediaSnapshot &)> fn) { m_mediaL = std::move(fn); m_mediaL(m_media); }
 void SocketBackend::setLauncherListener(std::function<void(const std::vector<LauncherApp> &)> fn) { m_appsL = std::move(fn); m_appsL(m_apps); }
 void SocketBackend::setPcListener(std::function<void(const PcSnapshot &)> fn) { m_pcL = std::move(fn); m_pcL(m_pc); }
 void SocketBackend::addSettingsListener(std::function<void(const SettingsMap &)> fn) { m_settingsL.push_back(std::move(fn)); m_settingsL.back()(m_settings); }

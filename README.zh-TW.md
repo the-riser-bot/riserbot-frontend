@@ -55,7 +55,7 @@ scripts/deploy.sh --debug                                    # 用 gdbserver 啟
 
 ## 目錄
 
-`src/view`（.slint 畫面）、`src/viewmodel`（C++ ViewModel）、`src/model`（IBackend、mock、socket）、`src/util`、`test`、`i18n`、`fonts` / `licenses` / `images`、`scripts`。開發指南：[docs/ui-guide.md](docs/ui-guide.md)。計畫、UI 設計、程式風格、歷史在 [riserbot](https://github.com/the-riser-bot/riserbot) repo 的 `docs/`；貢獻規則見 [AGENTS.md](AGENTS.md)。
+`src/view`（.slint 畫面）、`src/viewmodel`（C++ ViewModel）、`src/model`（IBackend、mock、socket）、`src/util`、`test`、`i18n`、`fonts` / `licenses` / `images`、`scripts`。開發指南：[前端指南](https://the-riser-bot.github.io/riserbot-doc/zh_TW/dev/frontend/)。計畫、UI 設計、程式風格、更新日誌在[文件網站](https://the-riser-bot.github.io/riserbot-doc/zh_TW/)；貢獻規則見 [AGENTS.md](AGENTS.md)。
 
 ## 授權
 

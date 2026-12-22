@@ -4,6 +4,13 @@ import { Card } from "../components/card.slint";
 
 // Upcoming events grouped by day.
 export component CalendarPage inherits Rectangle {
+    // Unknown sources fall back to a neutral style and show the raw source text.
+    pure function source-color(source: string) -> color {
+        return source == "google" ? Theme.primary : source == "outlook" ? Theme.tertiary : source == "caldav" ? Theme.secondary : Theme.ink-surface-variant;
+    }
+    pure function source-name(source: string) -> string {
+        return source == "google" ? "Google" : source == "outlook" ? "Outlook" : source == "caldav" ? "CalDAV" : source;
+    }
     Card {
         x: Theme.gap;
         y: Theme.gap;
@@ -37,13 +44,13 @@ export component CalendarPage inherits Rectangle {
                     padding-bottom: 8px;
                     Rectangle {
                         width: 4px;
-                        background: e.source == "google" ? Theme.primary : Theme.tertiary;
+                        background: root.source-color(e.source);
                     }
                     Text { text: e.when-text; color: Theme.ink-surface-variant; width: 120px; vertical-alignment: center; font-size: Theme.body-medium-size; }
                     Text { text: e.title; color: Theme.ink-surface; horizontal-stretch: 1; vertical-alignment: center; font-size: Theme.body-large-size; overflow: elide; }
                     Text {
-                        text: e.source == "google" ? "Google" : "Outlook";
-                        color: e.source == "google" ? Theme.primary : Theme.tertiary;
+                        text: root.source-name(e.source);
+                        color: root.source-color(e.source);
                         vertical-alignment: center;
                         font-size: 13px;
                     }

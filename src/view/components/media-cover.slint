@@ -1,0 +1,25 @@
+import { Theme } from "../theme.slint";
+import { Icons } from "../generated/icons.slint";
+import { Icon } from "icon.slint";
+import { MediaVM } from "../../viewmodel/viewmodels.slint";
+
+// The cover of the track now playing, a square cropped from the centre. No cover: a note glyph on a flat tile.
+// Used by the PC page card and the lock screen.
+export component MediaCover inherits Rectangle {
+    in property <color> tile: Theme.surface-container-high;
+    in property <color> glyph-color: Theme.ink-surface-variant;
+
+    border-radius: Theme.shape-md;
+    background: root.tile;
+    clip: true;
+
+    if !MediaVM.has-art: Icon { x: 0; y: 0; width: parent.width; height: parent.height; text: Icons.music; size: parent.width * 0.4; color: root.glyph-color; }
+    if MediaVM.has-art: Image {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: parent.height;
+        source: MediaVM.art;
+        image-fit: cover;
+    }
+}

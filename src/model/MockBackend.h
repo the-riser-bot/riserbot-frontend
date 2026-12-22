@@ -23,6 +23,7 @@ public:
     void setWeatherListener(std::function<void(const WeatherSnapshot &)> fn) override;
     void setCalendarListener(std::function<void(const std::vector<CalendarEvent> &)> fn) override;
     void setTodoListener(std::function<void(const TodoSnapshot &)> fn) override;
+    void setMediaListener(std::function<void(const MediaSnapshot &)> fn) override;
     void setLauncherListener(std::function<void(const std::vector<LauncherApp> &)> fn) override;
     void setPcListener(std::function<void(const PcSnapshot &)> fn) override;
     void addSettingsListener(std::function<void(const SettingsMap &)> fn) override;
@@ -61,6 +62,8 @@ private:
     std::vector<std::function<void(const SettingsMap &)>> m_settingsListeners;
     PomodoroSnapshot m_s;
     std::function<void(const PomodoroSnapshot &)> m_listener;
+    MediaSnapshot m_media;
+    std::function<void(const MediaSnapshot &)> m_mediaListener;
     PcSnapshot m_pc;
     std::function<void(const PcSnapshot &)> m_pcListener;
     NetworkStatus m_net;

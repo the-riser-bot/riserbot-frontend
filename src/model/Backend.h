@@ -63,7 +63,7 @@ struct WeatherSnapshot {
 struct CalendarEvent {
     std::string title;
     std::int64_t startMs = 0, endMs = 0;
-    std::string source;   // "google" | "outlook"
+    std::string source;   // "google" | "outlook" | "caldav"
     bool allDay = false;
 };
 
@@ -79,6 +79,18 @@ struct TodoItem {
 struct TodoSnapshot {
     bool received = false;   // false until the first todo.list arrives
     std::vector<TodoItem> items;
+};
+
+// What the desktop is playing (media.state). Read-only data; the Pi sends only media.control (previous / playPause / next). Progress is not sent: the ViewModel counts on from positionMs.
+struct MediaSnapshot {
+    bool received = false;     // false until the first media.state arrives
+    bool active = false;       // false = nothing is playing (every field below is then empty)
+    bool stale = false;        // the desktop app is disconnected: show it paused, do not advance
+    std::string app, title, artist, album;
+    bool playing = false;
+    std::int64_t durationMs = 0;   // 0 = live or unknown
+    std::int64_t positionMs = 0;   // at the moment the message was received
+    std::string artJpeg;           // the cover (JPEG bytes); empty = no cover
 };
 
 struct LauncherApp {
@@ -171,6 +183,7 @@ public:
     virtual void setWeatherListener(std::function<void(const WeatherSnapshot &)> fn) = 0;
     virtual void setCalendarListener(std::function<void(const std::vector<CalendarEvent> &)> fn) = 0;
     virtual void setTodoListener(std::function<void(const TodoSnapshot &)> fn) = 0;
+    virtual void setMediaListener(std::function<void(const MediaSnapshot &)> fn) = 0;
     virtual void setLauncherListener(std::function<void(const std::vector<LauncherApp> &)> fn) = 0;
     virtual void setPcListener(std::function<void(const PcSnapshot &)> fn) = 0;
     // Several ViewModels depend on settings (units, theme, durations), so this one adds a listener.

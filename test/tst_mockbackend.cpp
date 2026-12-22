@@ -83,6 +83,15 @@ int main()
     }
     CHECK(hasPri[0] && hasPri[1] && hasPri[2] && hasPri[3] && inProgress && noDue);
 
+    // media: demo track with cover and length, published once when the listener is set
+    MockBackend md;
+    MediaSnapshot media;
+    int mediaCalls = 0;
+    md.setMediaListener([&](const MediaSnapshot &x) { media = x; ++mediaCalls; });
+    CHECK(mediaCalls == 1 && media.received && media.active && media.playing && !media.stale);
+    CHECK(!media.title.empty() && media.durationMs > 0 && media.positionMs < media.durationMs && media.artJpeg.size() > 100);
+    CHECK((unsigned char)media.artJpeg[0] == 0xFF && (unsigned char)media.artJpeg[1] == 0xD8);   // JPEG start marker
+
     std::puts("ok");
     return 0;
 }

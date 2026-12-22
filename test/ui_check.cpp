@@ -7,6 +7,7 @@
 #include "CalendarViewModel.h"
 #include "ClockViewModel.h"
 #include "LauncherViewModel.h"
+#include "MediaViewModel.h"
 #include "MockBackend.h"
 #include "PcViewModel.h"
 #include "PomodoroViewModel.h"
@@ -45,6 +46,7 @@ public:
     void setWeatherListener(std::function<void(const WeatherSnapshot &)>) override {}
     void setCalendarListener(std::function<void(const std::vector<CalendarEvent> &)>) override {}
     void setTodoListener(std::function<void(const TodoSnapshot &)> fn) override { m_fn = std::move(fn); }
+    void setMediaListener(std::function<void(const MediaSnapshot &)>) override {}
     void setLauncherListener(std::function<void(const std::vector<LauncherApp> &)>) override {}
     void setPcListener(std::function<void(const PcSnapshot &)>) override {}
     void addSettingsListener(std::function<void(const SettingsMap &)>) override {}
@@ -58,6 +60,16 @@ public:
 
 private:
     std::function<void(const TodoSnapshot &)> m_fn;
+};
+
+// Same for the now-playing checks: keeps the media listener so the test can push its own snapshots.
+class MediaStub : public TodoStub {
+public:
+    void setMediaListener(std::function<void(const MediaSnapshot &)> fn) override { m_media = std::move(fn); }
+    void push(const MediaSnapshot &s) { m_media(s); }
+
+private:
+    std::function<void(const MediaSnapshot &)> m_media;
 };
 
 TodoItem todo(const char *title, const char *priority, const char *status, bool hasDue, std::int64_t dueMs)
@@ -79,6 +91,7 @@ struct Fixture {
     std::unique_ptr<WeatherViewModel> weather;
     std::unique_ptr<CalendarViewModel> calendar;
     std::unique_ptr<TodoViewModel> todo;
+    std::unique_ptr<MediaViewModel> media;
     std::unique_ptr<LauncherViewModel> launcher;
     std::unique_ptr<PcViewModel> pc;
     std::unique_ptr<SettingsViewModel> settings;
@@ -98,6 +111,7 @@ struct Fixture {
         weather = std::make_unique<WeatherViewModel>(ui(), backend);
         calendar = std::make_unique<CalendarViewModel>(ui(), backend);
         todo = std::make_unique<TodoViewModel>(ui(), backend);
+        media = std::make_unique<MediaViewModel>(ui(), backend);
         launcher = std::make_unique<LauncherViewModel>(ui(), backend);
         pc = std::make_unique<PcViewModel>(ui(), backend);
         settings = std::make_unique<SettingsViewModel>(ui(), backend);
@@ -120,16 +134,16 @@ int main()
     slint::cbindgen_private::slint_testing_init_backend();   // windows stay off screen
     Fixture f;
 
-    // others: six tiles; the Todo tile (third, after Weather and Calendar) opens the todo page,
-    // the last tile (Debug log) still sits inside the card
+    // others: five tiles per row; the Todo tile (third in row 1) opens the todo page,
+    // the sixth tile (Debug log) wraps to the first place of row 2
     f.ui().global<Nav>().set_page(4);
     slint::private_api::testing::mock_elapsed_time(500);
-    f.click(337, 101);
+    f.click(400, 101);
     CHECK(f.ui().global<Nav>().get_screen() == Screen::Todo);
     f.ui().global<Nav>().set_screen(Screen::Home);
     f.ui().global<Nav>().set_page(4);
     slint::private_api::testing::mock_elapsed_time(500);
-    f.click(713, 101);
+    f.click(100, 205);
     CHECK(f.ui().global<Nav>().get_screen() == Screen::Debuglog);
     f.ui().global<Nav>().set_screen(Screen::Home);
     f.ui().global<Nav>().set_page(0);
@@ -332,7 +346,8 @@ int main()
         CHECK(rows->row_data(1)->in_progress);
         CHECK(rows->row_data(2)->title == "C third" && rows->row_data(2)->priority == "low");
 
-        // dueMs boundaries: 1 ms ago and exactly now are overdue, 1 min ahead is not
+        // dueMs boundaries (approximate: `now` is read before the ViewModel reads its own clock, so "exact"
+        // is at most a few ms in the past; it cannot distinguish < from <= without an injectable clock): 1 ms ago and exactly now are overdue, 1 min ahead is not
         s.items = {
             todo("ago", "normal", "todo", true, now - 1),
             todo("exact", "normal", "todo", true, now),
@@ -348,6 +363,54 @@ int main()
         CHECK(rows->row_data(3)->overdue);
         CHECK(std::string(rows->row_data(3)->due_text.data()) == rb::dateText(now - day));   // not today: month/day
         CHECK(rows->row_data(2)->due_text != "");
+    }
+
+    // media: the mock plays a demo track with a cover (decoded from the JPEG), a length and a position
+    {
+        auto &mv = f.ui().global<MediaVM>();
+        CHECK(mv.get_received() && mv.get_active() && mv.get_playing());
+        CHECK(mv.get_title() == "Midnight Drive" && mv.get_artist() == "RiserBot Band" && mv.get_app() == "Spotify");
+        CHECK(mv.get_has_art() && mv.get_art().size().width > 0);
+        CHECK(mv.get_has_duration() && mv.get_duration_text() == "3:20" && mv.get_position_text() == "0:05");
+        CHECK(mv.get_progress() > 0.02f && mv.get_progress() < 0.03f);   // 5 s of 200 s
+    }
+
+    // media: stub backend pushes the edge cases (shares the MediaVM global, so this runs last)
+    {
+        MediaStub stub;
+        MediaViewModel stubVm(f.ui(), stub);
+        auto &mv = f.ui().global<MediaVM>();
+
+        stub.push(MediaSnapshot{});   // nothing received yet
+        CHECK(!mv.get_received() && !mv.get_active() && !mv.get_playing() && !mv.get_has_art());
+
+        MediaSnapshot off;
+        off.received = true;   // active:false = nothing is playing
+        stub.push(off);
+        CHECK(mv.get_received() && !mv.get_active() && !mv.get_has_duration() && mv.get_title() == "");
+
+        MediaSnapshot s;       // live stream, no cover, no artist, paused
+        s.received = s.active = true;
+        s.title = "Live radio";
+        stub.push(s);
+        CHECK(mv.get_active() && !mv.get_playing() && !mv.get_has_art() && !mv.get_has_duration() && mv.get_artist() == "");
+        CHECK(mv.get_position_text() == "" && mv.get_progress() == 0);
+
+        s.playing = true;      // paused -> playing
+        s.durationMs = 3725000;   // 1:02:05
+        s.positionMs = 3725000 - 1;
+        stub.push(s);
+        CHECK(mv.get_playing() && mv.get_duration_text() == "1:02:05");
+        CHECK(mv.get_progress() > 0.99f && mv.get_progress() <= 1.0f);   // never past the end
+
+        s.stale = true;        // desktop app gone: shown paused
+        stub.push(s);
+        CHECK(!mv.get_playing() && mv.get_active());
+
+        s.stale = false;       // bytes that are not a JPEG: text stays, default cover
+        s.artJpeg = "not an image";
+        stub.push(s);
+        CHECK(mv.get_title() == "Live radio" && !mv.get_has_art());
     }
 
     std::printf("ok\n");

@@ -76,6 +76,14 @@ int main()
         lastTodo = t;
     });
     CHECK(firstTodoSeen && !firstTodo.received && firstTodo.items.empty());
+    // media: same rule, "not received" until the first media.state
+    MediaSnapshot firstMedia, lastMedia;
+    bool firstMediaSeen = false;
+    b.setMediaListener([&](const MediaSnapshot &m) {
+        if (!firstMediaSeen) { firstMedia = m; firstMediaSeen = true; }
+        lastMedia = m;
+    });
+    CHECK(firstMediaSeen && !firstMedia.received && !firstMedia.active);
 
     // commands are dropped while not connected
     b.command("pomodoro.start");
@@ -102,6 +110,8 @@ int main()
     sendLine(peer, R"({"type":"module.attached","id":"s1","moduleType":"Relay","fwVer":"1.0"})");
     sendLine(peer, R"({"type":"network.result","op":"connect","ssid":"Cafe","ok":false,"code":"auth_failed"})");
     sendLine(peer, R"({"type":"todo.list","todos":[{"title":"Write report","priority":"urgent","status":"inProgress","dueMs":1800000000000},{"title":"Buy milk","priority":"low","status":"todo"},{"title":"Odd","priority":"weird","status":"todo"}]})");
+    // "AQID" = bytes 01 02 03; positionMs beyond durationMs is clamped
+    sendLine(peer, R"({"type":"media.state","active":true,"app":"Spotify","title":"Song","artist":"Kumachan","playing":true,"durationMs":200000,"positionMs":900000,"art":"AQID"})");
     sendLine(peer, R"({"type":"mystery.thing"})");
     sendLine(peer, "not json");
     sendLine(peer, R"({"type":"sync.done"})");
@@ -123,6 +133,22 @@ int main()
     CHECK(lastTodo.items[2].priority == "weird");   // unknown priority is passed through, not dropped
     sendLine(peer, R"({"type":"todo.list","todos":[]})");
     CHECK(until(b, [&] { return lastTodo.received && lastTodo.items.empty(); }));
+    CHECK(until(b, [&] { return lastMedia.received; }));
+    CHECK(lastMedia.active && lastMedia.playing && !lastMedia.stale && lastMedia.title == "Song" && lastMedia.artist == "Kumachan" && lastMedia.album.empty());
+    CHECK(lastMedia.app == "Spotify" && lastMedia.durationMs == 200000 && lastMedia.positionMs == 200000);
+    CHECK(lastMedia.artJpeg == std::string("\x01\x02\x03", 3));
+    // stale + paused, no cover, no duration (live): fields come through as sent
+    sendLine(peer, R"({"type":"media.state","active":true,"stale":true,"title":"-","playing":false})");
+    CHECK(until(b, [&] { return lastMedia.stale; }));
+    CHECK(lastMedia.title == "-" && !lastMedia.playing && lastMedia.durationMs == 0 && lastMedia.artJpeg.empty());
+    // a cover that is not base64 is dropped, the text stays
+    sendLine(peer, R"({"type":"media.state","active":true,"title":"Bad cover","playing":true,"art":"@@@@"})");
+    CHECK(until(b, [&] { return lastMedia.title == "Bad cover"; }));
+    CHECK(lastMedia.artJpeg.empty());
+    // active:false clears everything but keeps "received"
+    sendLine(peer, R"({"type":"media.state","active":false})");
+    CHECK(until(b, [&] { return !lastMedia.active; }));
+    CHECK(lastMedia.received && lastMedia.title.empty() && lastMedia.artJpeg.empty());
 
     // commands -> protocol JSON
     b.command("pc.volume", {{"value", "55"}});

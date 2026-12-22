@@ -22,7 +22,7 @@ import { Icon } from "components/icon.slint";
 
 // C++ needs the globals and enums re-exported from the window file to see them.
 export { ClockVM, PomodoroVM, PomodoroPhase, WeatherVM, CalendarVM, TodoVM, LauncherVM, PcVM, SettingsVM,
-         LinkVM, UpdateVM, NetworkVM, ModulesVM, ReminderVM, DebugLogVM, TextEntryVM, LicenseVM } from "../viewmodel/viewmodels.slint";
+         LinkVM, UpdateVM, NetworkVM, ModulesVM, MediaVM, ReminderVM, DebugLogVM, TextEntryVM, LicenseVM } from "../viewmodel/viewmodels.slint";
 export { Nav, Screen, Lock } from "nav.slint";
 export { Palette } from "generated/palette.slint";
 export { Confirm, TextEntry } from "dialogs.slint";
@@ -160,6 +160,15 @@ export component MainWindow inherits Window {
                 font-size: Theme.body-medium-size;
                 vertical-alignment: center;
             }
+        }
+
+        // 設定等子畫面：紅條蓋住了標題列上方 32px，在這裡下滑也要能拉出快捷選單
+        SwipeGestureHandler {
+            width: parent.width;
+            height: parent.height;
+            enabled: root.banner-shown && Nav.screen != Screen.home && !Nav.quick-open && !root.dialog-open && !Nav.locked;
+            handle-swipe-down: true;
+            swiped => { Nav.quick-open = true; }
         }
     }
 

@@ -1,22 +1,78 @@
 import { Theme } from "../theme.slint";
 import { Nav } from "../nav.slint";
 import { Icons } from "../generated/icons.slint";
-import { PcVM } from "../../viewmodel/viewmodels.slint";
+import { PcVM, MediaVM } from "../../viewmodel/viewmodels.slint";
 import { Card } from "../components/card.slint";
 import { PcDial } from "../components/pc-dial.slint";
 import { PillSlider } from "../components/pill-slider.slint";
 import { TileButton } from "../components/tile-button.slint";
+import { Icon } from "../components/icon.slint";
 
-component InfoRow inherits HorizontalLayout {
-    in property <string> label;
-    in property <string> value;
-    vertical-stretch: 1;
-    spacing: 10px;
-    Text { text: root.label; width: 56px; color: Theme.ink-surface-variant; font-size: Theme.label-medium-size; vertical-alignment: center; }
-    Text { text: root.value != "" ? root.value : "-"; min-width: 0px; horizontal-stretch: 1; color: Theme.ink-surface; font-size: Theme.body-medium-size; vertical-alignment: center; overflow: elide; }
+// A round transport button (previous / play-pause / next): `size` px circle, glyph centred.
+component MediaButton inherits Rectangle {
+    in property <string> glyph;
+    in property <length> size: 44px;
+    in property <color> ink;
+    in property <color> fill: transparent;
+    in property <color> fill-ink: Theme.ink-primary;   // glyph colour on a filled button
+    callback clicked();
+    width: root.size;
+    height: root.size;
+    border-radius: root.size / 2;
+    background: root.fill;
+    Rectangle { border-radius: root.size / 2; background: root.ink; opacity: touch.pressed ? Theme.state-pressed : 0; }
+    Icon { width: parent.width; height: parent.height; text: root.glyph; size: root.size * 0.6; color: root.fill == transparent ? root.ink : root.fill-ink; }
+    touch := TouchArea { clicked => { root.clicked(); } }
 }
 
-// Status dial and PC info on the left, levels and macros on the right.
+// What the desktop is playing: the cover fills the card (darkened so the text reads), title and artist on top,
+// previous / play-pause / next below. Without a cover the card keeps its normal colours.
+component NowPlayingCard inherits Rectangle {
+    property <bool> on-art: MediaVM.active && MediaVM.has-art;
+    property <color> ink: on-art ? white : Theme.ink-surface;
+    property <color> ink-dim: on-art ? #FFFFFFCC : Theme.ink-surface-variant;
+
+    background: Theme.card-fill;
+    border-radius: Theme.radius;
+    clip: true;
+    min-height: 150px;   // title, artist and the buttons
+
+    if root.on-art: Image { width: parent.width; height: parent.height; source: MediaVM.art; image-fit: cover; }
+    if root.on-art: Rectangle { background: #000000A6; }
+
+    if !MediaVM.active: Text {
+        text: MediaVM.received ? @tr("Nothing is playing") : @tr("No data from the desktop app yet");
+        color: Theme.ink-surface-variant;
+        font-size: Theme.body-large-size;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        wrap: word-wrap;
+    }
+    if MediaVM.active: VerticalLayout {
+        padding: 14px;
+        padding-bottom: 22px;   // the buttons sit a little above the bottom edge
+        spacing: 2px;
+        Text { text: MediaVM.title; color: root.ink; font-size: Theme.title-medium-size; overflow: elide; }
+        Text { text: MediaVM.artist; color: root.ink-dim; font-size: Theme.body-medium-size; overflow: elide; visible: MediaVM.artist != ""; }
+        Rectangle { vertical-stretch: 1; }
+        HorizontalLayout {
+            alignment: center;
+            spacing: 20px;
+            MediaButton { glyph: Icons.chevron-left; ink: root.ink; size: 48px; clicked => { MediaVM.control("previous"); } }
+            MediaButton {
+                glyph: MediaVM.playing ? Icons.pause : Icons.play;
+                ink: root.ink;
+                fill: root.on-art ? white : Theme.primary;
+                fill-ink: root.on-art ? black : Theme.ink-primary;
+                size: 56px;
+                clicked => { MediaVM.control("playPause"); }
+            }
+            MediaButton { glyph: Icons.chevron-right; ink: root.ink; size: 48px; clicked => { MediaVM.control("next"); } }
+        }
+    }
+}
+
+// Status dial and now playing on the left, levels and macros on the right.
 export component PcPage inherits Rectangle {
     HorizontalLayout {
         padding: Theme.gap;
@@ -39,18 +95,10 @@ export component PcPage inherits Rectangle {
                 if PcVM.online: PcDial {}
                 if !PcVM.online: Text { text: @tr("PC is off"); color: Theme.ink-surface-variant; font-size: Theme.body-large-size; horizontal-alignment: center; vertical-alignment: center; }
             }
-            Card {
+            NowPlayingCard {
                 vertical-stretch: 2;
                 preferred-height: 1px;
                 min-width: 0px;
-                title: @tr("PC info");
-                VerticalLayout {
-                    InfoRow { label: @tr("Name"); value: PcVM.info-name; }
-                    InfoRow { label: @tr("CPU"); value: PcVM.info-cpu; }
-                    InfoRow { label: @tr("GPU"); value: PcVM.info-gpu; }
-                    InfoRow { label: @tr("Memory"); value: PcVM.info-memory; }
-                    InfoRow { label: @tr("System"); value: PcVM.info-os; }
-                }
             }
         }
 

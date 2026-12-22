@@ -25,12 +25,6 @@ msgstr "空气品质"
 msgid "Aldrich"
 msgstr "Aldrich"
 
-msgid "Alert sound"
-msgstr "提示音"
-
-msgid "Alerts"
-msgstr "提醒"
-
 msgid "All"
 msgstr "全部"
 
@@ -391,6 +385,9 @@ msgstr "未设置"
 msgid "Not supported"
 msgstr "不支持"
 
+msgid "Nothing is playing"
+msgstr "目前没有播放"
+
 msgid "Notifications"
 msgstr "通知"
 
@@ -456,9 +453,6 @@ msgstr "暂停"
 
 msgid "Paused"
 msgstr "已暂停"
-
-msgid "Play a sound with the reminder"
-msgstr "提醒时播放声音"
 
 msgid "Pomodoro"
 msgstr "番茄钟"
@@ -570,9 +564,6 @@ msgstr "雪"
 
 msgid "Software"
 msgstr "软件"
-
-msgid "Sound when a phase ends"
-msgstr "阶段结束时播放声音"
 
 msgid "Start"
 msgstr "开始"
@@ -729,12 +720,3 @@ msgstr "{} 分钟"
 
 msgid "{} s"
 msgstr "{} 秒"
-
-msgid "Apps"
-msgstr "应用程序"
-
-msgid "Modules"
-msgstr "模块"
-
-msgid "No network connection"
-msgstr "未连接网络"

@@ -25,12 +25,6 @@ msgstr "空氣品質"
 msgid "Aldrich"
 msgstr "Aldrich"
 
-msgid "Alert sound"
-msgstr "提示音"
-
-msgid "Alerts"
-msgstr "提醒"
-
 msgid "All"
 msgstr "全部"
 
@@ -374,7 +368,7 @@ msgid "No shortcuts yet"
 msgstr "尚未加入捷徑"
 
 msgid "No unfinished todos. Enjoy the free time!"
-msgstr "沒有未完成的代辦，好好休息吧！"
+msgstr "沒有未完成的待辦，好好休息吧！"
 
 msgid "No upcoming events"
 msgstr "沒有即將到來的行程"
@@ -390,6 +384,9 @@ msgstr "未設定"
 
 msgid "Not supported"
 msgstr "不支援"
+
+msgid "Nothing is playing"
+msgstr "目前沒有播放"
 
 msgid "Notifications"
 msgstr "通知"
@@ -456,9 +453,6 @@ msgstr "暫停"
 
 msgid "Paused"
 msgstr "已暫停"
-
-msgid "Play a sound with the reminder"
-msgstr "提醒時播放聲音"
 
 msgid "Pomodoro"
 msgstr "番茄鐘"
@@ -571,9 +565,6 @@ msgstr "雪"
 msgid "Software"
 msgstr "軟體"
 
-msgid "Sound when a phase ends"
-msgstr "階段結束時播放聲音"
-
 msgid "Start"
 msgstr "開始"
 
@@ -647,7 +638,7 @@ msgid "Today's weather"
 msgstr "今日天氣"
 
 msgid "Todo"
-msgstr "代辦"
+msgstr "待辦"
 
 msgid "Tomorrow"
 msgstr "明天"
@@ -729,12 +720,3 @@ msgstr "{} 分鐘"
 
 msgid "{} s"
 msgstr "{} 秒"
-
-msgid "Apps"
-msgstr "應用程式"
-
-msgid "Modules"
-msgstr "模組"
-
-msgid "No network connection"
-msgstr "未連接網路"

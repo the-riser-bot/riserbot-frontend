@@ -792,16 +792,6 @@
         <translation>行程前提醒</translation>
     </message>
     <message>
-        <location filename="../qml/settings/SettingsCalendar.qml" line="53"/>
-        <source>Alert sound</source>
-        <translation>提示音</translation>
-    </message>
-    <message>
-        <location filename="../qml/settings/SettingsCalendar.qml" line="54"/>
-        <source>Play a sound with the reminder</source>
-        <translation>提醒時播放聲音</translation>
-    </message>
-    <message>
         <source>Link accounts and set the sync interval in CatToolbox</source>
         <translation>帳號連結與同步間隔請在 CatToolbox 設定</translation>
     </message>
@@ -1079,16 +1069,6 @@
         <location filename="../qml/settings/SettingsPomodoro.qml" line="46"/>
         <source>When off, the timer waits after each break</source>
         <translation>關閉時，每次休息後計時器會等待你手動開始</translation>
-    </message>
-    <message>
-        <location filename="../qml/settings/SettingsPomodoro.qml" line="52"/>
-        <source>Alerts</source>
-        <translation>提醒</translation>
-    </message>
-    <message>
-        <location filename="../qml/settings/SettingsPomodoro.qml" line="56"/>
-        <source>Sound when a phase ends</source>
-        <translation>階段結束時播放聲音</translation>
     </message>
 </context>
 <context>

@@ -11,6 +11,7 @@
 //          --screen <name>    open weather | calendar | todo | settings | pomodoro | debuglog, or page apps | pc | modules | others, at start
 //          --section <n>      Settings category to show (0 network ... 7 licences)
 //          --quick            open the quick panel at start
+//          --dock             open the page dock at start (Home)
 //          --backend socket[=path]   talk to riserbotd (default path /run/riserbot/frontend.sock); default is the mock
 //          --settings <file>  mock backend: keep settings in this JSON file (default: user config dir)
 //          --dialog <name>    open power | confirm | password at start
@@ -21,6 +22,7 @@
 #include "SocketBackend.h"
 #include "CalendarViewModel.h"
 #include "TodoViewModel.h"
+#include "MediaViewModel.h"
 #include "LauncherViewModel.h"
 #include "PcViewModel.h"
 #include "SettingsViewModel.h"
@@ -54,9 +56,10 @@ int main(int argc, char **argv)
     std::string screen, snapshot, dialog;
     int section = 0;
     std::string socketPath, settingsFile, lang, update;   // empty = mock backend
-    bool quick = false, lockAtStart = false;
+    bool quick = false, dock = false, lockAtStart = false;
     for (int i = 1; i < argc; ++i)
         if (!std::strcmp(argv[i], "--quick")) quick = true;
+        else if (!std::strcmp(argv[i], "--dock")) dock = true;
         else if (!std::strcmp(argv[i], "--lock")) lockAtStart = true;
     for (int i = 1; i + 1 < argc; ++i)
         if (!std::strcmp(argv[i], "--exit-after"))
@@ -100,6 +103,7 @@ int main(int argc, char **argv)
     else if (screen == "pc") ui->global<Nav>().set_page(1);
     ui->global<Nav>().set_settings_section(section);
     ui->global<Nav>().set_quick_open(quick);
+    ui->global<Nav>().set_dock_open(dock);
     if (dialog == "power") ui->global<Nav>().set_power_menu_open(true);
     else if (dialog == "confirm") ui->global<Confirm>().invoke_ask("Shut down PC?", "Unsaved work on the PC may be lost.", "Shut down", "power", "shutdown");
     else if (dialog == "password") ui->global<TextEntry>().invoke_ask_password("Cafe");
@@ -120,6 +124,7 @@ int main(int argc, char **argv)
     WeatherViewModel weather(*ui, backend);
     CalendarViewModel calendar(*ui, backend);
     TodoViewModel todo(*ui, backend);
+    MediaViewModel media(*ui, backend);
     LauncherViewModel launcher(*ui, backend);
     PcViewModel pc(*ui, backend);
     SettingsViewModel settings(*ui, backend);
